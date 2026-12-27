@@ -923,6 +923,37 @@ html, body {
   touch-action: none;
 }
 
+.canvas-viewport.has-gpu-grid {
+  background-image: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(124, 58, 237, 0.12), transparent 70%);
+}
+
+.canvas-grid-layer {
+  position: absolute;
+  top: -120px;
+  left: -120px;
+  right: -120px;
+  bottom: -120px;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+  will-change: transform;
+}
+
+.canvas-viewport.panning .edge-path,
+.canvas-viewport.is-dragging .edge-path {
+  filter: none !important;
+}
+
+.canvas-viewport.panning .story-node {
+  pointer-events: none;
+}
+
+.canvas-viewport.panning,
+.canvas-viewport.is-dragging {
+  cursor: grabbing;
+}
+
 .canvas-viewport.panning {
   cursor: grabbing;
 }
@@ -938,6 +969,7 @@ html, body {
   width: 0;
   height: 0;
   transform-origin: 0 0;
+  will-change: transform;
 }
 
 /* ================= SVG Edges Layer ================= */
@@ -1153,6 +1185,8 @@ html, body {
 .story-node.dragging {
   box-shadow: var(--shadow-lg);
   z-index: 10;
+  transition: none;
+  will-change: transform;
 }
 
 .story-node.connect-source {
@@ -2749,18 +2783,25 @@ html, body {
 .stage-node {
   position: absolute;
   transform: translate(-50%, -50%);
-  cursor: grab;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   z-index: 4;
-  transition: filter 0.1s;
+  transition: filter 0.1s, transform 0.1s;
 }
 
-.stage-node:active,
+.stage-node.drag-armed-pending {
+  opacity: 0.92;
+  filter: drop-shadow(0 0 4px rgba(192, 132, 252, 0.75));
+}
+
 .stage-node.dragging {
   cursor: grabbing;
   z-index: 12;
+  transition: none;
+  will-change: left, top, transform;
+  transform: translate(-50%, -50%) scale(1.06);
   filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.9));
 }
 
@@ -3748,6 +3789,39 @@ html, body {
   border-color: #22d3ee;
 }
 
+.stitch-room-tile.non-rect,
+.neighbor-room-ghost.non-rect {
+  border: none;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.stitch-room-tile.non-rect {
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.52));
+}
+
+.stitch-room-tile.non-rect.active {
+  border-color: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 0 6px rgba(192, 132, 252, 0.58)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
+}
+
+.stitch-room-tile.non-rect.dragging .stitch-shape-outline polygon {
+  stroke: #22d3ee;
+}
+
+.stitch-shape-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+}
+
 .stitch-room-grid-bg {
   position: absolute;
   inset: 0;
@@ -3762,6 +3836,7 @@ html, body {
 .stitch-room-overlay {
   position: absolute;
   inset: 0;
+  z-index: 3;
   border-radius: 6px;
   padding: 5px 7px;
   display: flex;
@@ -3769,6 +3844,16 @@ html, body {
   justify-content: space-between;
   background: linear-gradient(180deg, rgba(8, 7, 13, 0.72) 0%, rgba(8, 7, 13, 0.15) 48%, rgba(8, 7, 13, 0.78) 100%);
   pointer-events: none;
+}
+
+.stitch-room-tile.non-rect .stitch-room-overlay {
+  background: none;
+  border-radius: 0;
+}
+
+.stitch-room-tile.non-rect .stitch-room-title,
+.stitch-room-tile.non-rect .stitch-room-foot > span {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.9);
 }
 
 .stitch-room-head {
@@ -4290,6 +4375,18 @@ html, body {
 .ctx-menu-item:hover {
   background: #272731;
 }
+.ctx-menu-item:disabled {
+  color: var(--ink-muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ctx-menu-item:disabled:hover {
+  background: transparent;
+}
+.ctx-menu-item.confirming {
+  background: rgba(225, 29, 72, 0.2);
+  color: #fda4af;
+}
 .ctx-menu-item.danger {
   color: #f095a2;
 }
@@ -4404,11 +4501,35 @@ html, body {
   white-space: nowrap;
 }
 
+.scene-stage-canvas.non-rect {
+  background: transparent;
+  background-image: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.72));
+}
+
+.scene-stage-shape-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: #0c0916;
+  background-size: cover;
+  background-position: center;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
 .scene-stage-shape-mask {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   z-index: 2;
+  overflow: visible;
 }
 
 /* Pixel Grid Custom Shape Tracer Modal */
@@ -7368,15 +7489,15 @@ html, body {
                 <div class="config-card-title">游戏内容保存 / 导入 / 导出</div>
                 <div class="export-stack">
                   <button type="button" class="btn btn-primary full-w" id="saveGameContentBtn" title="立即将创作层、场景摆放、过场、商店、素材与脚本全部保存到本地和浏览器">保存全部游戏内容</button>
-                  <button type="button" class="btn btn-secondary full-w" id="exportGameContentBtn" title="把你制作的全部游戏内容（剧情、场景、门/物体、瓦片、过场、商店、素材与脚本）导出为一个 JSON 文件">导出游戏内容 (.rpgpx.json)</button>
-                  <button type="button" class="btn btn-secondary full-w" id="importGameContentBtn" title="导入之前导出的 .rpgpx.json，也兼容单独的 launcher.json 或 story.json 草稿">导入游戏内容 (.json)</button>
+                  <button type="button" class="btn btn-secondary full-w" id="exportGameContentBtn" title="把你制作的全部游戏内容（含 AI 指南、剧情、场景、脚本与改动过的核心文件）导出为一个 .rpgpx.json">导出游戏内容 (.rpgpx.json)</button>
+                  <button type="button" class="btn btn-secondary full-w" id="importGameContentBtn" title="导入 AI 编辑后或之前导出的 .rpgpx.json，也兼容单独的 launcher.json 或 story.json 草稿">导入游戏内容 (.json)</button>
+                  <button type="button" class="btn btn-secondary full-w" id="exportPlayableHtmlBtn" title="将当前全部内容（含 AI 修改的脚本与核心文件）直接打包为一个零外网、双击即玩的 .html 游戏">导出可玩游戏 (.html)</button>
                   <input type="file" id="importGameContentInput" accept=".json,.rpgpx.json,application/json" hidden />
                 </div>
                 <div class="switch-hint" id="lastManualSaveHint">手动保存会立即写入本地文件与浏览器（不依赖自动保存）。</div>
               </div>
               <!-- Hidden until final release stage (DOM IDs retained so nothing breaks) -->
               <div class="hidden" hidden aria-hidden="true">
-                <button type="button" class="btn btn-primary full-w" id="exportPlayableHtmlBtn">导出可玩单文件游戏 (.html)</button>
                 <button type="button" class="btn btn-secondary full-w" id="launcherExportViteBtn">导出 Vite + Phaser 3 工程 (.zip)</button>
                 <button type="button" class="btn btn-secondary full-w" id="launcherSyncCleanBtn">同步纯净开源编辑站源码</button>
                 <button type="button" class="btn btn-secondary full-w" id="launcherSyncFullBtn">同步含三层内容编辑站源码</button>
@@ -7610,6 +7731,8 @@ html, body {
             <button type="button" class="zoom-btn" id="zoomInBtn" title="放大">+</button>
             <div class="zoom-divider"></div>
             <button type="button" class="zoom-btn zoom-fit" id="fitViewBtn" title="适应画面 (快捷键 F)">适应</button>
+            <div class="zoom-divider"></div>
+            <button type="button" class="zoom-btn zoom-fit" id="inputModeBtn" title="输入模式：自动（点击切换 自动 / 鼠标 / 触控板）">自动</button>
           </div>
         </div>
       </section>
@@ -7758,6 +7881,7 @@ html, body {
                     <button type="button" class="mini-pill-btn" id="editorZoomInBtn" title="放大视图">+</button>
                   </div>
                   <button type="button" class="mini-pill-btn" id="editorFitAllBtn" title="居中显示当前与拼接场景">全景</button>
+                  <button type="button" class="mini-pill-btn" id="stageInputModeBtn" title="输入模式：自动（点击切换 自动 / 鼠标 / 触控板）">自动</button>
                   <label class="snap-check" title="拖动节点时按 8px 像素格对齐">
                     <input type="checkbox" id="editorSnapGrid" checked />
                     <span>8px</span>
@@ -7964,6 +8088,7 @@ html, body {
                   <span class="coord-badge" id="stitchZoomVal">100%</span>
                   <button type="button" class="mini-pill-btn" id="stitchZoomInBtn" title="放大地图">+</button>
                   <button type="button" class="mini-pill-btn" id="stitchFitBtn" title="完整显示全部场景">适应</button>
+                  <button type="button" class="mini-pill-btn" id="stitchInputModeBtn" title="输入模式：自动（点击切换 自动 / 鼠标 / 触控板）">自动</button>
                 </div>
                 <div class="scene-editor-meta">
                   <label class="snap-check" title="拖动房间靠近邻居边缘自动磁吸对齐；关闭后可任意自由 1px 微调拼接位置">
@@ -10442,7 +10567,9 @@ export const pixelSfx = new PixelSoundSynth();
     this.typing = false;
     this._saveHooks = null;
     this._memSlots = {};
-    this._savePrefix = 'ai-pixel-rpg-save-' + String(this.cfg.gameTitle || world?.title || 'default').slice(0, 32);
+    const rawSaveTitle = String(this.cfg.gameTitle || world?.title || '').trim();
+    const fallbackId = rawSaveTitle || ('s_' + (world?.scenes?.[0]?.id || 'default'));
+    this._savePrefix = 'ai-pixel-rpg-save-' + fallbackId.slice(0, 32);
     this._mountDom();
     this._hydrateSlotsFromIdb();
   }
@@ -14964,8 +15091,10 @@ child.on('exit', (code) => process.exit(code ?? 0));
     const staleCore = !engineState || (Number(engineState.version) || 1) < 18;
     const filesMap = new Map((engineState?.files || DEFAULT_ENGINE_FILES).map((f) => [f.path, f.content]));
     const pickCore = (path) => {
-      if (staleCore && !editedSet.has(path) && defaultByPath.has(path)) return defaultByPath.get(path);
-      return filesMap.get(path) || defaultByPath.get(path);
+      const code = (staleCore && !editedSet.has(path) && defaultByPath.has(path))
+        ? defaultByPath.get(path)
+        : (filesMap.get(path) || defaultByPath.get(path));
+      return String(code || '').replace(/<\/script/gi, '<\\/script');
     };
     const bridgeCode = stripEsModuleSyntax(pickCore('src/runtime/dataBridge.js'));
     const audioCode = stripEsModuleSyntax(pickCore('src/systems/audioAndFx.js'));
@@ -17535,27 +17664,26 @@ ${sceneClosures}
         el.viewport.classList.add('grabbing');
       }
     });
+    const pxsWheelState = { recentHorizPanAt: 0, lastCtrlWheelAt: 0 };
     el.viewport.addEventListener('wheel', (e) => {
       e.preventDefault();
-      // 1) Trackpad two-finger pinch sets ctrlKey (Chrome/Edge/Electron/Safari) or metaKey -> responsive Zoom at cursor
-      if (e.ctrlKey || e.metaKey) {
-        const dy = Math.max(-60, Math.min(60, e.deltaY));
-        const factor = Math.exp(-dy * 0.025);
-        setZoomAt(state.zoom * factor, e.clientX, e.clientY);
+      if (window.RPGpxInput?.classifyWheel) {
+        const res = window.RPGpxInput.classifyWheel(e, pxsWheelState);
+        if (res.kind === 'zoom') setZoomAt(state.zoom * res.factor, e.clientX, e.clientY);
+        else if (res.kind === 'pan') {
+          state.panX -= res.dx;
+          state.panY -= res.dy;
+          clampPan();
+          scheduleCanvasRender();
+        }
         return;
       }
-      // 2) Discrete mouse wheel notch (line mode OR vertical-only integer step >= 50px) -> Zoom at cursor!
-      const isMouseWheel = e.deltaMode === 1 || (e.deltaX === 0 && Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 50);
-      if (isMouseWheel) {
-        const factor = e.deltaY < 0 ? 1.18 : (1 / 1.18);
-        setZoomAt(state.zoom * factor, e.clientX, e.clientY);
-        return;
-      }
-      // 3) Trackpad two-finger swipe together -> smooth 4-direction pan (rAF-coalesced!)
-      state.panX -= e.deltaX;
-      state.panY -= e.deltaY;
-      clampPan();
-      scheduleCanvasRender();
+      const mult = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? 100 : 1);
+      const dy = Math.max(-80, Math.min(80, e.deltaY * mult));
+      if (Math.abs(dy) < 0.01) return;
+      const isPinch = e.ctrlKey || e.metaKey;
+      const factor = Math.exp(-dy * (isPinch ? 0.02 : 0.0045));
+      setZoomAt(state.zoom * factor, e.clientX, e.clientY);
     }, { passive: false });
     // Safari native trackpad gesture fallback (incremental ratio from gesturestart!)
     let lastGestureScale = 1;
@@ -19009,8 +19137,11 @@ ${sceneClosures}
     }
   }
 
+  let hasUnsavedStory = false;
+
   function scheduleSave() {
     story.updatedAt = Date.now();
+    hasUnsavedStory = true;
     historyDirty = true;
     updateUndoRedoButtons();
     setSaveBadge('saving', '保存中...');
@@ -19019,6 +19150,9 @@ ${sceneClosures}
   }
 
   async function persistAll() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    hasUnsavedStory = false;
     const jsonStr = JSON.stringify(story);
     writeLocalBrowserSnapshot(jsonStr);
     await saveToIdb(story);
@@ -19044,18 +19178,20 @@ ${sceneClosures}
     }
   }
 
-  // Guarantee preservation even if the browser tab is closed abruptly
+  // Guarantee preservation even if the browser tab is closed abruptly (only when local edits are unsaved!)
   function flushOnUnload() {
+    if (!hasUnsavedStory && saveTimer === null) return;
     clearTimeout(saveTimer);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(story));
-    } catch (_) {}
+    saveTimer = null;
+    const jsonStr = JSON.stringify(story);
+    writeLocalBrowserSnapshot(jsonStr);
     if (localApiAvailable && navigator.sendBeacon) {
       try {
-        const blob = new Blob([JSON.stringify(story)], { type: 'application/json' });
+        const blob = new Blob([jsonStr], { type: 'application/json' });
         navigator.sendBeacon(API_STORY_URL, blob);
       } catch (_) {}
     }
+    hasUnsavedStory = false;
   }
 
   window.addEventListener('pagehide', flushOnUnload);
@@ -19066,6 +19202,7 @@ ${sceneClosures}
 
   async function loadInitialStory() {
     let serverData = null;
+    let serverMtimeMs = 0;
     let idbData = null;
     let lsData = null;
 
@@ -19073,6 +19210,7 @@ ${sceneClosures}
       try {
         const res = await fetch(API_STORY_URL, { cache: 'no-store' });
         if (res.ok) {
+          serverMtimeMs = Number(res.headers.get('X-File-Mtime-Ms')) || 0;
           const data = await res.json();
           if (data && Array.isArray(data.nodes) && Array.isArray(data.edges)) {
             serverData = normalizeStory(data);
@@ -19100,11 +19238,15 @@ ${sceneClosures}
       }
     } catch (_) {}
 
-    // Pick the newest valid snapshot across server, IndexedDB, and localStorage
-    const candidates = [serverData, idbData, lsData].filter(Boolean);
+    // Pick newest snapshot; for disk serverData also honor file mtime so direct AI file edits take effect even if updatedAt wasn't bumped
+    const candidates = [
+      serverData ? { data: serverData, ts: Math.max(serverData.updatedAt || 0, serverMtimeMs) } : null,
+      idbData ? { data: idbData, ts: idbData.updatedAt || 0 } : null,
+      lsData ? { data: lsData, ts: lsData.updatedAt || 0 } : null,
+    ].filter(Boolean);
     if (candidates.length > 0) {
-      candidates.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-      story = candidates[0];
+      candidates.sort((a, b) => b.ts - a.ts);
+      story = candidates[0].data;
       writeLocalBrowserSnapshot();
       return;
     }
@@ -19513,9 +19655,20 @@ ${sceneClosures}
   });
 
   // ================= View Transform =================
-  function clampViewToContent() {
-    if (!story.nodes.length) return;
-    const rect = viewport.getBoundingClientRect();
+  // GPU-composited infinite dot-grid layer (eliminates full-viewport backgroundPosition repaints during pan)
+  const gridLayerEl = document.createElement('div');
+  gridLayerEl.className = 'canvas-grid-layer';
+  viewport.insertBefore(gridLayerEl, viewport.firstChild);
+  viewport.classList.add('has-gpu-grid');
+  let lastGridStep = 0;
+
+  let cachedContentBounds = null;
+  let cachedNodeSizes = null;
+  let viewTransformRaf = 0;
+  let renderEdgesRaf = 0;
+
+  function computeContentBounds() {
+    if (!story.nodes.length) return null;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (const node of story.nodes) {
       const box = getNodeRect(node);
@@ -19524,23 +19677,88 @@ ${sceneClosures}
       maxX = Math.max(maxX, box.x + box.w);
       maxY = Math.max(maxY, box.y + box.h);
     }
+    return { minX, minY, maxX, maxY };
+  }
+
+  function clampViewToContent(precomputedRect = null) {
+    if (!story.nodes.length) return;
+    const rect = precomputedRect || viewport.getBoundingClientRect();
+    const b = cachedContentBounds || computeContentBounds();
+    if (!b) return;
 
     const keepMargin = 140;
-    const minViewX = keepMargin - maxX * view.scale;
-    const maxViewX = rect.width - keepMargin - minX * view.scale;
-    const minViewY = keepMargin - maxY * view.scale;
-    const maxViewY = rect.height - keepMargin - minY * view.scale;
+    const minViewX = keepMargin - b.maxX * view.scale;
+    const maxViewX = rect.width - keepMargin - b.minX * view.scale;
+    const minViewY = keepMargin - b.maxY * view.scale;
+    const maxViewY = rect.height - keepMargin - b.minY * view.scale;
 
     if (minViewX <= maxViewX) view.x = clamp(view.x, minViewX, maxViewX);
     if (minViewY <= maxViewY) view.y = clamp(view.y, minViewY, maxViewY);
   }
 
   function applyViewTransform() {
-    worldEl.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
-    const gridSize = 24 * view.scale;
-    viewport.style.backgroundSize = `${gridSize}px ${gridSize}px, 100% 100%`;
-    viewport.style.backgroundPosition = `${view.x}px ${view.y}px, 0 0`;
+    worldEl.style.transform = `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.scale})`;
+    const gridStep = Math.max(8, Math.min(96, 24 * view.scale));
+    if (Math.abs(gridStep - lastGridStep) > 0.05) {
+      lastGridStep = gridStep;
+      gridLayerEl.style.backgroundSize = `${gridStep}px ${gridStep}px`;
+    }
+    const ox = ((view.x % gridStep) + gridStep) % gridStep;
+    const oy = ((view.y % gridStep) + gridStep) % gridStep;
+    gridLayerEl.style.transform = `translate3d(${ox}px, ${oy}px, 0)`;
     zoomResetBtn.textContent = `${Math.round(view.scale * 100)}%`;
+  }
+
+  function scheduleViewTransform() {
+    if (viewTransformRaf) return;
+    viewTransformRaf = requestAnimationFrame(() => {
+      viewTransformRaf = 0;
+      applyViewTransform();
+    });
+  }
+
+  function renderEdgesFast() {
+    // Lightweight zero-reflow orthogonal elbow edge preview during active node drag;
+    // full obstacle-avoiding A* routing runs once on pointerup.
+    edgesGroup.innerHTML = '';
+    edgeLabelsLayer.innerHTML = '';
+    if (!story.edges.length || !story.nodes.length) return;
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const byId = new Map(story.nodes.map((n) => [n.id, n]));
+    const getBox = (n) => {
+      const sz = cachedNodeSizes?.get(n.id);
+      return { x: n.x, y: n.y, w: sz ? sz.w : (n.width || 250), h: sz ? sz.h : 140 };
+    };
+    for (const edge of story.edges) {
+      const nA = byId.get(edge.from);
+      const nB = byId.get(edge.to);
+      if (!nA || !nB) continue;
+      const bA = getBox(nA);
+      const bB = getBox(nB);
+      const [autoA, autoB] = chooseAutoPorts(bA, bB);
+      const pA = getPortPosition(bA, (edge.fromPort && edge.fromPort !== 'auto') ? edge.fromPort : autoA);
+      const pB = getPortPosition(bB, (edge.toPort && edge.toPort !== 'auto') ? edge.toPort : autoB);
+      const midX = (pA.x + pB.x) / 2;
+      const midY = (pA.y + pB.y) / 2;
+      const d = (Math.abs(pB.x - pA.x) >= Math.abs(pB.y - pA.y))
+        ? `M ${pA.x} ${pA.y} L ${midX} ${pA.y} L ${midX} ${pB.y} L ${pB.x} ${pB.y}`
+        : `M ${pA.x} ${pA.y} L ${pA.x} ${midY} L ${pB.x} ${midY} L ${pB.x} ${pB.y}`;
+      const col = EDGE_PALETTE_BY_KEY.get(edge.color) || EDGE_PALETTE[0];
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('class', `edge-path${edge.dashed ? ' dashed' : ''}${edge.id === selectedEdgeId ? ' selected' : ''}`);
+      path.setAttribute('d', d);
+      path.style.stroke = col.stroke;
+      edgesGroup.appendChild(path);
+    }
+  }
+
+  function scheduleRenderEdges(fast = false) {
+    if (renderEdgesRaf) return;
+    renderEdgesRaf = requestAnimationFrame(() => {
+      renderEdgesRaf = 0;
+      if (fast && interaction?.type === 'drag-node') renderEdgesFast();
+      else renderEdges();
+    });
   }
 
   function zoomAroundPoint(targetScale, clientX, clientY) {
@@ -21105,11 +21323,21 @@ ${sceneClosures}
       if (document.activeElement && isEditableTarget(document.activeElement)) {
         document.activeElement.blur();
       }
-      selectNode(node.id);
+      // Cache node sizes BEFORE mutating DOM classes so there is zero forced style+layout thrash on drag start
+      cachedNodeSizes = new Map();
+      for (const n of story.nodes) {
+        const nEl = nodeElements.get(n.id);
+        cachedNodeSizes.set(n.id, { w: nEl ? nEl.offsetWidth : (n.width || 250), h: nEl ? nEl.offsetHeight : 140 });
+      }
+      selectNode(node.id, false);
       el.classList.add('dragging');
+      viewport.classList.add('is-dragging');
+      try { el.setPointerCapture?.(e.pointerId); } catch (_) {}
       interaction = {
         type: 'drag-node',
         nodeId: node.id,
+        pointerId: e.pointerId,
+        captureEl: el,
         startClientX: e.clientX,
         startClientY: e.clientY,
         origX: node.x,
@@ -21308,7 +21536,11 @@ ${sceneClosures}
     for (const [id, el] of nodeElements) {
       el.classList.toggle('selected', id === nodeId);
     }
-    if (updateEdgeRender || prevEdge) {
+    if (prevEdge) {
+      edgesGroup.querySelectorAll('.selected').forEach((p) => p.classList.remove('selected'));
+      edgeLabelsLayer.querySelectorAll('.selected').forEach((l) => l.classList.remove('selected'));
+    }
+    if (updateEdgeRender && prevEdge) {
       renderEdges();
     }
   }
@@ -21330,12 +21562,17 @@ ${sceneClosures}
   }
 
   function clearSelection() {
+    const hadEdge = selectedEdgeId !== null;
     selectedNodeId = null;
     selectedEdgeId = null;
     for (const el of nodeElements.values()) {
       el.classList.remove('selected');
     }
-    renderEdges();
+    if (hadEdge) {
+      edgesGroup.querySelectorAll('.selected').forEach((p) => p.classList.remove('selected'));
+      edgeLabelsLayer.querySelectorAll('.selected').forEach((l) => l.classList.remove('selected'));
+      renderEdges();
+    }
   }
 
   function addNode(kind = 'character', worldX = null, worldY = null, focusTitle = true) {
@@ -21610,9 +21847,16 @@ ${sceneClosures}
     if (!spacePanning) {
       clearSelection();
     }
+    // Read geometry BEFORE adding .panning class to prevent forced style-recalc + layout thrash on frame 0
+    cachedContentBounds = computeContentBounds();
+    const panRect = viewport.getBoundingClientRect();
     viewport.classList.add('panning');
+    try { viewport.setPointerCapture?.(e.pointerId); } catch (_) {}
     interaction = {
       type: 'pan',
+      pointerId: e.pointerId,
+      captureEl: viewport,
+      panRect,
       startClientX: e.clientX,
       startClientY: e.clientY,
       origX: view.x,
@@ -21632,7 +21876,8 @@ ${sceneClosures}
     if (interaction.type === 'pan') {
       view.x = interaction.origX + (e.clientX - interaction.startClientX);
       view.y = interaction.origY + (e.clientY - interaction.startClientY);
-      clampViewToContent();
+      clampViewToContent(interaction.panRect);
+      // Apply GPU translate3d synchronously so frame 0 has zero 1-frame rAF startup lag
       applyViewTransform();
       return;
     }
@@ -21647,9 +21892,11 @@ ${sceneClosures}
       if (node && el) {
         node.x = Math.round(interaction.origX + dx);
         node.y = Math.round(interaction.origY + dy);
-        el.style.left = `${node.x}px`;
-        el.style.top = `${node.y}px`;
-        renderEdges();
+        // Immediate GPU translate3d during drag; commit left/top on release
+        const tx = node.x - interaction.origX;
+        const ty = node.y - interaction.origY;
+        el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+        scheduleRenderEdges(true);
       }
       return;
     }
@@ -21664,7 +21911,7 @@ ${sceneClosures}
         el.querySelectorAll('textarea').forEach((ta) => {
           autoResizeTextarea(ta, Number(ta.dataset.minHeight) || 30);
         });
-        renderEdges();
+        scheduleRenderEdges();
       }
       return;
     }
@@ -21676,17 +21923,32 @@ ${sceneClosures}
 
   function endPointerInteraction() {
     if (!interaction) return;
+    if (interaction.captureEl && interaction.pointerId !== undefined) {
+      try { interaction.captureEl.releasePointerCapture?.(interaction.pointerId); } catch (_) {}
+    }
 
     if (interaction.type === 'pan') {
       viewport.classList.remove('panning');
+      cachedContentBounds = null;
       interaction = null;
       return;
     }
 
     if (interaction.type === 'drag-node') {
+      const node = story.nodes.find((n) => n.id === interaction.nodeId);
       const el = nodeElements.get(interaction.nodeId);
-      if (el) el.classList.remove('dragging');
+      viewport.classList.remove('is-dragging');
+      cachedNodeSizes = null;
+      if (el) {
+        el.classList.remove('dragging');
+        el.style.transform = '';
+        if (node) {
+          el.style.left = `${node.x}px`;
+          el.style.top = `${node.y}px`;
+        }
+      }
       if (interaction.moved) {
+        renderEdges();
         pushHistory();
         scheduleSave();
       }
@@ -21713,30 +21975,151 @@ ${sceneClosures}
     endPointerInteraction();
   });
 
-  // Mac trackpad native gestures:
-  // - 2-finger swipe (ctrlKey === false) => gentle dampened pan with soft bounds
-  // - 2-finger pinch spread/close (ctrlKey === true) => zoom around pointer
+  // Unified Input Engine shared across Creation Layer, Stage Editor, Stitch Map, and Pixel Studio:
+  // - Trackpad pinch (ctrlKey/metaKey wheel OR Safari/WKWebView gesturechange) => zoom around cursor (spread=in, pinch=out)
+  // - External mouse wheel => zoom around cursor
+  // - Trackpad 2-finger smooth slide => pan
+  // - Left-click drag on empty area => pan
+  const INPUT_MODE_KEY = 'rpg-px-input-mode-v1';
+  const INPUT_MODES = ['auto', 'mouse', 'trackpad'];
+  const INPUT_MODE_LABELS = { auto: '自动', mouse: '鼠标', trackpad: '触控板' };
+  const INPUT_MODE_TIPS = {
+    auto: '输入模式：自动识别（鼠标滚轮缩放 / 触控板双指滑动平移，点击切换）',
+    mouse: '输入模式：鼠标（滚轮直接缩放，左键拖动平移，点击切换）',
+    trackpad: '输入模式：触控板（双指滑动平移 / 双指捏合缩放，点击切换）',
+  };
+  let inputMode = 'auto';
+  try {
+    const savedMode = localStorage.getItem(INPUT_MODE_KEY);
+    if (INPUT_MODES.includes(savedMode)) inputMode = savedMode;
+  } catch (_) {}
+
+  const registeredModeButtons = new Set();
+  function syncAllInputModeBtns() {
+    const label = INPUT_MODE_LABELS[inputMode] || '自动';
+    const tip = INPUT_MODE_TIPS[inputMode] || '';
+    registeredModeButtons.forEach((btn) => {
+      if (!btn) return;
+      btn.textContent = label;
+      btn.title = tip;
+    });
+  }
+  function cycleInputMode() {
+    inputMode = INPUT_MODES[(INPUT_MODES.indexOf(inputMode) + 1) % INPUT_MODES.length];
+    try { localStorage.setItem(INPUT_MODE_KEY, inputMode); } catch (_) {}
+    syncAllInputModeBtns();
+    showToast(
+      inputMode === 'mouse'
+        ? '已切为鼠标模式：滚轮上下直接缩放'
+        : (inputMode === 'trackpad' ? '已切为触控板模式：双指滑动平移，双指捏合缩放' : '已切为自动识别模式')
+    );
+  }
+  function registerInputModeButton(btn) {
+    if (!btn || registeredModeButtons.has(btn)) return;
+    registeredModeButtons.add(btn);
+    btn.addEventListener('click', cycleInputMode);
+    syncAllInputModeBtns();
+  }
+
+  function classifyWheelGesture(e, state) {
+    const now = performance.now();
+    const mult = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? 100 : 1);
+    const rawDx = e.deltaX * mult;
+    const rawDy = e.deltaY * mult;
+
+    // 1) Trackpad pinch (ctrlKey/metaKey) or Cmd/Ctrl + wheel => Zoom
+    if (e.ctrlKey || e.metaKey) {
+      state.lastCtrlWheelAt = now;
+      const delta = clamp(rawDy, -80, 80);
+      if (Math.abs(delta) < 0.01) return { kind: 'noop' };
+      return { kind: 'zoom', factor: Math.exp(-delta * 0.012) };
+    }
+
+    // 2) Explicit mode override
+    if (inputMode === 'mouse') {
+      const delta = clamp(rawDy, -120, 120);
+      if (Math.abs(delta) < 0.01) return { kind: 'noop' };
+      return { kind: 'zoom', factor: Math.exp(-delta * 0.0045) };
+    }
+    if (inputMode === 'trackpad') {
+      state.recentHorizPanAt = now;
+      return { kind: 'pan', dx: clamp(rawDx, -120, 120) * 0.85, dy: clamp(rawDy, -120, 120) * 0.85 };
+    }
+
+    // 3) Auto detection:
+    //    - Line/page deltaMode OR exact hardware notch (wheelDeltaY % 120 === 0, zero wheelDeltaX) => Zoom
+    //    - Near-vertical (|dx| <= 1.5, |dy| > 0) unless right after a real horizontal swipe (|dx| >= 3) => Zoom
+    const isLineOrPage = e.deltaMode === 1 || e.deltaMode === 2;
+    const isHardwareNotch =
+      typeof e.wheelDeltaY === 'number' &&
+      e.wheelDeltaY !== 0 &&
+      Math.abs(e.wheelDeltaY) % 120 === 0 &&
+      Math.abs(e.wheelDeltaX || 0) === 0;
+    const isNearVertical = Math.abs(rawDx) <= 1.5 && Math.abs(rawDy) > 0;
+    const inHorizBurst = (now - (state.recentHorizPanAt || 0)) < 160;
+
+    if (isLineOrPage || isHardwareNotch || (isNearVertical && !inHorizBurst)) {
+      const delta = clamp(rawDy, -120, 120);
+      if (Math.abs(delta) < 0.01) return { kind: 'noop' };
+      return { kind: 'zoom', factor: Math.exp(-delta * 0.0045) };
+    }
+
+    if (Math.abs(rawDx) >= 3) state.recentHorizPanAt = now;
+    return { kind: 'pan', dx: clamp(rawDx, -120, 120) * 0.85, dy: clamp(rawDy, -120, 120) * 0.85 };
+  }
+
+  function bindSafariGestureZoom(el, state, onZoomRatioAt) {
+    if (!el) return;
+    let lastScale = 1;
+    let lastX = 0;
+    let lastY = 0;
+    el.addEventListener('gesturestart', (e) => {
+      e.preventDefault();
+      lastScale = (typeof e.scale === 'number' && e.scale > 0) ? e.scale : 1;
+      lastX = typeof e.clientX === 'number' ? e.clientX : 0;
+      lastY = typeof e.clientY === 'number' ? e.clientY : 0;
+    }, { passive: false });
+    el.addEventListener('gesturechange', (e) => {
+      e.preventDefault();
+      if ((performance.now() - (state.lastCtrlWheelAt || 0)) < 80) return;
+      if (typeof e.scale === 'number' && e.scale > 0 && lastScale > 0) {
+        const ratio = e.scale / lastScale;
+        lastScale = e.scale;
+        const rect = el.getBoundingClientRect();
+        const cx = (typeof e.clientX === 'number' && e.clientX > 0) ? e.clientX : (lastX || rect.left + rect.width / 2);
+        const cy = (typeof e.clientY === 'number' && e.clientY > 0) ? e.clientY : (lastY || rect.top + rect.height / 2);
+        onZoomRatioAt(ratio, cx, cy);
+      }
+    }, { passive: false });
+  }
+
+  window.RPGpxInput = {
+    getMode: () => inputMode,
+    cycleMode: cycleInputMode,
+    registerModeButton: registerInputModeButton,
+    classifyWheel: classifyWheelGesture,
+    bindGestureZoom: bindSafariGestureZoom,
+  };
+
+  registerInputModeButton(document.getElementById('inputModeBtn'));
+
+  const creationWheelState = { recentHorizPanAt: 0, lastCtrlWheelAt: 0 };
   viewport.addEventListener('wheel', (e) => {
     e.preventDefault();
-    if (e.ctrlKey || e.metaKey) {
-      const delta = clamp(e.deltaY, -60, 60);
-      const factor = Math.exp(-delta * 0.01);
-      zoomAroundPoint(view.scale * factor, e.clientX, e.clientY);
-    } else {
-      const mult = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? 100 : 1);
-      const panSpeed = 0.35;
-      const dx = clamp(e.deltaX * mult, -36, 36) * panSpeed;
-      const dy = clamp(e.deltaY * mult, -36, 36) * panSpeed;
-      view.x -= dx;
-      view.y -= dy;
+    const res = classifyWheelGesture(e, creationWheelState);
+    if (res.kind === 'zoom') {
+      zoomAroundPoint(view.scale * res.factor, e.clientX, e.clientY);
+    } else if (res.kind === 'pan') {
+      view.x -= res.dx;
+      view.y -= res.dy;
       clampViewToContent();
       applyViewTransform();
     }
   }, { passive: false });
 
-  // Prevent native WebKit gesture zoom from bypassing canvas zoom
-  viewport.addEventListener('gesturestart', (e) => e.preventDefault());
-  viewport.addEventListener('gesturechange', (e) => e.preventDefault());
+  bindSafariGestureZoom(viewport, creationWheelState, (ratio, cx, cy) => {
+    zoomAroundPoint(view.scale * ratio, cx, cy);
+  });
 
   // ================= Keyboard Shortcuts (Unified Cmd/Ctrl+Z in Creation Layer) =================
   window.addEventListener('keydown', (e) => {
@@ -22126,6 +22509,11 @@ ${sceneClosures}
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
+      if ((data?.format === 'rpg-px-content' || (data?.creation && data?.launcher)) && window.StudioLayers?.importGameContentObject) {
+        const okBundle = await window.StudioLayers.importGameContentObject(data);
+        if (!okBundle) throw new Error('Invalid bundle');
+        return;
+      }
       const ok = await importCreationObject(data);
       if (!ok) throw new Error('Invalid format');
       showToast('创作层内容已导入并自动保存');
@@ -22855,6 +23243,8 @@ ${sceneClosures}
 
   let selectedStageNode = null;
   let stageDrag = null;
+  let stageDragPending = null;
+  const HOLD_TO_DRAG_MS = 180;
   let stageTool = 'drag';
   let stageDrawRect = null;
   let activeTileTerrain = 'grass';
@@ -22982,15 +23372,30 @@ ${sceneClosures}
       activeRegionId: typeof raw?.activeRegionId === 'string' ? raw.activeRegionId : 'all',
       sceneLayouts: raw?.sceneLayouts && typeof raw.sceneLayouts === 'object' ? raw.sceneLayouts : {},
     };
+    // Normalize AI-authored polygon points ([x, y] tuples -> { x, y } objects) so SVG rendering never throws
+    for (const ly of Object.values(merged.sceneLayouts)) {
+      if (!ly || !Array.isArray(ly.polygons)) continue;
+      ly.polygons = ly.polygons.map((poly) => {
+        if (!poly || typeof poly !== 'object') return poly;
+        const pts = Array.isArray(poly.points)
+          ? poly.points.map((pt) => {
+              if (Array.isArray(pt) && pt.length >= 2) return { x: Number(pt[0]) || 0, y: Number(pt[1]) || 0 };
+              if (pt && typeof pt === 'object' && 'x' in pt && 'y' in pt) return { x: Number(pt.x) || 0, y: Number(pt.y) || 0 };
+              return null;
+            }).filter(Boolean)
+          : [];
+        return { ...poly, points: pts };
+      });
+    }
     if (!raw || (raw.version || 1) < 2) {
       merged.version = 2;
-      merged.pixelPreset = '320x180_2x';
-      merged.sceneWidth = 320;
-      merged.sceneHeight = 180;
-      merged.uiScale = 2;
-      merged.width = 640;
-      merged.height = 360;
-      merged.moveSpeed = 92;
+      if (!raw?.pixelPreset) merged.pixelPreset = '320x180_2x';
+      if (!(Number(raw?.sceneWidth) > 0)) merged.sceneWidth = 320;
+      if (!(Number(raw?.sceneHeight) > 0)) merged.sceneHeight = 180;
+      if (!(Number(raw?.uiScale) > 0)) merged.uiScale = 2;
+      if (!(Number(raw?.width) > 0)) merged.width = merged.sceneWidth * merged.uiScale;
+      if (!(Number(raw?.height) > 0)) merged.height = merged.sceneHeight * merged.uiScale;
+      if (!(Number(raw?.moveSpeed) > 0)) merged.moveSpeed = 92;
     }
     return merged;
   }
@@ -23307,11 +23712,14 @@ ${sceneClosures}
 
   async function loadLayerFromSources(layerName, lsKey, defaultFn, initialEmbedded) {
     let serverData = null;
+    let serverMtimeMs = 0;
     if (localApiAvailable) {
       try {
         const res = await fetch(`/api/layer/${layerName}`, { cache: 'no-store' });
-        if (res.ok) serverData = await res.json();
-        else if (res.status === 405) localApiAvailable = false;
+        if (res.ok) {
+          serverMtimeMs = Number(res.headers.get('X-File-Mtime-Ms')) || 0;
+          serverData = await res.json();
+        } else if (res.status === 405) localApiAvailable = false;
       } catch (_) {}
     }
 
@@ -23322,10 +23730,15 @@ ${sceneClosures}
       if (raw) lsData = JSON.parse(raw);
     } catch (_) {}
 
-    const candidates = [serverData, idbData, lsData].filter((x) => x && typeof x === 'object');
+    // Honor disk file mtime so direct edits by Codex/AI tools on disk take effect even without bumping updatedAt
+    const candidates = [
+      serverData && typeof serverData === 'object' ? { data: serverData, ts: Math.max(serverData.updatedAt || 0, serverMtimeMs) } : null,
+      idbData && typeof idbData === 'object' ? { data: idbData, ts: idbData.updatedAt || 0 } : null,
+      lsData && typeof lsData === 'object' ? { data: lsData, ts: lsData.updatedAt || 0 } : null,
+    ].filter(Boolean);
     if (candidates.length > 0) {
-      candidates.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-      return candidates[0];
+      candidates.sort((a, b) => b.ts - a.ts);
+      return candidates[0].data;
     }
     if (initialEmbedded && typeof initialEmbedded === 'object') {
       return JSON.parse(JSON.stringify(initialEmbedded));
@@ -23371,14 +23784,18 @@ ${sceneClosures}
   }
 
   window.addEventListener('pagehide', () => {
-    try {
-      const ej = JSON.stringify(engineState);
-      if (ej.length <= 3500000) localStorage.setItem(ENGINE_LS_KEY, ej);
-    } catch (_) {}
-    try {
-      const lj = JSON.stringify(launcherState);
-      if (lj.length <= 3500000) localStorage.setItem(LAUNCHER_LS_KEY, lj);
-    } catch (_) {}
+    if (engineSaveTimer !== null) {
+      try {
+        const ej = JSON.stringify(engineState);
+        if (ej.length <= 3500000) localStorage.setItem(ENGINE_LS_KEY, ej);
+      } catch (_) {}
+    }
+    if (launcherSaveTimer !== null) {
+      try {
+        const lj = JSON.stringify(launcherState);
+        if (lj.length <= 3500000) localStorage.setItem(LAUNCHER_LS_KEY, lj);
+      } catch (_) {}
+    }
   });
 
   // ================= Navigation (2 Visible Layers + Hidden AI Code Drawer) =================
@@ -23577,6 +23994,11 @@ ${sceneClosures}
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
+      if (data?.format === 'rpg-px-content' || (data?.creation && data?.launcher)) {
+        const okBundle = await importGameContentObject(data);
+        if (!okBundle) throw new Error('格式不匹配');
+        return;
+      }
       const ok = await window.StudioCreation?.importCreationObject(data);
       if (!ok) throw new Error('格式不匹配');
       ensurePerSceneScripts();
@@ -24661,8 +25083,22 @@ ${sceneClosures}
     });
   }
 
+  function getSceneShapeInfo(sceneId) {
+    const ly = ensureSceneLayout(sceneId || getActiveSceneId());
+    const shape = ly.roomShape || 'rect';
+    const isNonRect = Boolean(shape && shape !== 'rect');
+    const poly = getShapePolygon(shape, ly.roomPolygon);
+    return {
+      shape,
+      poly,
+      isNonRect,
+      clipPath: isNonRect ? polyToCssClipPath(poly) : 'none',
+    };
+  }
+
   function applyActiveRoomShape(shape) {
-    const ly = ensureSceneLayout(getActiveSceneId());
+    const scId = getActiveSceneId();
+    const ly = ensureSceneLayout(scId);
     ly.roomShape = shape || 'rect';
     if (cfgRoomShape) cfgRoomShape.value = ly.roomShape;
     if (stitchRoomShapeSelect) stitchRoomShapeSelect.value = ly.roomShape;
@@ -24737,29 +25173,34 @@ ${sceneClosures}
     });
   }
 
+  function deleteSceneById(targetSceneId) {
+    const realScenes = (window.StudioCreation?.getStory?.()?.nodes || []).filter((n) => n.kind === 'scene');
+    if (realScenes.length <= 1) {
+      toast('至少保留 1 个场景');
+      return false;
+    }
+    const scId = targetSceneId || getActiveSceneId();
+    window.StudioCreation?.deleteSceneNode?.(scId);
+    delete launcherState.sceneLayouts?.[scId];
+    delete launcherState.worldMap?.positions?.[scId];
+    delete engineState.sceneScripts?.[scId];
+    const remain = getCreationScenes();
+    launcherState.startSceneId = remain[0]?.id || '';
+    selectedStageNode = null;
+    syncLauncherFormFromState();
+    renderRegionBar();
+    renderSceneStrip();
+    if (launcherMode === 'edit') renderSceneEditor();
+    else if (launcherMode === 'stitch') renderWorldStitchMap();
+    scheduleLauncherSave();
+    scheduleEngineSave();
+    toast('已删除该场景');
+    return true;
+  }
+
   if (deleteSceneBtn) {
     deleteSceneBtn.addEventListener('click', () => {
-      const realScenes = (window.StudioCreation?.getStory?.()?.nodes || []).filter((n) => n.kind === 'scene');
-      if (realScenes.length <= 1) {
-        toast('至少保留 1 个场景');
-        return;
-      }
-      const activeId = getActiveSceneId();
-      window.StudioCreation?.deleteSceneNode?.(activeId);
-      delete launcherState.sceneLayouts?.[activeId];
-      delete launcherState.worldMap?.positions?.[activeId];
-      delete engineState.sceneScripts?.[activeId];
-      const remain = getCreationScenes();
-      launcherState.startSceneId = remain[0]?.id || '';
-      selectedStageNode = null;
-      syncLauncherFormFromState();
-      renderRegionBar();
-      renderSceneStrip();
-      if (launcherMode === 'edit') renderSceneEditor();
-      else if (launcherMode === 'stitch') renderWorldStitchMap();
-      scheduleLauncherSave();
-      scheduleEngineSave();
-      toast('已删除该场景');
+      deleteSceneById(getActiveSceneId());
     });
   }
 
@@ -24841,19 +25282,23 @@ ${sceneClosures}
       const hPx = Math.max(44, Math.round(r.h * STITCH_PX_SCALE));
       const label = sc.title || (sc.id === '__default_scene__' ? '默认像素舞台' : `场景 ${idx + 1}`);
       const shapePoly = getShapePolygon(layout.roomShape || 'rect', layout.roomPolygon);
-      const isNonRect = layout.roomShape && layout.roomShape !== 'rect';
+      const isNonRect = Boolean(layout.roomShape && layout.roomShape !== 'rect');
+      const strokeColor = sc.id === activeId ? '#c084fc' : reg.color;
 
       const tile = document.createElement('div');
-      tile.className = `stitch-room-tile${sc.id === activeId ? ' active' : ''}`;
+      tile.className = `stitch-room-tile${sc.id === activeId ? ' active' : ''}${isNonRect ? ' non-rect' : ''}`;
       tile.dataset.sceneId = sc.id;
       tile.style.left = `${leftPx}px`;
       tile.style.top = `${topPx}px`;
       tile.style.width = `${wPx}px`;
       tile.style.height = `${hPx}px`;
-      tile.style.borderColor = sc.id === activeId ? '#c084fc' : reg.color;
+      tile.style.borderColor = strokeColor;
 
       const shapeInner = document.createElement('div');
-      shapeInner.style.cssText = 'position:absolute;inset:0;overflow:hidden;border-radius:6px;';
+      shapeInner.className = 'stitch-shape-inner';
+      shapeInner.style.cssText = isNonRect
+        ? 'position:absolute;inset:0;overflow:hidden;background-color:#120e1e;'
+        : 'position:absolute;inset:0;overflow:hidden;border-radius:6px;';
       if (isNonRect) shapeInner.style.clipPath = polyToCssClipPath(shapePoly);
       if (sc.sceneImage) {
         shapeInner.style.backgroundImage = `url("${sc.sceneImage}")`;
@@ -24880,6 +25325,22 @@ ${sceneClosures}
         shapeInner.appendChild(sp);
       }
       tile.appendChild(shapeInner);
+
+      if (isNonRect) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('class', 'stitch-shape-outline');
+        svg.setAttribute('viewBox', '0 0 100 100');
+        svg.setAttribute('preserveAspectRatio', 'none');
+        const polyEl = document.createElementNS(ns, 'polygon');
+        polyEl.setAttribute('points', shapePoly.map((p) => `${(p[0] * 100).toFixed(2)},${(p[1] * 100).toFixed(2)}`).join(' '));
+        polyEl.setAttribute('fill', 'none');
+        polyEl.setAttribute('stroke', strokeColor);
+        polyEl.setAttribute('stroke-width', sc.id === activeId ? '2.5' : '2');
+        polyEl.setAttribute('vector-effect', 'non-scaling-stroke');
+        svg.appendChild(polyEl);
+        tile.appendChild(svg);
+      }
 
       const overlay = document.createElement('div');
       overlay.className = 'stitch-room-overlay';
@@ -24985,6 +25446,21 @@ ${sceneClosures}
         e.stopPropagation();
         selectActiveScene(sc.id);
         setLauncherMode('edit');
+      });
+
+      tile.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (launcherState.startSceneId !== sc.id) selectActiveScene(sc.id);
+        const totalScenes = (window.StudioCreation?.getStory?.()?.nodes || []).filter((n) => n.kind === 'scene').length;
+        showStageContextMenu(e.clientX, e.clientY, label, [
+          { label: '更改样式…', action: () => openSceneStyleModal() },
+          { label: '进入摆放编辑', action: () => { selectActiveScene(sc.id); setLauncherMode('edit'); } },
+          'sep',
+          totalScenes > 1
+            ? { label: '删除场景', danger: true, confirmLabel: '再点一次确认删除', action: () => deleteSceneById(sc.id) }
+            : { label: '删除场景（至少保留 1 个）', disabled: true },
+        ]);
       });
 
       stitchRoomsLayer.appendChild(tile);
@@ -25094,7 +25570,13 @@ ${sceneClosures}
   });
 
   window.addEventListener('pointerup', () => {
-    if (stitchPan) { stitchPan = null; return; }
+    if (stitchPan) {
+      if (stitchPan.pointerId !== undefined) {
+        try { stitchViewport?.releasePointerCapture?.(stitchPan.pointerId); } catch (_) {}
+      }
+      stitchPan = null;
+      return;
+    }
     if (!stitchDrag) return;
     const drag = stitchDrag;
     stitchDrag = null;
@@ -25144,26 +25626,34 @@ ${sceneClosures}
       stitchPan = {
         startX: e.clientX,
         startY: e.clientY,
+        pointerId: e.pointerId,
         scrollLeft: stitchViewport.scrollLeft,
         scrollTop: stitchViewport.scrollTop,
       };
+      try { stitchViewport.setPointerCapture?.(e.pointerId); } catch (_) {}
     });
+    const stitchWheelState = { recentHorizPanAt: 0, lastCtrlWheelAt: 0 };
     stitchViewport.addEventListener('wheel', (e) => {
-      // Mac trackpad pinch (ctrlKey/metaKey) OR mouse wheel (deltaMode===1 or pure vertical discrete tick) => zoom around cursor!
-      const isPinch = e.ctrlKey || e.metaKey;
-      const isMouseWheel = e.deltaMode === 1 || (Math.abs(e.deltaX) < 1 && Math.abs(e.deltaY) >= 40);
-      if (isPinch || isMouseWheel) {
-        e.preventDefault();
-        const delta = clamp(e.deltaY, -80, 80);
-        const factor = Math.exp(-delta * (isPinch ? 0.012 : 0.0045));
-        applyStitchScale(stitchScale * factor, e.clientX, e.clientY);
-      } else {
-        // Trackpad 2-finger smooth slide => gentle pan
-        e.preventDefault();
-        stitchViewport.scrollLeft += clamp(e.deltaX, -48, 48) * 0.55;
-        stitchViewport.scrollTop += clamp(e.deltaY, -48, 48) * 0.55;
+      e.preventDefault();
+      if (window.RPGpxInput?.classifyWheel) {
+        const res = window.RPGpxInput.classifyWheel(e, stitchWheelState);
+        if (res.kind === 'zoom') applyStitchScale(stitchScale * res.factor, e.clientX, e.clientY);
+        else if (res.kind === 'pan') {
+          stitchViewport.scrollLeft += res.dx;
+          stitchViewport.scrollTop += res.dy;
+        }
+        return;
       }
+      const mult = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? 100 : 1);
+      const delta = clamp(e.deltaY * mult, -80, 80);
+      if (Math.abs(delta) < 0.01) return;
+      const isPinch = e.ctrlKey || e.metaKey;
+      applyStitchScale(stitchScale * Math.exp(-delta * (isPinch ? 0.012 : 0.0045)), e.clientX, e.clientY);
     }, { passive: false });
+    window.RPGpxInput?.bindGestureZoom?.(stitchViewport, stitchWheelState, (ratio, cx, cy) => {
+      applyStitchScale(stitchScale * ratio, cx, cy);
+    });
+    window.RPGpxInput?.registerModeButton?.(document.getElementById('stitchInputModeBtn'));
   }
 
   if (stitchAddSceneBtn) {
@@ -26039,6 +26529,8 @@ ${sceneClosures}
       el.setAttribute('stroke-width', isSel ? '1.8' : '1.2');
       el.setAttribute('stroke-dasharray', '4 2');
       el.setAttribute('class', `stage-poly-hit${isSel ? ' selected' : ''}`);
+      el.dataset.nodeType = 'polygon';
+      el.dataset.nodeId = poly.id;
       el.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 || stageTool !== 'drag') return;
         e.stopPropagation();
@@ -26420,44 +26912,106 @@ ${sceneClosures}
     const c = window.StudioCreation?.getStory?.() || { nodes: [], edges: [] };
     const sceneNode = c.nodes.find((n) => n.id === sceneId);
 
+    const isStageNonRect = Boolean(layout.roomShape && layout.roomShape !== 'rect');
     sceneEditorStage.style.aspectRatio = `${roomW} / ${roomH}`;
     if (sceneStageCamera) sceneStageCamera.style.aspectRatio = `${roomW} / ${roomH}`;
     syncStageCameraFit();
-    editorCoordBadge.textContent = `${roomW}×${roomH}${layout.roomShape && layout.roomShape !== 'rect' ? ' · 异形' : ''}`;
-    sceneEditorStage.style.backgroundImage = sceneNode && sceneNode.sceneImage ? `url("${sceneNode.sceneImage}")` : 'none';
+    editorCoordBadge.textContent = `${roomW}×${roomH}${isStageNonRect ? ' · 异形' : ''}`;
     sceneStageNodes.innerHTML = '';
 
     // Render live stitched neighbor rooms around the active room (so you never have to boot the game just to check alignment!)
     renderStageNeighborsPreview(sceneId, roomW, roomH, c);
 
-    // Render visual non-square room contour mask when roomShape != 'rect'
+    // Clear previous non-rect background/mask layers
+    const existingShapeBg = sceneEditorStage.querySelector('.scene-stage-shape-bg');
+    if (existingShapeBg) existingShapeBg.remove();
     const existingMask = sceneEditorStage.querySelector('.scene-stage-shape-mask');
     if (existingMask) existingMask.remove();
-    if (layout.roomShape && layout.roomShape !== 'rect') {
+
+    const stageGridEl = document.getElementById('sceneStageGrid');
+    if (isStageNonRect) {
       const poly = getShapePolygon(layout.roomShape, layout.roomPolygon);
+      const clipCss = polyToCssClipPath(poly);
+      sceneEditorStage.classList.add('non-rect');
+      sceneEditorStage.style.backgroundImage = 'none';
+      if (stageGridEl) stageGridEl.style.visibility = 'hidden';
+      if (sceneTileGroundCanvas) sceneTileGroundCanvas.style.clipPath = clipCss;
+      if (sceneTileFgCanvas) sceneTileFgCanvas.style.clipPath = clipCss;
+
+      // Clipped room fill + background image + grid so outside is completely transparent (no dim rectangle!)
+      const bgLayer = document.createElement('div');
+      bgLayer.className = 'scene-stage-shape-bg';
+      bgLayer.style.clipPath = clipCss;
+      if (sceneNode && sceneNode.sceneImage) {
+        bgLayer.style.backgroundImage = `url("${sceneNode.sceneImage}")`;
+      }
+      const innerGrid = document.createElement('div');
+      innerGrid.className = 'scene-stage-grid';
+      bgLayer.appendChild(innerGrid);
+      sceneEditorStage.insertBefore(bgLayer, sceneEditorStage.firstChild);
+
+      // Crisp polygon contour outline only (no translucent rectangle overlay!)
       const ns = 'http://www.w3.org/2000/svg';
       const svg = document.createElementNS(ns, 'svg');
       svg.setAttribute('class', 'scene-stage-shape-mask');
       svg.setAttribute('viewBox', '0 0 100 100');
       svg.setAttribute('preserveAspectRatio', 'none');
-      const innerPath = poly.map((p, i) => `${i === 0 ? 'M' : 'L'}${(p[0] * 100).toFixed(2)},${(p[1] * 100).toFixed(2)}`).join(' ') + ' Z';
-      const dimPath = document.createElementNS(ns, 'path');
-      dimPath.setAttribute('d', `M0,0 H100 V100 H0 Z ${innerPath}`);
-      dimPath.setAttribute('fill', 'rgba(5, 3, 10, 0.72)');
-      dimPath.setAttribute('fill-rule', 'evenodd');
-      svg.appendChild(dimPath);
       const borderPath = document.createElementNS(ns, 'path');
-      borderPath.setAttribute('d', innerPath);
+      borderPath.setAttribute('d', poly.map((p, i) => `${i === 0 ? 'M' : 'L'}${(p[0] * 100).toFixed(2)},${(p[1] * 100).toFixed(2)}`).join(' ') + ' Z');
       borderPath.setAttribute('fill', 'none');
       borderPath.setAttribute('stroke', '#c084fc');
-      borderPath.setAttribute('stroke-width', '2');
+      borderPath.setAttribute('stroke-width', '2.2');
       borderPath.setAttribute('stroke-dasharray', '6 3');
       borderPath.setAttribute('vector-effect', 'non-scaling-stroke');
       svg.appendChild(borderPath);
       sceneEditorStage.insertBefore(svg, sceneStageNodes);
+    } else {
+      sceneEditorStage.classList.remove('non-rect');
+      sceneEditorStage.style.backgroundImage = sceneNode && sceneNode.sceneImage ? `url("${sceneNode.sceneImage}")` : 'none';
+      if (stageGridEl) stageGridEl.style.visibility = '';
+      if (sceneTileGroundCanvas) sceneTileGroundCanvas.style.clipPath = '';
+      if (sceneTileFgCanvas) sceneTileFgCanvas.style.clipPath = '';
     }
 
     const stagePxRatio = clamp((sceneEditorStage.clientWidth || 520) / Math.max(120, roomW), 1.0, 2.4);
+
+    function cancelStageDragPending() {
+      if (!stageDragPending) return;
+      clearTimeout(stageDragPending.timer);
+      stageDragPending.el?.classList.remove('drag-armed-pending');
+      stageDragPending = null;
+    }
+
+    function armStageNodeDrag(e, payload) {
+      cancelStageDragPending();
+      selectedStageNode = { type: payload.type, id: payload.id };
+      sceneStageNodes.querySelectorAll('.selected').forEach((n) => { n.classList.remove('selected'); n.style.filter = ''; });
+      payload.el.classList.add('selected');
+      if (payload.isNonRect) payload.el.style.filter = 'drop-shadow(0 0 3px #22d3ee) drop-shadow(0 0 7px rgba(34,211,238,0.75))';
+      renderInspector();
+      payload.el.classList.add('drag-armed-pending');
+      const startClientX = e.clientX;
+      const startClientY = e.clientY;
+      const cachedStageRect = sceneEditorStage.getBoundingClientRect();
+      const timer = setTimeout(() => {
+        if (!stageDragPending || stageDragPending.id !== payload.id || stageDragPending.type !== payload.type) return;
+        const armed = stageDragPending;
+        stageDragPending = null;
+        armed.el?.classList.remove('drag-armed-pending');
+        armed.el?.classList.add('dragging');
+        stageDrag = {
+          type: armed.type,
+          id: armed.id,
+          el: armed.el,
+          moved: false,
+          rect: armed.rect,
+          offsetX: armed.offsetX || 0,
+          offsetY: armed.offsetY || 0,
+        };
+        editorCoordBadge.textContent = `${roomW}×${roomH} · 可拖动`;
+      }, HOLD_TO_DRAG_MS);
+      stageDragPending = { ...payload, startClientX, startClientY, rect: cachedStageRect, timer };
+    }
 
     for (const wall of layout.walls || []) {
       const wEl = document.createElement('div');
@@ -26474,16 +27028,12 @@ ${sceneClosures}
         if (e.button !== 0 || stageTool !== 'drag') return;
         e.stopPropagation();
         e.preventDefault();
-        selectedStageNode = { type: 'wall', id: wall.id };
         const rect = sceneEditorStage.getBoundingClientRect();
-        stageDrag = {
-          type: 'wall', id: wall.id, el: wEl, moved: false,
+        armStageNodeDrag(e, {
+          type: 'wall', id: wall.id, el: wEl,
           offsetX: ((e.clientX - rect.left) / rect.width) * roomW - wall.x,
           offsetY: ((e.clientY - rect.top) / rect.height) * roomH - wall.y,
-        };
-        renderInspector();
-        sceneStageNodes.querySelectorAll('.selected').forEach((n) => n.classList.remove('selected'));
-        wEl.classList.add('selected');
+        });
       });
       sceneStageNodes.appendChild(wEl);
     }
@@ -26503,16 +27053,12 @@ ${sceneClosures}
         if (e.button !== 0 || stageTool !== 'drag') return;
         e.stopPropagation();
         e.preventDefault();
-        selectedStageNode = { type: 'trigger', id: tr.id };
         const rect = sceneEditorStage.getBoundingClientRect();
-        stageDrag = {
-          type: 'trigger', id: tr.id, el: tEl, moved: false,
+        armStageNodeDrag(e, {
+          type: 'trigger', id: tr.id, el: tEl,
           offsetX: ((e.clientX - rect.left) / rect.width) * roomW - tr.x,
           offsetY: ((e.clientY - rect.top) / rect.height) * roomH - tr.y,
-        };
-        renderInspector();
-        sceneStageNodes.querySelectorAll('.selected').forEach((n) => n.classList.remove('selected'));
-        tEl.classList.add('selected');
+        });
       });
       sceneStageNodes.appendChild(tEl);
     }
@@ -26613,17 +27159,12 @@ ${sceneClosures}
         el.appendChild(tag);
       }
 
+      el.title = '单击选中 · 左键长按拖动 · 右键菜单';
       el.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 || stageTool !== 'drag') return;
         e.stopPropagation();
         e.preventDefault();
-        selectedStageNode = { type, id };
-        el.classList.add('dragging');
-        stageDrag = { type, id, el, moved: false };
-        sceneStageNodes.querySelectorAll('.selected').forEach((n) => { n.classList.remove('selected'); n.style.filter = ''; });
-        el.classList.add('selected');
-        if (isNonRect) el.style.filter = 'drop-shadow(0 0 3px #22d3ee) drop-shadow(0 0 7px rgba(34,211,238,0.75))';
-        renderInspector();
+        armStageNodeDrag(e, { type, id, el, isNonRect });
       });
 
       sceneStageNodes.appendChild(el);
@@ -26717,8 +27258,16 @@ ${sceneClosures}
       editorCoordBadge.textContent = `${roomW}×${roomH} · ${Math.round(w)}×${Math.round(h)}`;
       return;
     }
+    if (stageDragPending) {
+      if (Math.hypot(e.clientX - stageDragPending.startClientX, e.clientY - stageDragPending.startClientY) > 12) {
+        clearTimeout(stageDragPending.timer);
+        stageDragPending.el?.classList.remove('drag-armed-pending');
+        stageDragPending = null;
+      }
+      return;
+    }
     if (!stageDrag) return;
-    const rect = sceneEditorStage.getBoundingClientRect();
+    const rect = stageDrag.rect || sceneEditorStage.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const { roomW, roomH } = getActiveRoomDimensions();
 
@@ -26835,6 +27384,11 @@ ${sceneClosures}
       scheduleLauncherSave();
       return;
     }
+    if (stageDragPending) {
+      clearTimeout(stageDragPending.timer);
+      stageDragPending.el?.classList.remove('drag-armed-pending');
+      stageDragPending = null;
+    }
     if (!stageDrag) return;
     stageDrag.el.classList.remove('dragging');
     const wasMoved = stageDrag.moved;
@@ -26842,6 +27396,29 @@ ${sceneClosures}
     if (wasMoved) {
       pushLauncherHistory();
       scheduleLauncherSave();
+    }
+  });
+
+  window.addEventListener('pointercancel', () => {
+    if (stageDragPending) {
+      clearTimeout(stageDragPending.timer);
+      stageDragPending.el?.classList.remove('drag-armed-pending');
+      stageDragPending = null;
+    }
+    if (stageDrag) {
+      stageDrag.el?.classList.remove('dragging');
+      stageDrag = null;
+    }
+  });
+  window.addEventListener('blur', () => {
+    if (stageDragPending) {
+      clearTimeout(stageDragPending.timer);
+      stageDragPending.el?.classList.remove('drag-armed-pending');
+      stageDragPending = null;
+    }
+    if (stageDrag) {
+      stageDrag.el?.classList.remove('dragging');
+      stageDrag = null;
     }
   });
 
@@ -27043,12 +27620,20 @@ ${sceneClosures}
   if (inspSetVarVal) inspSetVarVal.addEventListener('input', () => updateSelectedPropField((p) => { p.setVarVal = inspSetVarVal.value; }, false));
 
   // ================= Stage Zoom / Pan & Live Stitched Neighbors Preview =================
+  let stageCamRaf = 0;
   function applyStageCameraTransform() {
     stageViewScale = clamp(Number(stageViewScale) || 1, 0.25, 3.0);
     if (sceneStageCamera) {
-      sceneStageCamera.style.transform = `translate(${stageViewPanX}px, ${stageViewPanY}px) scale(${stageViewScale})`;
+      sceneStageCamera.style.transform = `translate3d(${stageViewPanX}px, ${stageViewPanY}px, 0) scale(${stageViewScale})`;
     }
     if (editorZoomVal) editorZoomVal.textContent = `${Math.round(stageViewScale * 100)}%`;
+  }
+  function scheduleStageCameraTransform() {
+    if (stageCamRaf) return;
+    stageCamRaf = requestAnimationFrame(() => {
+      stageCamRaf = 0;
+      applyStageCameraTransform();
+    });
   }
 
   function fitStageAllStitched() {
@@ -27117,20 +27702,43 @@ ${sceneClosures}
       const wPct = (r.w / roomW) * 100;
       const hPct = (r.h / roomH) * 100;
 
+      const isGhostNonRect = Boolean(ly.roomShape && ly.roomShape !== 'rect');
       const ghost = document.createElement('div');
-      ghost.className = 'neighbor-room-ghost';
+      ghost.className = `neighbor-room-ghost${isGhostNonRect ? ' non-rect' : ''}`;
       ghost.style.left = `${dxPct}%`;
       ghost.style.top = `${dyPct}%`;
       ghost.style.width = `${wPct}%`;
       ghost.style.height = `${hPct}%`;
       ghost.style.borderColor = reg.color;
       ghost.title = `双击切换到「${sc.title || `场景 ${idx + 1}`}」进行编辑`;
-      if (sc.sceneImage) {
+      if (isGhostNonRect) {
+        const gPoly = getShapePolygon(ly.roomShape, ly.roomPolygon);
+        const gInner = document.createElement('div');
+        gInner.className = 'neighbor-ghost-inner';
+        gInner.style.cssText = `position:absolute;inset:0;background-color:#0c0916;clip-path:${polyToCssClipPath(gPoly)};`;
+        if (sc.sceneImage) {
+          gInner.style.backgroundImage = `url("${sc.sceneImage}")`;
+          gInner.style.backgroundSize = 'cover';
+          gInner.style.backgroundPosition = 'center';
+        }
+        ghost.appendChild(gInner);
+        const gNs = 'http://www.w3.org/2000/svg';
+        const gSvg = document.createElementNS(gNs, 'svg');
+        gSvg.setAttribute('class', 'stitch-shape-outline');
+        gSvg.setAttribute('viewBox', '0 0 100 100');
+        gSvg.setAttribute('preserveAspectRatio', 'none');
+        const gPolyEl = document.createElementNS(gNs, 'polygon');
+        gPolyEl.setAttribute('points', gPoly.map((p) => `${(p[0] * 100).toFixed(2)},${(p[1] * 100).toFixed(2)}`).join(' '));
+        gPolyEl.setAttribute('fill', 'none');
+        gPolyEl.setAttribute('stroke', reg.color);
+        gPolyEl.setAttribute('stroke-width', '1.8');
+        gPolyEl.setAttribute('stroke-dasharray', '5 3');
+        gPolyEl.setAttribute('vector-effect', 'non-scaling-stroke');
+        gSvg.appendChild(gPolyEl);
+        ghost.appendChild(gSvg);
+      } else if (sc.sceneImage) {
         ghost.style.backgroundImage = `url("${sc.sceneImage}")`;
         ghost.style.backgroundSize = 'cover';
-      }
-      if (ly.roomShape && ly.roomShape !== 'rect') {
-        ghost.style.clipPath = polyToCssClipPath(getShapePolygon(ly.roomShape, ly.roomPolygon));
       }
 
       const lbl = document.createElement('div');
@@ -27232,35 +27840,46 @@ ${sceneClosures}
     sceneStageOuter.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.button !== 1) return;
       if (e.target.closest('.stage-node') || e.target.closest('.stage-wall-rect') || e.target.closest('.stage-trigger-rect') || e.target.closest('.neighbor-room-ghost')) return;
-      if (e.target === sceneEditorStage || e.target === sceneStageNodes) {
-        if (stageTool === 'wall' || stageTool === 'trigger') return;
-      }
-      stageBgPan = { startX: e.clientX, startY: e.clientY, origX: stageViewPanX, origY: stageViewPanY };
+      if (sceneEditorStage.contains(e.target) && stageTool !== 'drag') return;
+      stageBgPan = { startX: e.clientX, startY: e.clientY, origX: stageViewPanX, origY: stageViewPanY, pointerId: e.pointerId };
+      try { sceneStageOuter.setPointerCapture?.(e.pointerId); } catch (_) {}
       sceneStageOuter.classList.add('panning');
     });
+    const zoomStageAroundPoint = (factor, clientX, clientY) => {
+      const prev = stageViewScale;
+      const next = clamp(prev * factor, 0.25, 3.0);
+      const rect = sceneStageOuter.getBoundingClientRect();
+      const cx = clientX - (rect.left + rect.width / 2);
+      const cy = clientY - (rect.top + rect.height / 2);
+      const ratio = next / prev;
+      stageViewPanX = cx - (cx - stageViewPanX) * ratio;
+      stageViewPanY = cy - (cy - stageViewPanY) * ratio;
+      stageViewScale = next;
+      applyStageCameraTransform();
+    };
+    const stageWheelState = { recentHorizPanAt: 0, lastCtrlWheelAt: 0 };
     sceneStageOuter.addEventListener('wheel', (e) => {
-      const isPinch = e.ctrlKey || e.metaKey;
-      const isMouseWheel = e.deltaMode === 1 || (Math.abs(e.deltaX) < 1 && Math.abs(e.deltaY) >= 40);
       e.preventDefault();
-      if (isPinch || isMouseWheel) {
-        const delta = clamp(e.deltaY, -80, 80);
-        const factor = Math.exp(-delta * (isPinch ? 0.012 : 0.0045));
-        const prev = stageViewScale;
-        const next = clamp(prev * factor, 0.25, 3.0);
-        const rect = sceneStageOuter.getBoundingClientRect();
-        const cx = e.clientX - (rect.left + rect.width / 2);
-        const cy = e.clientY - (rect.top + rect.height / 2);
-        const ratio = next / prev;
-        stageViewPanX = cx - (cx - stageViewPanX) * ratio;
-        stageViewPanY = cy - (cy - stageViewPanY) * ratio;
-        stageViewScale = next;
-        applyStageCameraTransform();
-      } else {
-        stageViewPanX -= clamp(e.deltaX, -48, 48) * 0.6;
-        stageViewPanY -= clamp(e.deltaY, -48, 48) * 0.6;
-        applyStageCameraTransform();
+      if (window.RPGpxInput?.classifyWheel) {
+        const res = window.RPGpxInput.classifyWheel(e, stageWheelState);
+        if (res.kind === 'zoom') zoomStageAroundPoint(res.factor, e.clientX, e.clientY);
+        else if (res.kind === 'pan') {
+          stageViewPanX -= res.dx;
+          stageViewPanY -= res.dy;
+          applyStageCameraTransform();
+        }
+        return;
       }
+      const mult = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? 100 : 1);
+      const delta = clamp(e.deltaY * mult, -80, 80);
+      if (Math.abs(delta) < 0.01) return;
+      const isPinch = e.ctrlKey || e.metaKey;
+      zoomStageAroundPoint(Math.exp(-delta * (isPinch ? 0.012 : 0.0045)), e.clientX, e.clientY);
     }, { passive: false });
+    window.RPGpxInput?.bindGestureZoom?.(sceneStageOuter, stageWheelState, (ratio, cx, cy) => {
+      zoomStageAroundPoint(ratio, cx, cy);
+    });
+    window.RPGpxInput?.registerModeButton?.(document.getElementById('stageInputModeBtn'));
   }
   window.addEventListener('pointermove', (e) => {
     if (!stageBgPan) return;
@@ -27270,6 +27889,9 @@ ${sceneClosures}
   });
   window.addEventListener('pointerup', () => {
     if (!stageBgPan) return;
+    if (stageBgPan.pointerId !== undefined) {
+      try { sceneStageOuter?.releasePointerCapture?.(stageBgPan.pointerId); } catch (_) {}
+    }
     stageBgPan = null;
     sceneStageOuter?.classList.remove('panning');
   });
@@ -28753,17 +29375,27 @@ ${sceneClosures}
   exportViteProjectBtn.addEventListener('click', exportFullVitePhaserZip);
   launcherExportViteBtn.addEventListener('click', exportFullVitePhaserZip);
   if (exportElectronZipBtn) {
-    exportElectronZipBtn.addEventListener('click', () => {
-      const c = window.StudioCreation?.getStory?.() || { nodes: [], edges: [] };
-      downloadBlob(TPL.buildDesktopShellZip(c, engineState, launcherState, 'electron'), `rpg-px-electron-${formatStamp()}.zip`);
-      toast('已导出 Electron 桌面原生打包脚手架 ZIP');
+    exportElectronZipBtn.addEventListener('click', async () => {
+      ensurePerSceneScripts();
+      ensureWorldMapPositions();
+      const c = window.StudioCreation?.buildPortableStory
+        ? await window.StudioCreation.buildPortableStory()
+        : (window.StudioCreation?.getStory?.() || { nodes: [], edges: [] });
+      const pl = await buildPortableLauncherWithEmbeddedMedia();
+      downloadBlob(TPL.buildDesktopShellZip(c, engineState, pl, 'electron'), `rpg-px-electron-${formatStamp()}.zip`);
+      toast('已导出 Electron 桌面原生打包脚手架 ZIP（已内嵌本地素材）');
     });
   }
   if (exportTauriZipBtn) {
-    exportTauriZipBtn.addEventListener('click', () => {
-      const c = window.StudioCreation?.getStory?.() || { nodes: [], edges: [] };
-      downloadBlob(TPL.buildDesktopShellZip(c, engineState, launcherState, 'tauri'), `rpg-px-tauri-${formatStamp()}.zip`);
-      toast('已导出 Tauri 轻量桌面原生打包脚手架 ZIP');
+    exportTauriZipBtn.addEventListener('click', async () => {
+      ensurePerSceneScripts();
+      ensureWorldMapPositions();
+      const c = window.StudioCreation?.buildPortableStory
+        ? await window.StudioCreation.buildPortableStory()
+        : (window.StudioCreation?.getStory?.() || { nodes: [], edges: [] });
+      const pl = await buildPortableLauncherWithEmbeddedMedia();
+      downloadBlob(TPL.buildDesktopShellZip(c, engineState, pl, 'tauri'), `rpg-px-tauri-${formatStamp()}.zip`);
+      toast('已导出 Tauri 轻量桌面原生打包脚手架 ZIP（已内嵌本地素材）');
     });
   }
   launcherSyncCleanBtn.addEventListener('click', () => window.StudioCreation?.syncCleanSource?.());
@@ -28778,31 +29410,106 @@ ${sceneClosures}
     saveGameContentBtn.addEventListener('click', () => { saveAllGameContentNow(); });
   }
 
-  async function exportGameContentJson() {
+  async function buildPortableGameContentObject() {
     const portableCreation = window.StudioCreation?.buildPortableStory
       ? await window.StudioCreation.buildPortableStory()
       : (window.StudioCreation?.getStory?.() || { title: '', version: 2, nodes: [], edges: [] });
     const portableLauncher = await buildPortableLauncherWithEmbeddedMedia();
     const defaultPaths = new Set(TPL.DEFAULT_ENGINE_FILES.map((f) => f.path));
+    const editedCorePaths = Array.isArray(engineState.editedCorePaths) ? engineState.editedCorePaths : [];
+    const editedCoreSet = new Set(editedCorePaths);
     const customFiles = (engineState.files || []).filter((f) => f && f.path && !defaultPaths.has(f.path));
+    const editedCoreFiles = (engineState.files || []).filter((f) => f && f.path && defaultPaths.has(f.path) && editedCoreSet.has(f.path));
     const payload = {
       format: 'rpg-px-content',
       version: 1,
       exportedAt: new Date().toISOString(),
       gameTitle: launcherState.gameTitle || portableCreation?.title || 'rpg-px-game',
+      _aiGuide: {
+        studio: 'RPG px (zero external CDN, desktop Mac/Win, narrative adventure/puzzle RPG)',
+        howToReturn: 'Edit creation / launcher / engine fields below (keep format="rpg-px-content"), then import back via 游戏制作层 → 导出 → 导入游戏内容 (.json) or window.RPGpxAI.exec({ action: "content.importObject", data }).',
+        schemas: {
+          polygons: 'sceneLayouts[sceneId].polygons[].points must be [{ x, y }, ...] (tuples [x,y] are also auto-normalized on import)',
+          sceneScripts: 'Each entry exports createSceneLogic(ctx) returning { onEnter?, onUpdate?(dt), onInteract?(target) }. ctx provides: scene, player, ui.openMessage(title,text,img), ui.addItem(name), ui.hasItem(name), sfx.confirm/pickup/locked/blip, flags, vars, jumpScene(sceneId).',
+          editedCoreFiles: 'Modified core engine files listed in engine.editedCorePaths are preserved verbatim in engine.editedCoreFiles.',
+          constraints: 'No external CDN URLs, no mobile virtual joystick UI, keep enableClickMove=false unless requested, keep currency/shop & act-thrust action.',
+        },
+        summary: {
+          nodes: Array.isArray(portableCreation?.nodes) ? portableCreation.nodes.length : 0,
+          edges: Array.isArray(portableCreation?.edges) ? portableCreation.edges.length : 0,
+          scenes: (portableCreation?.nodes || []).filter((n) => n.kind === 'scene').length,
+          sceneScripts: Object.keys(engineState.sceneScripts || {}).length,
+          editedCoreFiles: editedCoreFiles.map((f) => f.path),
+          customFiles: customFiles.map((f) => f.path),
+        },
+      },
       creation: portableCreation,
       launcher: portableLauncher,
       engine: {
         version: engineState.version || 18,
-        editedCorePaths: Array.isArray(engineState.editedCorePaths) ? engineState.editedCorePaths : [],
+        editedCorePaths,
+        editedCoreFiles,
         sceneScripts: engineState.sceneScripts || {},
         customFiles,
       },
     };
+    return payload;
+  }
+
+  function validateGameContent(creationObj = null, launcherObj = null, engineObj = null) {
+    const c = creationObj || window.StudioCreation?.getStory?.() || { nodes: [], edges: [] };
+    const l = launcherObj || launcherState;
+    const e = engineObj || engineState;
+    const nodes = Array.isArray(c.nodes) ? c.nodes : [];
+    const nodeIds = new Set(nodes.map((n) => n.id));
+    const sceneIds = new Set(nodes.filter((n) => n.kind === 'scene').map((n) => n.id));
+    const issues = [];
+    for (const edge of c.edges || []) {
+      if (!nodeIds.has(edge.from) || !nodeIds.has(edge.to)) {
+        issues.push({ level: 'warn', kind: 'dangling_edge', msg: `连线 ${edge.id} 指向不存在的节点 (${edge.from} -> ${edge.to})` });
+      }
+    }
+    if (l.startSceneId && sceneIds.size > 0 && !sceneIds.has(l.startSceneId)) {
+      issues.push({ level: 'warn', kind: 'missing_start_scene', msg: `startSceneId「${l.startSceneId}」不存在，导入后将自动回退到首个场景` });
+    }
+    for (const [sid, ly] of Object.entries(l.sceneLayouts || {})) {
+      for (const prop of ly?.props || []) {
+        if (prop?.targetSceneId && !sceneIds.has(prop.targetSceneId)) {
+          issues.push({ level: 'warn', kind: 'dangling_door', msg: `场景 ${sid} 的门「${prop.name || prop.id}」指向不存在的场景 ${prop.targetSceneId}` });
+        }
+      }
+    }
+    const rawStr = JSON.stringify({ creation: c, launcher: l });
+    const unembeddedUploads = (rawStr.match(/\/uploads\/[^"\\]+/g) || []);
+    if (unembeddedUploads.length > 0) {
+      issues.push({ level: 'warn', kind: 'unembedded_upload', msg: `有 ${unembeddedUploads.length} 处本地 /uploads/ 素材未内联（跨设备或纯静态站可能无法加载）` });
+    }
+    for (const [sid, code] of Object.entries(e.sceneScripts || {})) {
+      try {
+        const cleaned = String(code || '')
+          .replace(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '')
+          .replace(/^\s*export\s+default\s+/gm, '')
+          .replace(/^\s*export\s+(?=(function|class|const|let|var)\b)/gm, '');
+        new Function(cleaned);
+      } catch (err) {
+        issues.push({ level: 'error', kind: 'script_syntax', msg: `场景脚本 ${sid} 语法错误：${err?.message || err}` });
+      }
+    }
+    return { ok: !issues.some((x) => x.level === 'error'), issues };
+  }
+
+  async function exportGameContentJson() {
+    const payload = await buildPortableGameContentObject();
+    const rawStr = JSON.stringify(payload, null, 2);
+    const unembedded = (JSON.stringify({ c: payload.creation, l: payload.launcher }).match(/\/uploads\//g) || []).length;
     const safeName = String(payload.gameTitle || 'rpg-px-game').replace(/[\\/:*?"<>|]/g, '_').trim() || 'rpg-px-game';
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const blob = new Blob([rawStr], { type: 'application/json;charset=utf-8' });
     downloadBlob(blob, `${safeName}-${formatStamp()}.rpgpx.json`);
-    toast('已导出游戏内容 (.rpgpx.json)');
+    if (unembedded > 0) {
+      toast(`已导出 .rpgpx.json（注意：${unembedded} 处本地素材未找到文件，保留了原路径）`);
+    } else {
+      toast('已导出游戏内容 (.rpgpx.json，含 AI 编辑指南与脚本)');
+    }
   }
 
   async function restoreUploadedMediaInObject(obj) {
@@ -28850,13 +29557,19 @@ ${sceneClosures}
       if (obj.launcher && typeof obj.launcher === 'object') {
         const restoredLauncher = await restoreUploadedMediaInObject(obj.launcher);
         launcherState = normalizeLauncher(restoredLauncher);
+        const sceneIds = new Set(getCreationScenes().map((s) => s.id));
+        if (sceneIds.size > 0 && launcherState.startSceneId && !sceneIds.has(launcherState.startSceneId)) {
+          launcherState.startSceneId = getActiveSceneId();
+        }
         ensureWorldMapPositions();
         ensureSceneLayout(getActiveSceneId());
       }
       if (obj.engine && typeof obj.engine === 'object') {
         const preservedCustom = Array.isArray(obj.engine.customFiles) ? obj.engine.customFiles : [];
+        const editedCoreFiles = Array.isArray(obj.engine.editedCoreFiles) ? obj.engine.editedCoreFiles : [];
+        const editedCoreMap = new Map(editedCoreFiles.filter((f) => f && f.path && typeof f.content === 'string').map((f) => [f.path, f]));
         const defaultPaths = new Set(TPL.DEFAULT_ENGINE_FILES.map((f) => f.path));
-        const baseCore = (engineState.files || []).filter((f) => defaultPaths.has(f.path));
+        const baseCore = TPL.DEFAULT_ENGINE_FILES.map((df) => (editedCoreMap.has(df.path) ? { ...df, content: editedCoreMap.get(df.path).content } : { ...df }));
         engineState.files = [...baseCore, ...preservedCustom.filter((f) => f && f.path && !defaultPaths.has(f.path))];
         engineState.version = Number(obj.engine.version) || 18;
         engineState.sceneScripts = obj.engine.sceneScripts && typeof obj.engine.sceneScripts === 'object'
@@ -28864,7 +29577,7 @@ ${sceneClosures}
           : {};
         engineState.editedCorePaths = Array.isArray(obj.engine.editedCorePaths)
           ? [...obj.engine.editedCorePaths]
-          : [];
+          : [...editedCoreMap.keys()];
         ensurePerSceneScripts();
       }
       selectedStageNode = null;
@@ -29585,6 +30298,7 @@ ${sceneClosures}
       syncLauncherFormFromState();
       renderSceneStrip();
       renderSceneEditor();
+      if (launcherMode === 'stitch') renderWorldStitchMap();
       syncSceneStyleModal();
       toast(`场景已重命名为「${next}」`);
     });
@@ -29594,7 +30308,9 @@ ${sceneClosures}
       const ly = ensureSceneLayout(getActiveSceneId());
       ly.regionId = ssRegionSelect.value;
       if (cfgSceneRegion) cfgSceneRegion.value = ssRegionSelect.value;
-      renderRegionBar(); renderSceneStrip(); scheduleLauncherSave();
+      renderRegionBar(); renderSceneStrip();
+      if (launcherMode === 'stitch') renderWorldStitchMap();
+      scheduleLauncherSave();
     });
   }
   if (ssSetStartBtn) {
@@ -29610,6 +30326,7 @@ ${sceneClosures}
       window.StudioCreation?.updateSceneNode?.(scId, { sceneImage: '' });
       renderSceneStrip();
       renderSceneEditor();
+      if (launcherMode === 'stitch') renderWorldStitchMap();
       syncSceneStyleModal();
       toast('已移除场景底图');
     });
@@ -29618,7 +30335,9 @@ ${sceneClosures}
     ssBgmSelect.addEventListener('change', () => {
       const ly = ensureSceneLayout(getActiveSceneId());
       ly.bgmId = ssBgmSelect.value;
-      renderSceneStrip(); scheduleLauncherSave();
+      renderSceneStrip();
+      if (launcherMode === 'stitch') renderWorldStitchMap();
+      scheduleLauncherSave();
     });
   }
   if (ssRoomShape) {
@@ -29689,7 +30408,29 @@ ${sceneClosures}
       btn.type = 'button';
       btn.className = `ctx-menu-item${it.danger ? ' danger' : ''}`;
       btn.textContent = it.label;
-      btn.addEventListener('click', () => { hideStageContextMenu(); it.action?.(); });
+      if (it.disabled) {
+        btn.disabled = true;
+      } else if (it.confirmLabel) {
+        let confirmTimer = null;
+        btn.addEventListener('click', () => {
+          if (btn.dataset.confirm === '1') {
+            clearTimeout(confirmTimer);
+            hideStageContextMenu();
+            it.action?.();
+            return;
+          }
+          btn.dataset.confirm = '1';
+          btn.textContent = it.confirmLabel;
+          btn.classList.add('confirming');
+          confirmTimer = setTimeout(() => {
+            delete btn.dataset.confirm;
+            btn.textContent = it.label;
+            btn.classList.remove('confirming');
+          }, 3000);
+        });
+      } else {
+        btn.addEventListener('click', () => { hideStageContextMenu(); it.action?.(); });
+      }
       stageContextMenu.appendChild(btn);
     });
     stageContextMenu.classList.remove('hidden');
@@ -29699,6 +30440,56 @@ ${sceneClosures}
     const top = Math.min(window.innerHeight - mh - 8, Math.max(8, clientY));
     stageContextMenu.style.left = `${left}px`;
     stageContextMenu.style.top = `${top}px`;
+  }
+
+  function openCharacterPixelStudio(charId) {
+    if (!window.PixelStudio) { toast('Pixel Studio 未加载'); return; }
+    const scId = getActiveSceneId();
+    const ly = ensureSceneLayout(scId);
+    const ch = (window.StudioCreation?.getStory?.()?.nodes || []).find((n) => n.id === charId && n.kind === 'character');
+    if (!ch) return;
+    ly.charMeta = ly.charMeta || {};
+    const meta = ly.charMeta[charId] || {};
+    const existingUrl = meta.customImage || ch.avatar || '';
+    window.PixelStudio.open({
+      width: meta.pixelW || 24,
+      height: meta.pixelH || 24,
+      autoFitImageSize: Boolean(existingUrl),
+      shape: meta.shapeType || 'rect',
+      customPoly: meta.shapePoints || null,
+      title: ch.title || '人物像素图',
+      imageUrl: existingUrl,
+      targetLabel: ch.title || '当前人物',
+      onApply: async (payload) => {
+        const stored = await persistDrawnMedia(payload.dataUrl);
+        ly.charMeta[charId] = {
+          ...(ly.charMeta[charId] || {}),
+          customImage: stored,
+          pixelW: payload.width,
+          pixelH: payload.height,
+          shapeType: payload.shape || meta.shapeType || 'rect',
+          ...(payload.customPoly ? { shapePoints: payload.customPoly } : {}),
+        };
+        pushLauncherHistory();
+        renderSceneEditor();
+        renderInspector();
+        scheduleLauncherSave();
+        toast(`已更新「${ch.title || '人物'}」外观`);
+      },
+    });
+  }
+
+  function deleteCharacterNodeById(charId) {
+    window.StudioCreation?.deleteNodeById?.(charId);
+    Object.values(launcherState.sceneLayouts || {}).forEach((ly) => {
+      if (ly?.charPositions) delete ly.charPositions[charId];
+      if (ly?.charMeta) delete ly.charMeta[charId];
+    });
+    selectedStageNode = null;
+    pushLauncherHistory();
+    renderSceneEditor();
+    scheduleLauncherSave();
+    toast('已删除人物节点');
   }
 
   if (sceneEditorStage && stageContextMenu) {
@@ -29723,8 +30514,8 @@ ${sceneClosures}
         if (type === 'prop') {
           const prop = layout.props.find((p) => p.id === id);
           showStageContextMenu(e.clientX, e.clientY, prop?.name || '物体', [
+            { label: '重新绘制', action: () => document.getElementById('inspDrawImgBtn')?.click() },
             { label: '编辑属性（下方属性栏）', action: () => inspName?.focus?.() },
-            { label: '用 Pixel Studio 重绘', action: () => document.getElementById('inspDrawImgBtn')?.click() },
             { label: '调整轮廓形状…', action: () => inspShapeBtn?.click() },
             { label: '复制一份', action: () => {
               if (!prop) return;
@@ -29739,17 +30530,21 @@ ${sceneClosures}
           return;
         }
         if (type === 'character') {
-          showStageContextMenu(e.clientX, e.clientY, '人物节点', [
+          const ch = (window.StudioCreation?.getStory?.()?.nodes || []).find((n) => n.id === id);
+          showStageContextMenu(e.clientX, e.clientY, ch?.title || '人物节点', [
+            { label: '重新绘制', action: () => openCharacterPixelStudio(id) },
             { label: '编辑对话与行为', action: () => inspCharDialogues?.focus?.() },
             { label: '调整轮廓形状…', action: () => inspShapeBtn?.click() },
             { label: '打开动态与动作面板', action: () => inspDynBtn?.click() },
+            'sep',
+            { label: '删除', danger: true, confirmLabel: '再点一次确认删除', action: () => deleteCharacterNodeById(id) },
           ]);
           return;
         }
-        if (type === 'wall' || type === 'trigger') {
-          showStageContextMenu(e.clientX, e.clientY, type === 'wall' ? '空气墙' : '触发区', [
-            { label: '编辑属性（下方属性栏）', action: () => inspName?.focus?.() },
-            'sep',
+        if (type === 'wall' || type === 'trigger' || type === 'polygon') {
+          const labelMap = { wall: '空气墙', trigger: '触发区', polygon: '多边形碰撞区' };
+          showStageContextMenu(e.clientX, e.clientY, labelMap[type], [
+            ...(type !== 'polygon' ? [{ label: '编辑属性（下方属性栏）', action: () => inspName?.focus?.() }, 'sep'] : []),
             { label: '删除', danger: true, action: () => inspDeleteBtn?.click() },
           ]);
           return;
@@ -30068,6 +30863,7 @@ ${sceneClosures}
   window.StudioLayers = {
     getEngineState: () => engineState,
     getLauncherState: () => launcherState,
+    getSceneShapeInfo,
     onCreationChanged: () => {
       ensurePerSceneScripts();
       ensureWorldMapPositions();
@@ -30084,6 +30880,10 @@ ${sceneClosures}
     },
     isCreationActive: () => activeLayer === 'creation',
     exportFullVitePhaserZip,
+    exportGameContentJson,
+    importGameContentObject,
+    buildPortableGameContentObject,
+    validateGameContent,
   };
 
   // ================= Dynamic Character & Prop Animation Module =================
@@ -31730,6 +32530,10 @@ ${sceneClosures}
     'launcher.undo': '制作层撤销',
     'launcher.redo': '制作层重做',
     'launcher.save': '立即保存制作层',
+    'content.exportObject': '导出便携游戏内容对象(.rpgpx.json结构, 返回Promise，推荐用execAsync)',
+    'content.importObject': '导入游戏内容对象 {data} (返回Promise，推荐用execAsync)',
+    'content.saveAll': '立即手动保存三层内容 (返回Promise，推荐用execAsync)',
+    'content.validate': '校验连线/门/素材/脚本语法',
     'pixel.open': '打开 Pixel Studio {opts}',
     'pixel.close': '关闭 Pixel Studio',
     'pixel.getState': '读取 Pixel Studio 状态',
@@ -31767,7 +32571,12 @@ ${sceneClosures}
       case 'creation.setTitle': return { ok: true, data: window.StudioCreation?.setTitle?.(op.title) };
       case 'creation.createNode': return { ok: true, data: window.StudioCreation?.createNode?.(op) };
       case 'creation.updateNode': return { ok: true, data: window.StudioCreation?.updateNode?.(op.id, op.patch || op) };
-      case 'creation.deleteNode': return { ok: Boolean(window.StudioCreation?.deleteNodeById?.(op.id)) };
+      case 'creation.deleteNode': {
+        const targetNode = (window.StudioCreation?.getStory?.()?.nodes || []).find((n) => n.id === op.id);
+        if (targetNode?.kind === 'scene') return { ok: deleteSceneById(op.id) };
+        if (targetNode?.kind === 'character') { deleteCharacterNodeById(op.id); return { ok: true }; }
+        return { ok: Boolean(window.StudioCreation?.deleteNodeById?.(op.id)) };
+      }
       case 'creation.createEdge': return { ok: true, data: window.StudioCreation?.createEdge?.(op) };
       case 'creation.updateEdge': return { ok: true, data: window.StudioCreation?.updateEdge?.(op.id, op.patch || op) };
       case 'creation.deleteEdge': return { ok: Boolean(window.StudioCreation?.deleteEdgeById?.(op.id)) };
@@ -31779,7 +32588,7 @@ ${sceneClosures}
         return { ok: true, data: created };
       }
       case 'scene.rename': window.StudioCreation?.updateSceneNode?.(scId, { title: String(op.title || '') }); refreshStage(); return { ok: true };
-      case 'scene.delete': window.StudioCreation?.deleteSceneNode?.(scId); refreshStage(); return { ok: true };
+      case 'scene.delete': return { ok: deleteSceneById(scId) };
       case 'scene.setShape':
         if (Array.isArray(op.polygon)) layout.roomPolygon = op.polygon;
         applyActiveRoomShape(op.shape || 'rect');
@@ -32026,6 +32835,10 @@ ${sceneClosures}
       case 'launcher.undo': undoLauncher(); return { ok: true };
       case 'launcher.redo': redoLauncher(); return { ok: true };
       case 'launcher.save': persistLayer('launcher', LAUNCHER_LS_KEY, launcherState, launcherSaveStatus); return { ok: true };
+      case 'content.exportObject': return { ok: true, data: buildPortableGameContentObject() };
+      case 'content.importObject': return { ok: true, data: importGameContentObject(op.data) };
+      case 'content.saveAll': return { ok: true, data: saveAllGameContentNow() };
+      case 'content.validate': return { ok: true, data: validateGameContent() };
 
       case 'pixel.open': window.PixelStudio?.open?.(op.opts || {}); return { ok: Boolean(window.PixelStudio) };
       case 'pixel.close': window.PixelStudio?.close?.(); return { ok: true };
@@ -32058,6 +32871,20 @@ ${sceneClosures}
         try { return execSingleAiOp(op); }
         catch (err) { return { ok: false, error: String(err?.message || err) }; }
       });
+      const ok = results.filter((r) => r.ok).length;
+      return { ok, total: results.length, results };
+    },
+    execAsync: async (opsOrOp) => {
+      const list = Array.isArray(opsOrOp) ? opsOrOp : [opsOrOp];
+      const results = [];
+      for (const op of list) {
+        try {
+          const r = execSingleAiOp(op);
+          results.push(r && r.data && typeof r.data.then === 'function' ? { ...r, data: await r.data } : r);
+        } catch (err) {
+          results.push({ ok: false, error: String(err?.message || err) });
+        }
+      }
       const ok = results.filter((r) => r.ok).length;
       return { ok, total: results.length, results };
     },
