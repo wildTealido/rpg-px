@@ -6676,57 +6676,61 @@ html, body {
                 </label>
               </div>
 
-              <div class="config-card">
-                <div class="config-card-title">2D 动态光影与昼夜氛围</div>
-                <label class="cfg-field">
-                  <span>时段预设</span>
-                  <select id="cfgLightTimeOfDay" class="cfg-select">
-                    <option value="day">白天（无遮罩）</option>
-                    <option value="dawn">黎明（微紫薄雾）</option>
-                    <option value="dusk">黄昏（暖红暗调）</option>
-                    <option value="night">夜晚（深蓝夜幕）</option>
-                    <option value="custom">自定义暗色</option>
-                  </select>
-                </label>
-                <div class="cfg-grid-2">
+              <details class="dyn-advanced-details" id="cfgLightDetails">
+                <summary class="dyn-advanced-summary">2D 动态光影与昼夜氛围（按需展开）</summary>
+                <div class="v15-mini-form">
                   <label class="cfg-field">
-                    <span>环境色</span>
-                    <input type="color" id="cfgLightColor" class="cfg-color" value="#121636" />
+                    <span>时段预设</span>
+                    <select id="cfgLightTimeOfDay" class="cfg-select">
+                      <option value="day">白天（无遮罩）</option>
+                      <option value="dawn">黎明（微紫薄雾）</option>
+                      <option value="dusk">黄昏（暖红暗调）</option>
+                      <option value="night">夜晚（深蓝夜幕）</option>
+                      <option value="custom">自定义暗色</option>
+                    </select>
                   </label>
+                  <div class="cfg-grid-2">
+                    <label class="cfg-field">
+                      <span>环境色</span>
+                      <input type="color" id="cfgLightColor" class="cfg-color" value="#121636" />
+                    </label>
+                    <label class="cfg-field">
+                      <span>强度 <strong id="cfgLightAlphaVal">55%</strong></span>
+                      <input type="range" id="cfgLightAlpha" min="0" max="88" step="2" value="55" class="cfg-range" />
+                    </label>
+                  </div>
+                  <label class="cfg-check"><input type="checkbox" id="cfgLightAutoCycle" /><span>自动昼夜循环（随游玩时间渐变）</span></label>
+                  <label class="cfg-check"><input type="checkbox" id="cfgEnablePlayerLight" checked /><span>主角随身暖光灯笼</span></label>
                   <label class="cfg-field">
-                    <span>强度 <strong id="cfgLightAlphaVal">55%</strong></span>
-                    <input type="range" id="cfgLightAlpha" min="0" max="88" step="2" value="55" class="cfg-range" />
+                    <span>主角光照半径：<strong id="cfgPlayerLightRadiusVal">56</strong> px</span>
+                    <input type="range" id="cfgPlayerLightRadius" min="20" max="150" step="2" value="56" class="cfg-range" />
                   </label>
+                  <div class="switch-hint">内置「紫灯」自带点光源；其它物体可在右侧属性勾选「发光」。</div>
                 </div>
-                <label class="cfg-check"><input type="checkbox" id="cfgLightAutoCycle" /><span>自动昼夜循环（随游玩时间渐变）</span></label>
-                <label class="cfg-check"><input type="checkbox" id="cfgEnablePlayerLight" checked /><span>主角随身暖光灯笼</span></label>
-                <label class="cfg-field">
-                  <span>主角光照半径：<strong id="cfgPlayerLightRadiusVal">56</strong> px</span>
-                  <input type="range" id="cfgPlayerLightRadius" min="20" max="150" step="2" value="56" class="cfg-range" />
-                </label>
-                <div class="switch-hint">内置「紫灯」自带点光源；其它物体可在右侧属性勾选「发光」。</div>
-              </div>
+              </details>
 
-              <div class="config-card">
-                <div class="config-card-title">画面后处理滤镜（Shader 预设）</div>
-                <label class="cfg-field">
-                  <span>滤镜风格</span>
-                  <select id="cfgPostFxPreset" class="cfg-select">
-                    <option value="none">关闭（原生锐利像素）</option>
-                    <option value="crt">CRT 显像管扫描线</option>
-                    <option value="bloom">柔光泛光 (Bloom)</option>
-                    <option value="water_ripple">水波微荡折射</option>
-                    <option value="warm_film">暖色胶片暗角</option>
-                    <option value="noir">黑白高对比电影</option>
-                    <option value="glitch">赛博故障色散</option>
-                  </select>
-                </label>
-                <label class="cfg-field">
-                  <span>强度：<strong id="cfgPostFxIntensityVal">65%</strong></span>
-                  <input type="range" id="cfgPostFxIntensity" min="0" max="100" step="5" value="65" class="cfg-range" />
-                </label>
-                <label class="cfg-check"><input type="checkbox" id="cfgPostFxScanlines" /><span>叠加复古扫描线纹理</span></label>
-              </div>
+              <details class="dyn-advanced-details" id="cfgPostFxDetails">
+                <summary class="dyn-advanced-summary">画面后处理滤镜（CRT / 泛光 / 复古）</summary>
+                <div class="v15-mini-form">
+                  <label class="cfg-field">
+                    <span>滤镜风格</span>
+                    <select id="cfgPostFxPreset" class="cfg-select">
+                      <option value="none">关闭（原生锐利像素）</option>
+                      <option value="crt">CRT 显像管扫描线</option>
+                      <option value="bloom">柔光泛光 (Bloom)</option>
+                      <option value="water_ripple">水波微荡折射</option>
+                      <option value="warm_film">暖色胶片暗角</option>
+                      <option value="noir">黑白高对比电影</option>
+                      <option value="glitch">赛博故障色散</option>
+                    </select>
+                  </label>
+                  <label class="cfg-field">
+                    <span>强度：<strong id="cfgPostFxIntensityVal">65%</strong></span>
+                    <input type="range" id="cfgPostFxIntensity" min="0" max="100" step="5" value="65" class="cfg-range" />
+                  </label>
+                  <label class="cfg-check"><input type="checkbox" id="cfgPostFxScanlines" /><span>叠加复古扫描线纹理</span></label>
+                </div>
+              </details>
             </div>
 
             <!-- Tab 2: Custom UI -->
@@ -6787,72 +6791,74 @@ html, body {
                 <label class="cfg-check"><input type="checkbox" id="cfgShowInteractHint" checked /><span>显示底部互动提示</span></label>
               </div>
 
-              <div class="config-card">
-                <div class="config-card-title">背包 UI 布局自定义（桌面端）</div>
-                <div class="inv-layout-preview" id="invLayoutPreview" aria-label="背包 UI 布局实时预览">
-                  <div class="inv-preview-hud" id="invPreviewHud">✦</div>
-                  <div class="inv-preview-box" id="invPreviewBox"></div>
-                </div>
-                <div class="cfg-grid-2">
+              <details class="dyn-advanced-details" id="cfgInvLayoutDetails">
+                <summary class="dyn-advanced-summary">背包 UI 布局自定义（按需展开）</summary>
+                <div class="v15-mini-form">
+                  <div class="inv-layout-preview" id="invLayoutPreview" aria-label="背包 UI 布局实时预览">
+                    <div class="inv-preview-hud" id="invPreviewHud">✦</div>
+                    <div class="inv-preview-box" id="invPreviewBox"></div>
+                  </div>
+                  <div class="cfg-grid-2">
+                    <label class="cfg-field">
+                      <span>排版样式</span>
+                      <select id="cfgInvLayout" class="cfg-select">
+                        <option value="grid">格子网格</option>
+                        <option value="list">详情列表</option>
+                        <option value="compact">紧凑清单</option>
+                      </select>
+                    </label>
+                    <label class="cfg-field">
+                      <span>面板位置</span>
+                      <select id="cfgInvPos" class="cfg-select">
+                        <option value="center">屏幕居中</option>
+                        <option value="top-right">右上角</option>
+                        <option value="top-left">左上角</option>
+                        <option value="bottom-right">右下角</option>
+                        <option value="bottom-left">左下角</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="cfg-grid-2">
+                    <label class="cfg-field">
+                      <span>网格列数 <strong id="cfgInvColsVal">4</strong></span>
+                      <input type="range" id="cfgInvCols" min="2" max="8" step="1" value="4" class="cfg-range" />
+                    </label>
+                    <label class="cfg-field">
+                      <span>格子大小 <strong id="cfgInvSlotSizeVal">44</strong>px</span>
+                      <input type="range" id="cfgInvSlotSize" min="34" max="68" step="2" value="44" class="cfg-range" />
+                    </label>
+                  </div>
+                  <div class="cfg-grid-2">
+                    <label class="cfg-field">
+                      <span>快捷栏位置</span>
+                      <select id="cfgInvHudPos" class="cfg-select">
+                        <option value="top-right">右上角</option>
+                        <option value="top-left">左上角</option>
+                        <option value="bottom-right">右下角</option>
+                        <option value="bottom-left">左下角</option>
+                      </select>
+                    </label>
+                    <label class="cfg-field">
+                      <span>快捷栏外观</span>
+                      <select id="cfgInvHudStyle" class="cfg-select">
+                        <option value="chips">胶囊标签</option>
+                        <option value="slots">方形格槽</option>
+                      </select>
+                    </label>
+                  </div>
                   <label class="cfg-field">
-                    <span>排版样式</span>
-                    <select id="cfgInvLayout" class="cfg-select">
-                      <option value="grid">格子网格</option>
-                      <option value="list">详情列表</option>
-                      <option value="compact">紧凑清单</option>
+                    <span>打开背包快捷键</span>
+                    <select id="cfgInvToggleKey" class="cfg-select">
+                      <option value="KeyI">I 键（默认）</option>
+                      <option value="KeyB">B 键</option>
+                      <option value="Tab">Tab 键</option>
                     </select>
                   </label>
-                  <label class="cfg-field">
-                    <span>面板位置</span>
-                    <select id="cfgInvPos" class="cfg-select">
-                      <option value="center">屏幕居中</option>
-                      <option value="top-right">右上角</option>
-                      <option value="top-left">左上角</option>
-                      <option value="bottom-right">右下角</option>
-                      <option value="bottom-left">左下角</option>
-                    </select>
-                  </label>
+                  <label class="cfg-check"><input type="checkbox" id="cfgInvShowDesc" checked /><span>显示选中物品描述与使用/丢弃</span></label>
+                  <label class="cfg-check"><input type="checkbox" id="cfgInvShowVars" checked /><span>顶部显示变量数值条</span></label>
+                  <label class="cfg-check"><input type="checkbox" id="cfgInvShowQuests" checked /><span>启用「任务」页签</span></label>
                 </div>
-                <div class="cfg-grid-2">
-                  <label class="cfg-field">
-                    <span>网格列数 <strong id="cfgInvColsVal">4</strong></span>
-                    <input type="range" id="cfgInvCols" min="2" max="8" step="1" value="4" class="cfg-range" />
-                  </label>
-                  <label class="cfg-field">
-                    <span>格子大小 <strong id="cfgInvSlotSizeVal">44</strong>px</span>
-                    <input type="range" id="cfgInvSlotSize" min="34" max="68" step="2" value="44" class="cfg-range" />
-                  </label>
-                </div>
-                <div class="cfg-grid-2">
-                  <label class="cfg-field">
-                    <span>快捷栏位置</span>
-                    <select id="cfgInvHudPos" class="cfg-select">
-                      <option value="top-right">右上角</option>
-                      <option value="top-left">左上角</option>
-                      <option value="bottom-right">右下角</option>
-                      <option value="bottom-left">左下角</option>
-                    </select>
-                  </label>
-                  <label class="cfg-field">
-                    <span>快捷栏外观</span>
-                    <select id="cfgInvHudStyle" class="cfg-select">
-                      <option value="chips">胶囊标签</option>
-                      <option value="slots">方形格槽</option>
-                    </select>
-                  </label>
-                </div>
-                <label class="cfg-field">
-                  <span>打开背包快捷键</span>
-                  <select id="cfgInvToggleKey" class="cfg-select">
-                    <option value="KeyI">I 键（默认）</option>
-                    <option value="KeyB">B 键</option>
-                    <option value="Tab">Tab 键</option>
-                  </select>
-                </label>
-                <label class="cfg-check"><input type="checkbox" id="cfgInvShowDesc" checked /><span>显示选中物品描述与使用/丢弃</span></label>
-                <label class="cfg-check"><input type="checkbox" id="cfgInvShowVars" checked /><span>顶部显示变量数值条</span></label>
-                <label class="cfg-check"><input type="checkbox" id="cfgInvShowQuests" checked /><span>启用「任务」页签</span></label>
-              </div>
+              </details>
 
               <div class="config-card">
                 <div class="config-card-title">标题封面页 & 玩家存档系统</div>
@@ -6895,14 +6901,14 @@ html, body {
                 </label>
 
                 <label class="cfg-check"><input type="checkbox" id="cfgEnableClickMove" /><span>支持鼠标点击行走（默认关闭）</span></label>
-                <label class="cfg-check"><input type="checkbox" id="cfgEnableCollision" checked /><span>启用椅子/家具碰撞阻挡</span></label>
+                <label class="cfg-check"><input type="checkbox" id="cfgEnableCollision" checked /><span>启用物体碰撞阻挡</span></label>
                 <label class="cfg-check"><input type="checkbox" id="cfgEnableYSort" checked /><span>启用 Y 轴前后遮挡（可绕到物体后）</span></label>
                 <label class="cfg-check"><input type="checkbox" id="cfgEnableInventory" checked /><span>启用解谜物品拾取与解锁</span></label>
                 <label class="cfg-check"><input type="checkbox" id="cfgCameraFollow" /><span>镜头跟随（大地图滚屏模式）</span></label>
                 <label class="cfg-check"><input type="checkbox" id="cfgEnableSound" checked /><span>开启内置 8-bit 像素音效</span></label>
                 <label class="cfg-check"><input type="checkbox" id="cfgEnableDebugKey" checked /><span>允许 F3 运行时调试叠加层</span></label>
 
-                <button type="button" class="btn btn-secondary full-w" id="copyGameplayAiPromptBtn" title="复制当前双层配置与场景物体发给 AI，定制任意独特新玩法">发给 AI 定制新玩法</button>
+                <button type="button" class="btn btn-secondary full-w hidden" id="copyGameplayAiPromptBtn" hidden aria-hidden="true" title="复制当前双层配置与场景物体发给 AI，定制任意独特新玩法">发给 AI 定制新玩法</button>
               </div>
 
               <div class="config-card">
@@ -6940,7 +6946,7 @@ html, body {
 
               <div class="config-card">
                 <div class="config-card-title">变量 · 真背包物品 · 任务</div>
-                <details class="dyn-advanced-details" open>
+                <details class="dyn-advanced-details">
                   <summary class="dyn-advanced-summary">数值/文本变量</summary>
                   <div class="v15-mini-form">
                     <div class="cfg-grid-2">
@@ -7011,16 +7017,18 @@ html, body {
                 </details>
               </div>
 
-              <div class="config-card">
-                <div class="config-card-title">Prefab 预制体模板（全图同步）</div>
-                <div class="switch-hint">选中画布任意物体点「存为预制体」，即可在多场景复用并一键全图同步属性。</div>
-                <div class="v15-list-wrap" id="prefabsListWrap"></div>
-              </div>
+              <details class="dyn-advanced-details" id="cfgPrefabsDetails">
+                <summary class="dyn-advanced-summary">Prefab 预制体模板（全图同步）</summary>
+                <div class="v15-mini-form">
+                  <div class="switch-hint">选中画布任意物体点「存为预制体」，即可在多场景复用并一键全图同步属性。</div>
+                  <div class="v15-list-wrap" id="prefabsListWrap"></div>
+                </div>
+              </details>
 
               <div class="config-card">
-                <div class="config-card-title">回合战斗 · 商店 · 主角属性</div>
-                <details class="dyn-advanced-details" open>
-                  <summary class="dyn-advanced-summary">主角初始属性（随存档保存）</summary>
+                <div class="config-card-title">货币 · 商店 · 角色属性</div>
+                <details class="dyn-advanced-details">
+                  <summary class="dyn-advanced-summary">主角初始金币与属性（随存档保存）</summary>
                   <div class="v15-mini-form">
                     <div class="cfg-grid-3">
                       <label class="cfg-field"><span>HP</span><input type="number" id="cfgStatHp" class="cfg-input" min="1" value="100" /></label>
@@ -7035,7 +7043,7 @@ html, body {
                 </details>
 
                 <details class="dyn-advanced-details">
-                  <summary class="dyn-advanced-summary">敌人配置（回合制战斗）</summary>
+                  <summary class="dyn-advanced-summary">敌人配置（可选保留）</summary>
                   <div class="v15-mini-form">
                     <input type="text" id="newEnemyNameInput" class="cfg-input" placeholder="敌人名（如 暗影史莱姆）" spellcheck="false" />
                     <div class="cfg-grid-3">
@@ -7083,20 +7091,22 @@ html, body {
                 </details>
               </div>
 
-              <div class="config-card">
-                <div class="config-card-title">手柄与自定义按键（Gamepad API）</div>
-                <div class="gp-status-row">
-                  <label class="cfg-check" style="flex:1;"><input type="checkbox" id="cfgEnableGamepad" checked /><span>启用手柄适配</span></label>
-                  <span class="coord-badge" id="gpLiveStatusBadge">未连接</span>
+              <details class="dyn-advanced-details" id="cfgGamepadDetails">
+                <summary class="dyn-advanced-summary">手柄与自定义按键（Gamepad API）</summary>
+                <div class="v15-mini-form">
+                  <div class="gp-status-row">
+                    <label class="cfg-check" style="flex:1;"><input type="checkbox" id="cfgEnableGamepad" checked /><span>启用手柄适配</span></label>
+                    <span class="coord-badge" id="gpLiveStatusBadge">未连接</span>
+                  </div>
+                  <label class="cfg-field">
+                    <span>摇杆死区：<strong id="cfgGamepadDeadzoneVal">0.22</strong></span>
+                    <input type="range" id="cfgGamepadDeadzone" min="0.05" max="0.60" step="0.01" value="0.22" class="cfg-range" />
+                  </label>
+                  <div class="controls-bind-list" id="controlsBindList"></div>
+                  <button type="button" class="btn btn-secondary full-w" id="resetControlsBtn">恢复默认键位与手柄映射</button>
+                  <div class="switch-hint">试玩时左摇杆/十字键移动，A 互动、X 动作、B 奔跑、Start 菜单；玩家也可在暂停菜单里自行改键。</div>
                 </div>
-                <label class="cfg-field">
-                  <span>摇杆死区：<strong id="cfgGamepadDeadzoneVal">0.22</strong></span>
-                  <input type="range" id="cfgGamepadDeadzone" min="0.05" max="0.60" step="0.01" value="0.22" class="cfg-range" />
-                </label>
-                <div class="controls-bind-list" id="controlsBindList"></div>
-                <button type="button" class="btn btn-secondary full-w" id="resetControlsBtn">恢复默认键位与手柄映射</button>
-                <div class="switch-hint">试玩时左摇杆/十字键移动，A 互动、X 动作、B 奔跑、Start 菜单；玩家也可在暂停菜单里自行改键。</div>
-              </div>
+              </details>
             </div>
 
             <!-- Tab 4: Dynamic Character & Prop Animation Module -->
@@ -7427,60 +7437,62 @@ html, body {
                 </label>
               </div>
 
-              <div class="config-card">
-                <div class="config-card-title">全局交互音效（SFX）</div>
-                <label class="cfg-field">
-                  <span>音效音量：<strong id="cfgSfxVolumeVal">80%</strong></span>
-                  <input type="range" id="cfgSfxVolume" min="0" max="100" step="5" value="80" class="cfg-range" />
-                </label>
-                <label class="cfg-field">
-                  <span>对话打字声（内置多种音色或自定义）</span>
-                  <div class="audio-inline-row">
-                    <select id="cfgSfxBlip" class="cfg-select"></select>
-                    <button type="button" class="mini-pill-btn accent" id="testSfxBlipBtn" title="试听一串打字音">试听</button>
-                    <button type="button" class="mini-pill-btn" id="uploadSfxBlipBtn" title="直接上传自定义打字音 (MP3/WAV/OGG)">+传</button>
-                  </div>
-                </label>
-                <div class="cfg-grid-2">
+              <details class="dyn-advanced-details" id="cfgSfxDetails">
+                <summary class="dyn-advanced-summary">全局交互音效路由（打字 / 确认 / 脚步）</summary>
+                <div class="v15-mini-form">
                   <label class="cfg-field">
-                    <span>音调 <strong id="cfgBlipPitchVal">1.0×</strong></span>
-                    <input type="range" id="cfgBlipPitch" min="0.5" max="2.0" step="0.05" value="1.0" class="cfg-range" />
+                    <span>音效音量：<strong id="cfgSfxVolumeVal">80%</strong></span>
+                    <input type="range" id="cfgSfxVolume" min="0" max="100" step="5" value="80" class="cfg-range" />
                   </label>
                   <label class="cfg-field">
-                    <span>发声间隔</span>
-                    <select id="cfgBlipStep" class="cfg-select">
-                      <option value="1">每 1 字</option>
-                      <option value="2" selected>每 2 字</option>
-                      <option value="3">每 3 字</option>
-                      <option value="4">每 4 字</option>
-                    </select>
+                    <span>对话打字声（内置多种音色或自定义）</span>
+                    <div class="audio-inline-row">
+                      <select id="cfgSfxBlip" class="cfg-select"></select>
+                      <button type="button" class="mini-pill-btn accent" id="testSfxBlipBtn" title="试听一串打字音">试听</button>
+                      <button type="button" class="mini-pill-btn" id="uploadSfxBlipBtn" title="直接上传自定义打字音 (MP3/WAV/OGG)">+传</button>
+                    </div>
+                  </label>
+                  <div class="cfg-grid-2">
+                    <label class="cfg-field">
+                      <span>音调 <strong id="cfgBlipPitchVal">1.0×</strong></span>
+                      <input type="range" id="cfgBlipPitch" min="0.5" max="2.0" step="0.05" value="1.0" class="cfg-range" />
+                    </label>
+                    <label class="cfg-field">
+                      <span>发声间隔</span>
+                      <select id="cfgBlipStep" class="cfg-select">
+                        <option value="1">每 1 字</option>
+                        <option value="2" selected>每 2 字</option>
+                        <option value="3">每 3 字</option>
+                        <option value="4">每 4 字</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label class="cfg-field">
+                    <span>文本框弹出音</span>
+                    <div class="audio-inline-row">
+                      <select id="cfgSfxPopup" class="cfg-select"></select>
+                      <button type="button" class="mini-pill-btn accent" id="testSfxPopupBtn" title="试听文本框弹出音">试听</button>
+                      <button type="button" class="mini-pill-btn" id="uploadSfxPopupBtn" title="直接上传自定义弹出音">+传</button>
+                    </div>
+                  </label>
+                  <label class="cfg-field">
+                    <span>确认 / 调查音效</span>
+                    <select id="cfgSfxConfirm" class="cfg-select"></select>
+                  </label>
+                  <label class="cfg-field">
+                    <span>拾取线索音效</span>
+                    <select id="cfgSfxPickup" class="cfg-select"></select>
+                  </label>
+                  <label class="cfg-field">
+                    <span>上锁 / 失败音效</span>
+                    <select id="cfgSfxLocked" class="cfg-select"></select>
+                  </label>
+                  <label class="cfg-field">
+                    <span>主角脚步声</span>
+                    <select id="cfgSfxFootstep" class="cfg-select"></select>
                   </label>
                 </div>
-                <label class="cfg-field">
-                  <span>文本框弹出音</span>
-                  <div class="audio-inline-row">
-                    <select id="cfgSfxPopup" class="cfg-select"></select>
-                    <button type="button" class="mini-pill-btn accent" id="testSfxPopupBtn" title="试听文本框弹出音">试听</button>
-                    <button type="button" class="mini-pill-btn" id="uploadSfxPopupBtn" title="直接上传自定义弹出音">+传</button>
-                  </div>
-                </label>
-                <label class="cfg-field">
-                  <span>确认 / 调查音效</span>
-                  <select id="cfgSfxConfirm" class="cfg-select"></select>
-                </label>
-                <label class="cfg-field">
-                  <span>拾取线索音效</span>
-                  <select id="cfgSfxPickup" class="cfg-select"></select>
-                </label>
-                <label class="cfg-field">
-                  <span>上锁 / 失败音效</span>
-                  <select id="cfgSfxLocked" class="cfg-select"></select>
-                </label>
-                <label class="cfg-field">
-                  <span>主角脚步声</span>
-                  <select id="cfgSfxFootstep" class="cfg-select"></select>
-                </label>
-              </div>
+              </details>
             </div>
 
             <!-- Tab 5: Game Content Import / Export (Clean, No Full Project Clutter) -->
@@ -7489,12 +7501,14 @@ html, body {
                 <div class="config-card-title">游戏内容保存 / 导入 / 导出</div>
                 <div class="export-stack">
                   <button type="button" class="btn btn-primary full-w" id="saveGameContentBtn" title="立即将创作层、场景摆放、过场、商店、素材与脚本全部保存到本地和浏览器">保存全部游戏内容</button>
-                  <button type="button" class="btn btn-secondary full-w" id="exportGameContentBtn" title="把你制作的全部游戏内容（含 AI 指南、剧情、场景、脚本与改动过的核心文件）导出为一个 .rpgpx.json">导出游戏内容 (.rpgpx.json)</button>
-                  <button type="button" class="btn btn-secondary full-w" id="importGameContentBtn" title="导入 AI 编辑后或之前导出的 .rpgpx.json，也兼容单独的 launcher.json 或 story.json 草稿">导入游戏内容 (.json)</button>
+                  <button type="button" class="btn btn-secondary full-w" id="exportAiLiteBtn" title="把图片和音频抽离为极短占位符（体积小 90%+），极速发给 AI 编辑；导回时自动无损合并原画与原音">导出 AI 轻量包 (.ai.json)</button>
+                  <button type="button" class="btn btn-secondary full-w" id="exportGameContentBtn" title="把你制作的全部游戏内容（含完整内联图片/音频、AI 指南、剧情、场景、脚本与改动过的核心文件）导出为一个 .rpgpx.json">导出完整游戏包 (.rpgpx.json)</button>
+                  <button type="button" class="btn btn-secondary full-w" id="importGameContentBtn" title="导入 AI 编辑后的 .ai.rpgpx.json、完整 .rpgpx.json，也兼容单独的 launcher.json 或 story.json；导入前自动备份快照">导入游戏内容 (.json)</button>
+                  <button type="button" class="btn btn-secondary full-w hidden" id="rollbackImportBtn" hidden title="一键恢复到上一次导入前的全部三层状态（含创作层、场景摆放与脚本）">撤回上次导入</button>
                   <button type="button" class="btn btn-secondary full-w" id="exportPlayableHtmlBtn" title="将当前全部内容（含 AI 修改的脚本与核心文件）直接打包为一个零外网、双击即玩的 .html 游戏">导出可玩游戏 (.html)</button>
                   <input type="file" id="importGameContentInput" accept=".json,.rpgpx.json,application/json" hidden />
                 </div>
-                <div class="switch-hint" id="lastManualSaveHint">手动保存会立即写入本地文件与浏览器（不依赖自动保存）。</div>
+                <div class="switch-hint" id="lastManualSaveHint">手动保存会立即写入本地文件与浏览器；导入前会自动留存回滚快照，误导可一键撤回。</div>
               </div>
               <!-- Hidden until final release stage (DOM IDs retained so nothing breaks) -->
               <div class="hidden" hidden aria-hidden="true">
@@ -7947,7 +7961,7 @@ html, body {
 
               <!-- Compact Selected Node Inspector -->
               <div class="scene-inspector" id="sceneNodeInspector">
-                <div class="inspector-empty" id="inspectorEmpty">直接拖动画面中的椅子、人物或出生点即可调整位置；点击任意物体可改像素图、碰撞和解谜交互</div>
+                <div class="inspector-empty" id="inspectorEmpty">单击选中节点，左键长按拖动，右键重绘或删除（选中后也可按 Delete 删除）</div>
                 <div class="inspector-fields hidden" id="inspectorFields">
                   <div class="inspector-row">
                     <span class="inspector-tag" id="inspTypeTag">物体</span>
@@ -18566,20 +18580,19 @@ ${sceneClosures}
         '<header class="top">',
         '  <div class="tl">',
         '    <button class="btn btn-g" id="backBtn">← 返回制作站</button>',
-        '    <span class="title"><span class="badge-px">px</span>RPG px · index.html（合并单文件）</span>',
+        '    <span class="title"><span class="badge-px">px</span>RPG px · index.html（纯净合并单文件）</span>',
         '    <span class="pill" id="statsPill">加载中...</span>',
-        '    <div class="seg"><button class="mbtn" id="mClean">纯净源码</button><button class="mbtn" id="mFull">含内容源码</button></div>',
         '  </div>',
         '  <div class="acts">',
-        '    <button class="btn" id="rawBtn">Raw</button>',
+        '    <button class="btn" id="rawBtn">高亮视图</button>',
         '    <button class="btn btn-g" id="copyBtn">复制完整单文件源码</button>',
         '    <button class="btn" id="dlBtn">下载 index.html（覆盖即更新）</button>',
         '  </div>',
         '</header>',
         '<main class="main"><div class="box">',
-        '  <div class="bh"><span id="blobMeta">index.html</span><span>纯净版忽略个人草稿 · 直接覆盖仓库 index.html 即可更新线上站点</span></div>',
-        '  <div class="scroll" id="scroll"><table id="tbl"><tbody id="tb"></tbody></table></div>',
-        '  <textarea id="raw" class="hidden" readonly spellcheck="false"></textarea>',
+        '  <div class="bh"><span id="blobMeta">index.html</span><span>纯净版不含个人草稿 · 直接覆盖仓库 index.html 即可更新线上站点</span></div>',
+        '  <div class="scroll hidden" id="scroll"><table id="tbl"><tbody id="tb"></tbody></table></div>',
+        '  <textarea id="raw" readonly spellcheck="false"></textarea>',
         '</div></main>',
         '<div class="toast hidden" id="toast"></div>',
       ].join('\n');
@@ -18609,13 +18622,11 @@ ${sceneClosures}
         return out + (last < line.length ? _escHtml(line.slice(last)) : '');
       }
 
-      let curMode = _bootParams.get('mode') === 'full' ? 'full' : 'clean';
       let curCode = '';
-      let isRaw = false;
+      let isRaw = true;
+      let highlightRendered = false;
       const statsPill = document.getElementById('statsPill');
       const blobMeta = document.getElementById('blobMeta');
-      const mClean = document.getElementById('mClean');
-      const mFull = document.getElementById('mFull');
       const tb = document.getElementById('tb');
       const rawEl = document.getElementById('raw');
       const sc = document.getElementById('scroll');
@@ -18624,21 +18635,10 @@ ${sceneClosures}
       let toastTimer = null;
       const showMsg = (t) => { toast.textContent = t; toast.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.add('hidden'), 2000); };
 
-      async function renderCode(mode) {
-        curMode = mode;
-        mClean.classList.toggle('active', mode === 'clean');
-        mFull.classList.toggle('active', mode === 'full');
-        statsPill.textContent = '统计中...';
-        curCode = await _buildPayloadForMode(mode);
+      function renderHighlightedRows() {
+        if (highlightRendered) return;
         const norm = curCode.endsWith('\n') ? curCode.slice(0, -1) : curCode;
         const lines = norm ? norm.split('\n') : [];
-        let sloc = 0;
-        for (const l of lines) if (l.trim()) sloc++;
-        const kb = (new Blob([curCode]).size / 1024).toFixed(1);
-        statsPill.textContent = `全部合并单文件（${mode === 'full' ? '含内容' : '纯净'}）· 共 ${lines.length.toLocaleString()} 行`;
-        blobMeta.textContent = `index.html | ${lines.length.toLocaleString()} lines (${sloc.toLocaleString()} sloc) · 共 ${lines.length.toLocaleString()} 行 | ${kb} KB`;
-        rawEl.value = curCode;
-
         let modeLang = 'html';
         const rows = new Array(lines.length);
         for (let i = 0; i < lines.length; i++) {
@@ -18652,6 +18652,22 @@ ${sceneClosures}
           rows[i] = `<tr><td class="ln">${i + 1}</td><td class="lc">${hi(l, use) || ' '}</td></tr>`;
         }
         tb.innerHTML = rows.join('');
+        highlightRendered = true;
+      }
+
+      async function renderCode() {
+        statsPill.textContent = '统计中...';
+        curCode = await _buildPayloadForMode('clean');
+        highlightRendered = false;
+        const norm = curCode.endsWith('\n') ? curCode.slice(0, -1) : curCode;
+        const lines = norm ? norm.split('\n') : [];
+        let sloc = 0;
+        for (const l of lines) if (l.trim()) sloc++;
+        const kb = (new Blob([curCode]).size / 1024).toFixed(1);
+        statsPill.textContent = `纯净单文件 · 共 ${lines.length.toLocaleString()} 行`;
+        blobMeta.textContent = `index.html | ${lines.length.toLocaleString()} lines (${sloc.toLocaleString()} sloc) | ${kb} KB`;
+        rawEl.value = curCode;
+        if (!isRaw) renderHighlightedRows();
       }
 
       tb.addEventListener('click', (e) => {
@@ -18662,13 +18678,12 @@ ${sceneClosures}
         tb.querySelectorAll('tr.hl').forEach((r) => r.classList.remove('hl'));
         if (!h) tr.classList.add('hl');
       });
-      mClean.addEventListener('click', () => renderCode('clean'));
-      mFull.addEventListener('click', () => renderCode('full'));
       rb.addEventListener('click', () => {
         isRaw = !isRaw;
         rb.textContent = isRaw ? '高亮视图' : 'Raw';
         sc.classList.toggle('hidden', isRaw);
         rawEl.classList.toggle('hidden', !isRaw);
+        if (!isRaw) renderHighlightedRows();
       });
       document.getElementById('copyBtn').addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(curCode); } catch (_) {
@@ -18692,7 +18707,7 @@ ${sceneClosures}
           location.href = location.href.split('?')[0].split('#')[0];
         }
       });
-      renderCode(curMode);
+      renderCode();
     }
 
     _mountViewerShell();
@@ -20103,7 +20118,7 @@ ${sceneClosures}
     const { xs, ys, hardRects, softRects } = ctx;
     const cols = xs.length;
     const rows = ys.length;
-    if (!cols || !rows) return [startPt, endPt];
+    if (!cols || !rows) return { pts: [startPt, endPt], cost: 0 };
 
     const sx = findClosestIndex(xs, Math.round(startPt.x));
     const sy = findClosestIndex(ys, Math.round(startPt.y));
@@ -20111,7 +20126,7 @@ ${sceneClosures}
     const ey = findClosestIndex(ys, Math.round(endPt.y));
 
     if (sx === ex && sy === ey) {
-      return [{ x: xs[sx], y: ys[sy] }];
+      return { pts: [{ x: xs[sx], y: ys[sy] }], cost: 0 };
     }
 
     const totalStates = cols * rows * 3;
@@ -21624,10 +21639,12 @@ ${sceneClosures}
   }
 
   function deleteNode(nodeId) {
+    const removed = story.nodes.find((n) => n.id === nodeId) || null;
     story.nodes = story.nodes.filter((n) => n.id !== nodeId);
     story.edges = story.edges.filter((e) => e.from !== nodeId && e.to !== nodeId);
     if (selectedNodeId === nodeId) selectedNodeId = null;
     if (connectSourceId === nodeId) connectSourceId = null;
+    if (removed) window.StudioLayers?.onNodeDeleted?.(removed);
     pushHistory();
     renderAll();
     scheduleSave();
@@ -23244,7 +23261,7 @@ ${sceneClosures}
   let selectedStageNode = null;
   let stageDrag = null;
   let stageDragPending = null;
-  const HOLD_TO_DRAG_MS = 180;
+  const HOLD_TO_DRAG_MS = 150;
   let stageTool = 'drag';
   let stageDrawRect = null;
   let activeTileTerrain = 'grass';
@@ -23535,6 +23552,20 @@ ${sceneClosures}
         npcPathCharId = null;
         setStageTool('drag');
         renderPolyAndPathOverlay();
+        return;
+      }
+    }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (launcherMode !== 'edit' || !selectedStageNode) return;
+      if (document.querySelector('.pixel-modal-backdrop:not(.hidden)')) return;
+      if (selectedStageNode.type === 'character') {
+        e.preventDefault();
+        toast('删除人物节点请右键并二次确认（防止误删创作层卡片）');
+        return;
+      }
+      if (['prop', 'wall', 'trigger', 'polygon'].includes(selectedStageNode.type)) {
+        e.preventDefault();
+        inspDeleteBtn?.click();
         return;
       }
     }
@@ -27259,7 +27290,7 @@ ${sceneClosures}
       return;
     }
     if (stageDragPending) {
-      if (Math.hypot(e.clientX - stageDragPending.startClientX, e.clientY - stageDragPending.startClientY) > 12) {
+      if (Math.hypot(e.clientX - stageDragPending.startClientX, e.clientY - stageDragPending.startClientY) > 28) {
         clearTimeout(stageDragPending.timer);
         stageDragPending.el?.classList.remove('drag-armed-pending');
         stageDragPending = null;
@@ -29301,7 +29332,7 @@ ${sceneClosures}
       appendRuntimeLog(`双层引擎就绪：${info.engine || 'Phaser 3'}`, 'ok');
     } else if (e.data.type === 'error') {
       lastRuntimeError = String(e.data.payload || '未知错误');
-      runtimeStatusText.textContent = '运行日志：检测到报错（可一键复制给 AI 修复）';
+      runtimeStatusText.textContent = '运行日志：检测到报错（可点右侧「复制报错」定位问题）';
       appendRuntimeLog(`ERROR: ${lastRuntimeError}`, 'err');
     }
   });
@@ -29401,13 +29432,276 @@ ${sceneClosures}
   launcherSyncCleanBtn.addEventListener('click', () => window.StudioCreation?.syncCleanSource?.());
   launcherSyncFullBtn.addEventListener('click', () => window.StudioCreation?.syncFullSource?.());
 
-  // ================= Portable Game Content Import / Export (.rpgpx.json) =================
+  // ================= Portable Game Content Import / Export (.rpgpx.json & .ai.rpgpx.json) =================
   const saveGameContentBtn = document.getElementById('saveGameContentBtn');
+  const exportAiLiteBtn = document.getElementById('exportAiLiteBtn');
   const exportGameContentBtn = document.getElementById('exportGameContentBtn');
   const importGameContentBtn = document.getElementById('importGameContentBtn');
+  const rollbackImportBtn = document.getElementById('rollbackImportBtn');
   const importGameContentInput = document.getElementById('importGameContentInput');
   if (saveGameContentBtn) {
     saveGameContentBtn.addEventListener('click', () => { saveAllGameContentNow(); });
+  }
+
+  const MEDIA_REF_PREFIX = '__MEDIA_REF__:';
+  const MEDIA_REF_SUFFIX = '__';
+  const MEDIA_REF_RE = /^__MEDIA_REF__:([a-z0-9]+)__$/i;
+  const MEDIA_VAULT_IDB_KEY = 'mediaVault';
+  const IMPORT_ROLLBACK_IDB_KEY = 'importRollbackSnapshot';
+  const MEDIA_VAULT_MAX_ENTRIES = 500;
+  const mediaRefVault = new Map();
+  let importRollbackSnapshot = null;
+
+  function hashMediaString(str) {
+    const s = String(str || '');
+    let h1 = 0x811c9dc5;
+    let h2 = 0x9e3779b1;
+    for (let i = 0; i < s.length; i += 1) {
+      const ch = s.charCodeAt(i);
+      h1 ^= ch;
+      h1 = Math.imul(h1, 0x01000193) >>> 0;
+      h2 ^= ch + (i & 255);
+      h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+    }
+    return `${h1.toString(36).padStart(7, '0')}${h2.toString(36).padStart(7, '0')}${s.length.toString(36)}`;
+  }
+
+  function isStrippableMediaString(s) {
+    return typeof s === 'string' && (/^data:(?:image|audio)\//i.test(s) || /^\/uploads\/[^\s"'<>]+$/.test(s));
+  }
+
+  function touchMediaVaultEntry(hash, val) {
+    if (mediaRefVault.has(hash)) mediaRefVault.delete(hash);
+    mediaRefVault.set(hash, val);
+    while (mediaRefVault.size > MEDIA_VAULT_MAX_ENTRIES) {
+      const oldestKey = mediaRefVault.keys().next().value;
+      if (oldestKey === undefined) break;
+      mediaRefVault.delete(oldestKey);
+    }
+  }
+
+  async function hydrateMediaVault() {
+    const stored = await idbGet(MEDIA_VAULT_IDB_KEY);
+    if (stored && typeof stored === 'object') {
+      for (const [k, v] of Object.entries(stored)) {
+        if (typeof v === 'string' && v) touchMediaVaultEntry(k, v);
+      }
+    }
+  }
+
+  async function persistMediaVault() {
+    const obj = {};
+    for (const [k, v] of mediaRefVault.entries()) obj[k] = v;
+    await idbPut(MEDIA_VAULT_IDB_KEY, obj);
+  }
+
+  function collectLiveMediaHashes(root, outMap) {
+    if (!root) return;
+    if (typeof root === 'string') {
+      if (isStrippableMediaString(root)) outMap.set(hashMediaString(root), root);
+      return;
+    }
+    if (Array.isArray(root)) {
+      for (const item of root) collectLiveMediaHashes(item, outMap);
+      return;
+    }
+    if (typeof root === 'object') {
+      for (const v of Object.values(root)) collectLiveMediaHashes(v, outMap);
+    }
+  }
+
+  function stripMediaToRefsInObject(obj) {
+    let strippedCount = 0;
+    const uniqueHashes = new Set();
+    const walk = (val) => {
+      if (typeof val === 'string') {
+        if (!isStrippableMediaString(val)) return val;
+        const h = hashMediaString(val);
+        touchMediaVaultEntry(h, val);
+        strippedCount += 1;
+        uniqueHashes.add(h);
+        return `${MEDIA_REF_PREFIX}${h}${MEDIA_REF_SUFFIX}`;
+      }
+      if (Array.isArray(val)) return val.map(walk);
+      if (val && typeof val === 'object') {
+        const out = {};
+        for (const [k, v] of Object.entries(val)) out[k] = walk(v);
+        return out;
+      }
+      return val;
+    };
+    const data = walk(obj);
+    return { data, strippedCount, uniqueCount: uniqueHashes.size };
+  }
+
+  async function resolveMediaRefsInObject(obj, extraRefs = null) {
+    await hydrateMediaVault();
+    const liveFallback = new Map();
+    collectLiveMediaHashes(window.StudioCreation?.getStory?.(), liveFallback);
+    collectLiveMediaHashes(launcherState, liveFallback);
+    let resolved = 0;
+    let unresolved = 0;
+    const walk = (val) => {
+      if (typeof val === 'string') {
+        const m = val.match(MEDIA_REF_RE);
+        if (!m) return val;
+        const h = m[1];
+        const found = (extraRefs && typeof extraRefs === 'object' && typeof extraRefs[h] === 'string' && extraRefs[h])
+          || mediaRefVault.get(h)
+          || liveFallback.get(h)
+          || null;
+        if (found) {
+          resolved += 1;
+          return found;
+        }
+        unresolved += 1;
+        return '';
+      }
+      if (Array.isArray(val)) return val.map(walk);
+      if (val && typeof val === 'object') {
+        const out = {};
+        for (const [k, v] of Object.entries(val)) out[k] = walk(v);
+        return out;
+      }
+      return val;
+    };
+    const data = walk(obj);
+    return { data, resolved, unresolved };
+  }
+
+  function formatRollbackTime(ts) {
+    try {
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function syncRollbackImportBtn() {
+    if (!rollbackImportBtn) return;
+    if (importRollbackSnapshot && importRollbackSnapshot.savedAt) {
+      const t = formatRollbackTime(importRollbackSnapshot.savedAt);
+      rollbackImportBtn.hidden = false;
+      rollbackImportBtn.classList.remove('hidden');
+      rollbackImportBtn.textContent = t ? `撤回上次导入（恢复至 ${t}）` : '撤回上次导入';
+      rollbackImportBtn.title = `一键恢复到 ${t || '导入前'} 的全部三层内容（${importRollbackSnapshot.label || '导入前快照'}）`;
+    } else {
+      rollbackImportBtn.hidden = true;
+      rollbackImportBtn.classList.add('hidden');
+      rollbackImportBtn.textContent = '撤回上次导入';
+    }
+  }
+
+  function captureRollbackSnapshot(label = '导入前快照') {
+    try {
+      return {
+        savedAt: Date.now(),
+        label,
+        creation: JSON.parse(JSON.stringify(window.StudioCreation?.getStory?.() || { title: '', version: 2, nodes: [], edges: [] })),
+        launcher: JSON.parse(JSON.stringify(launcherState)),
+        engine: JSON.parse(JSON.stringify(engineState)),
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function commitRollbackSnapshot(snap) {
+    if (!snap || !snap.savedAt) return;
+    try {
+      importRollbackSnapshot = snap;
+      await idbPut(IMPORT_ROLLBACK_IDB_KEY, snap);
+      syncRollbackImportBtn();
+    } catch (_) {}
+  }
+
+  async function rollbackLastImport() {
+    if (!importRollbackSnapshot) {
+      const stored = await idbGet(IMPORT_ROLLBACK_IDB_KEY);
+      if (stored && stored.savedAt) importRollbackSnapshot = stored;
+    }
+    if (!importRollbackSnapshot || !importRollbackSnapshot.savedAt) {
+      toast('当前没有可撤回的导入快照');
+      syncRollbackImportBtn();
+      return false;
+    }
+    const snap = importRollbackSnapshot;
+    if (snap.creation && window.StudioCreation?.importCreationObject) {
+      await window.StudioCreation.importCreationObject(JSON.parse(JSON.stringify(snap.creation)), {
+        skipScheduleSave: true,
+        allowMissingEdges: true,
+      });
+    }
+    if (snap.launcher && typeof snap.launcher === 'object') {
+      launcherState = normalizeLauncher(JSON.parse(JSON.stringify(snap.launcher)));
+      ensureWorldMapPositions();
+      ensureSceneLayout(getActiveSceneId());
+    }
+    if (snap.engine && typeof snap.engine === 'object') {
+      engineState = JSON.parse(JSON.stringify(snap.engine));
+      ensurePerSceneScripts();
+    }
+    selectedStageNode = null;
+    activeEngineFilePath = getActiveSceneInfo().path;
+    clearTimeout(launcherSaveTimer);
+    clearTimeout(engineSaveTimer);
+    await persistLayer('launcher', LAUNCHER_LS_KEY, launcherState, launcherSaveStatus);
+    await persistLayer('engine', ENGINE_LS_KEY, engineState, engineSaveStatus);
+    if (window.StudioCreation?.saveNow) {
+      await window.StudioCreation.saveNow();
+    }
+    importRollbackSnapshot = null;
+    await idbPut(IMPORT_ROLLBACK_IDB_KEY, null);
+    syncRollbackImportBtn();
+    renderEngineFileList();
+    renderActiveEngineFile();
+    syncLauncherFormFromState();
+    renderRegionBar();
+    renderSceneStrip();
+    if (launcherMode === 'stitch') renderWorldStitchMap();
+    else renderSceneEditor();
+    renderControlsBinder();
+    syncDynamicPanel();
+    updateSummaries();
+    pushLauncherHistory();
+    const t = formatRollbackTime(snap.savedAt);
+    toast(t ? `已撤回上次导入，已恢复至 ${t} 的状态` : '已撤回上次导入');
+    return true;
+  }
+
+  async function buildAiLiteGameContentObject() {
+    const full = await buildPortableGameContentObject();
+    const strippedCreation = stripMediaToRefsInObject(full.creation);
+    const strippedLauncher = stripMediaToRefsInObject(full.launcher);
+    await persistMediaVault();
+    const totalStripped = strippedCreation.strippedCount + strippedLauncher.strippedCount;
+    return {
+      ...full,
+      mediaMode: 'ai-lite',
+      _aiGuide: {
+        ...(full._aiGuide || {}),
+        mediaRefs: 'Heavy image/audio strings were replaced with short __MEDIA_REF__:<hash>__ tokens and saved to local browser IndexedDB vault. Keep existing __MEDIA_REF__ tokens untouched while editing; RPG px automatically restores all original pixel art & audio losslessly on re-import. You may also insert new data:image/* or data:audio/* strings directly.',
+        summary: {
+          ...(full._aiGuide?.summary || {}),
+          mediaMode: 'ai-lite',
+          strippedMediaRefs: totalStripped,
+        },
+      },
+      creation: strippedCreation.data,
+      launcher: strippedLauncher.data,
+    };
+  }
+
+  async function exportAiLiteJson() {
+    const payload = await buildAiLiteGameContentObject();
+    const rawStr = JSON.stringify(payload, null, 2);
+    const safeName = String(payload.gameTitle || 'rpg-px-game').replace(/[\\/:*?"<>|]/g, '_').trim() || 'rpg-px-game';
+    const blob = new Blob([rawStr], { type: 'application/json;charset=utf-8' });
+    downloadBlob(blob, `${safeName}-${formatStamp()}.ai.rpgpx.json`);
+    const kb = (rawStr.length / 1024).toFixed(1);
+    const stripped = payload._aiGuide?.summary?.strippedMediaRefs || 0;
+    toast(`已导出 AI 轻量包 (.ai.rpgpx.json · ${kb} KB，已暂存 ${stripped} 处素材，导回自动无损还原)`);
   }
 
   async function buildPortableGameContentObject() {
@@ -29542,10 +29836,22 @@ ${sceneClosures}
 
   async function importGameContentObject(obj) {
     if (!obj || typeof obj !== 'object') return false;
-    // 1. Unified .rpgpx.json bundle
+    // 1. Unified .rpgpx.json / .ai.rpgpx.json bundle
     if (obj.format === 'rpg-px-content' || (obj.creation && obj.launcher)) {
+      if (obj.creation && !Array.isArray(obj.creation.nodes)) {
+        toast('导入失败：创作层数据格式无效');
+        return false;
+      }
+      const pendingSnap = captureRollbackSnapshot('导入完整游戏包前');
+      let totalResolvedRefs = 0;
+      let totalUnresolvedRefs = 0;
+      const extraRefs = obj.mediaRefs && typeof obj.mediaRefs === 'object' ? obj.mediaRefs : null;
+
       if (obj.creation && window.StudioCreation?.importCreationObject) {
-        const ok = await window.StudioCreation.importCreationObject(obj.creation, {
+        const resC = await resolveMediaRefsInObject(obj.creation, extraRefs);
+        totalResolvedRefs += resC.resolved;
+        totalUnresolvedRefs += resC.unresolved;
+        const ok = await window.StudioCreation.importCreationObject(resC.data, {
           skipScheduleSave: true,
           allowMissingEdges: true,
         });
@@ -29555,7 +29861,10 @@ ${sceneClosures}
         }
       }
       if (obj.launcher && typeof obj.launcher === 'object') {
-        const restoredLauncher = await restoreUploadedMediaInObject(obj.launcher);
+        const resL = await resolveMediaRefsInObject(obj.launcher, extraRefs);
+        totalResolvedRefs += resL.resolved;
+        totalUnresolvedRefs += resL.unresolved;
+        const restoredLauncher = await restoreUploadedMediaInObject(resL.data);
         launcherState = normalizeLauncher(restoredLauncher);
         const sceneIds = new Set(getCreationScenes().map((s) => s.id));
         if (sceneIds.size > 0 && launcherState.startSceneId && !sceneIds.has(launcherState.startSceneId)) {
@@ -29598,17 +29907,27 @@ ${sceneClosures}
       syncLauncherFormFromState();
       renderRegionBar();
       renderSceneStrip();
-      renderSceneEditor();
+      if (launcherMode === 'stitch') renderWorldStitchMap();
+      else renderSceneEditor();
       renderControlsBinder();
       syncDynamicPanel();
       updateSummaries();
       pushLauncherHistory();
-      toast('已完整导入游戏内容');
+      await commitRollbackSnapshot(pendingSnap);
+      if (totalUnresolvedRefs > 0) {
+        toast(`已导入，但 ${totalUnresolvedRefs} 处轻量素材未在本地素材库找到（请在导出它的浏览器导入或点「撤回上次导入」）`);
+      } else if (totalResolvedRefs > 0) {
+        toast(`已完整导入并无损合并 ${totalResolvedRefs} 处本地素材（可随时点「撤回上次导入」）`);
+      } else {
+        toast('已完整导入游戏内容（已自动保存回滚快照，可一键撤回）');
+      }
       return true;
     }
     // 2. Standalone launcher.json
     if (obj.sceneLayouts || obj.uiTheme || obj.pixelPreset) {
-      const restoredLauncher = await restoreUploadedMediaInObject(obj);
+      const pendingSnap = captureRollbackSnapshot('导入制作层前');
+      const resL = await resolveMediaRefsInObject(obj);
+      const restoredLauncher = await restoreUploadedMediaInObject(resL.data);
       launcherState = normalizeLauncher(restoredLauncher);
       ensureWorldMapPositions();
       ensureSceneLayout(getActiveSceneId());
@@ -29618,17 +29937,23 @@ ${sceneClosures}
       syncLauncherFormFromState();
       renderRegionBar();
       renderSceneStrip();
-      renderSceneEditor();
+      if (launcherMode === 'stitch') renderWorldStitchMap();
+      else renderSceneEditor();
       renderControlsBinder();
       syncDynamicPanel();
       updateSummaries();
       pushLauncherHistory();
-      toast('已导入游戏制作层内容');
+      await commitRollbackSnapshot(pendingSnap);
+      toast(resL.unresolved > 0
+        ? `已导入制作层（注意：${resL.unresolved} 处轻量素材未在本地库找到，可点「撤回上次导入」）`
+        : '已导入游戏制作层内容（已自动保存回滚快照）');
       return true;
     }
     // 3. Standalone story.json / creation draft
     if (Array.isArray(obj.nodes) && window.StudioCreation?.importCreationObject) {
-      const ok = await window.StudioCreation.importCreationObject(obj, {
+      const pendingSnap = captureRollbackSnapshot('导入创作层草稿前');
+      const resC = await resolveMediaRefsInObject(obj);
+      const ok = await window.StudioCreation.importCreationObject(resC.data, {
         skipScheduleSave: true,
         allowMissingEdges: true,
       });
@@ -29645,17 +29970,27 @@ ${sceneClosures}
         syncLauncherFormFromState();
         renderRegionBar();
         renderSceneStrip();
-        renderSceneEditor();
+        if (launcherMode === 'stitch') renderWorldStitchMap();
+        else renderSceneEditor();
       }
-      toast('已导入创作层草稿');
+      await commitRollbackSnapshot(pendingSnap);
+      toast(resC.unresolved > 0
+        ? `已导入创作层（注意：${resC.unresolved} 处轻量素材未在本地库找到，可点「撤回上次导入」）`
+        : '已导入创作层草稿（已自动保存回滚快照）');
       return true;
     }
-    toast('未识别的内容文件格式（请选择 .rpgpx.json / launcher.json / story.json）');
+    toast('未识别的内容文件格式（请选择 .ai.rpgpx.json / .rpgpx.json / launcher.json / story.json）');
     return false;
   }
 
+  if (exportAiLiteBtn) {
+    exportAiLiteBtn.addEventListener('click', () => { exportAiLiteJson(); });
+  }
   if (exportGameContentBtn) {
     exportGameContentBtn.addEventListener('click', () => { exportGameContentJson(); });
+  }
+  if (rollbackImportBtn) {
+    rollbackImportBtn.addEventListener('click', () => { rollbackLastImport(); });
   }
   if (importGameContentBtn && importGameContentInput) {
     importGameContentBtn.addEventListener('click', () => {
@@ -30878,11 +31213,55 @@ ${sceneClosures}
         renderEngineFileList();
       }
     },
+    onNodeDeleted: (removedNode) => {
+      if (!removedNode || !removedNode.id) return;
+      const nid = removedNode.id;
+      if (removedNode.kind === 'scene') {
+        let changedLauncher = false;
+        let changedEngine = false;
+        if (launcherState.sceneLayouts && nid in launcherState.sceneLayouts) {
+          delete launcherState.sceneLayouts[nid];
+          changedLauncher = true;
+        }
+        if (launcherState.worldMap?.positions && nid in launcherState.worldMap.positions) {
+          delete launcherState.worldMap.positions[nid];
+          changedLauncher = true;
+        }
+        if (Array.isArray(launcherState.worldMap?.blockedSeams)) {
+          const prevLen = launcherState.worldMap.blockedSeams.length;
+          launcherState.worldMap.blockedSeams = launcherState.worldMap.blockedSeams.filter((k) => !String(k).split('|').includes(nid));
+          if (launcherState.worldMap.blockedSeams.length !== prevLen) changedLauncher = true;
+        }
+        if (launcherState.startSceneId === nid) {
+          const remain = getCreationScenes();
+          launcherState.startSceneId = remain[0]?.id || '';
+          changedLauncher = true;
+        }
+        if (engineState.sceneScripts && nid in engineState.sceneScripts) {
+          delete engineState.sceneScripts[nid];
+          changedEngine = true;
+        }
+        if (changedLauncher) scheduleLauncherSave();
+        if (changedEngine) scheduleEngineSave();
+      } else if (removedNode.kind === 'character') {
+        let changedLauncher = false;
+        Object.values(launcherState.sceneLayouts || {}).forEach((ly) => {
+          if (ly?.charPositions && nid in ly.charPositions) { delete ly.charPositions[nid]; changedLauncher = true; }
+          if (ly?.charMeta && nid in ly.charMeta) { delete ly.charMeta[nid]; changedLauncher = true; }
+        });
+        if (selectedStageNode?.type === 'character' && selectedStageNode.id === nid) selectedStageNode = null;
+        if (changedLauncher) scheduleLauncherSave();
+      }
+    },
     isCreationActive: () => activeLayer === 'creation',
     exportFullVitePhaserZip,
     exportGameContentJson,
+    exportAiLiteJson,
     importGameContentObject,
     buildPortableGameContentObject,
+    buildAiLiteGameContentObject,
+    rollbackLastImport,
+    hasImportRollback: () => Boolean(importRollbackSnapshot),
     validateGameContent,
   };
 
@@ -32278,6 +32657,10 @@ ${sceneClosures}
     launcherState = normalizeLauncher(loadedLauncher);
     ensureWorldMapPositions();
     ensureSceneLayout(getActiveSceneId());
+    await hydrateMediaVault();
+    const savedRollback = await idbGet(IMPORT_ROLLBACK_IDB_KEY);
+    importRollbackSnapshot = savedRollback && savedRollback.savedAt ? savedRollback : null;
+    syncRollbackImportBtn();
 
     renderEngineFileList();
     renderActiveEngineFile();
@@ -32531,7 +32914,9 @@ ${sceneClosures}
     'launcher.redo': '制作层重做',
     'launcher.save': '立即保存制作层',
     'content.exportObject': '导出便携游戏内容对象(.rpgpx.json结构, 返回Promise，推荐用execAsync)',
-    'content.importObject': '导入游戏内容对象 {data} (返回Promise，推荐用execAsync)',
+    'content.exportAiLiteObject': '导出AI轻量游戏内容对象(.ai.rpgpx.json结构，图片/音频抽离为__MEDIA_REF__占位符，导回自动无损还原，返回Promise)',
+    'content.importObject': '导入游戏内容对象 {data} (自动保存回滚快照并还原__MEDIA_REF__，返回Promise，推荐用execAsync)',
+    'content.rollbackImport': '撤回上次导入并恢复导入前全部三层状态（返回Promise，推荐用execAsync）',
     'content.saveAll': '立即手动保存三层内容 (返回Promise，推荐用execAsync)',
     'content.validate': '校验连线/门/素材/脚本语法',
     'pixel.open': '打开 Pixel Studio {opts}',
@@ -32836,7 +33221,9 @@ ${sceneClosures}
       case 'launcher.redo': redoLauncher(); return { ok: true };
       case 'launcher.save': persistLayer('launcher', LAUNCHER_LS_KEY, launcherState, launcherSaveStatus); return { ok: true };
       case 'content.exportObject': return { ok: true, data: buildPortableGameContentObject() };
+      case 'content.exportAiLiteObject': return { ok: true, data: buildAiLiteGameContentObject() };
       case 'content.importObject': return { ok: true, data: importGameContentObject(op.data) };
+      case 'content.rollbackImport': return { ok: true, data: rollbackLastImport() };
       case 'content.saveAll': return { ok: true, data: saveAllGameContentNow() };
       case 'content.validate': return { ok: true, data: validateGameContent() };
 
@@ -32862,6 +33249,8 @@ ${sceneClosures}
       engineVersion: engineState.version,
       editedCorePaths: engineState.editedCorePaths || [],
       sceneScriptIds: Object.keys(engineState.sceneScripts || {}),
+      hasImportRollback: Boolean(importRollbackSnapshot),
+      mediaVaultSize: mediaRefVault.size,
       lastRuntimeError,
       pixelStudio: window.PixelStudio?.ai?.getState?.() || null,
     }),
