@@ -20,6 +20,7 @@
  * - v33：#propColliderCanvas 保持 strict 1:1（min(380px, 82vw, 52vh)），#propColliderCloseBtn 使用 .btn.btn-icon；修复 Pixel Studio 右侧调色盘换行与左侧工具栏裁切。
  * - v34：#pdMatchBanner 标题保持 white-space: nowrap 防竖排折行。
  * - v35：对话框默认无图，仅左上角 .ui-corner-avatar-dot 小圆点可点加图（勿设 overflow:hidden 裁切）；#pdLivePreview 同步显示页码/标题/正文。
+ * - v36：恢复人物/默认对话框左侧头像位（仅普通调查物品默认无图）；右上角 6 点 .ui-prev-drag-handle 支持点击弹出 .ui-dlg-settings-pop 编辑头像开关、文本对齐/位置与整体样式（按住拖动仍可自由定位）。
  */
 :root {
   color-scheme: dark;
@@ -3984,25 +3985,234 @@ html, body {
   position: absolute;
   right: 5px;
   top: 4px;
-  z-index: 2;
+  z-index: 6;
   pointer-events: auto;
-  cursor: move;
-  font-size: 9px;
+  cursor: pointer;
+  font-size: 10px;
   line-height: 1;
-  padding: 2px 5px;
+  padding: 2px 6px;
   border-radius: 4px;
-  color: rgba(233, 213, 255, 0.72);
-  background: rgba(168, 85, 247, 0.16);
-  border: 1px solid rgba(168, 85, 247, 0.28);
+  color: rgba(233, 213, 255, 0.85);
+  background: rgba(168, 85, 247, 0.22);
+  border: 1px solid rgba(168, 85, 247, 0.36);
   user-select: none;
-  opacity: 0.65;
-  transition: opacity 0.12s, background 0.12s;
+  opacity: 0.78;
+  transition: opacity 0.12s, background 0.12s, border-color 0.12s;
 }
 
 .ui-prev-drag-handle:hover,
+.ui-prev-drag-handle.is-open,
 .ui-prev-dialog.dragging .ui-prev-drag-handle {
   opacity: 1;
-  background: rgba(168, 85, 247, 0.34);
+  background: rgba(168, 85, 247, 0.42);
+  border-color: #22d3ee;
+  color: #fff;
+}
+
+.ui-dlg-settings-pop {
+  position: fixed;
+  z-index: 9550;
+  width: 282px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 11px;
+  background: #120d1f;
+  border: 1.5px solid #a855f7;
+  border-radius: 6px;
+  color: #f3eeff;
+  font-size: 11px;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.72), 0 14px 32px rgba(0, 0, 0, 0.7);
+}
+
+.ui-dlg-set-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+}
+
+.ui-dlg-set-head strong {
+  font-size: 12px;
+  color: #e9d5ff;
+}
+
+.ui-dlg-set-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.16);
+}
+
+.ui-dlg-set-sec-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #a78bfa;
+}
+
+.ui-dlg-set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ui-dlg-set-row > span,
+.ui-dlg-set-label {
+  font-size: 10.5px;
+  color: #d4cce8;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ui-dlg-set-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #f3eeff;
+  cursor: pointer;
+}
+
+.ui-dlg-set-check input {
+  accent-color: #22d3ee;
+  cursor: pointer;
+}
+
+.ui-dlg-set-hint {
+  font-size: 10px;
+  line-height: 1.4;
+  color: #9e93b8;
+}
+
+.ui-dlg-seg {
+  display: inline-flex;
+  border: 1px solid rgba(168, 85, 247, 0.38);
+  border-radius: 3px;
+  overflow: hidden;
+  background: #0b0814;
+}
+
+.ui-dlg-seg button {
+  appearance: none;
+  border: none;
+  border-right: 1px solid rgba(168, 85, 247, 0.25);
+  background: transparent;
+  color: #c4b5fd;
+  font-size: 10.5px;
+  padding: 3px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ui-dlg-seg button:last-child {
+  border-right: none;
+}
+
+.ui-dlg-seg button.active {
+  background: #6c5ea3;
+  color: #fff;
+  font-weight: 700;
+}
+
+.ui-dlg-seg button:hover:not(.active) {
+  background: rgba(168, 85, 247, 0.2);
+}
+
+.ui-dlg-set-colors {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.ui-dlg-set-colors label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 9.5px;
+  color: #b9b5ad;
+}
+
+.ui-dlg-set-colors input[type="color"] {
+  width: 100%;
+  height: 22px;
+  padding: 1px;
+  border: 1px solid rgba(168, 85, 247, 0.42);
+  border-radius: 3px;
+  background: #0a0714;
+  cursor: pointer;
+}
+
+.ui-dlg-set-pop select,
+.ui-dlg-settings-pop select,
+.ui-dlg-settings-pop input[type="number"] {
+  height: 23px;
+  padding: 0 5px;
+  background: #0a0714;
+  border: 1px solid rgba(168, 85, 247, 0.42);
+  border-radius: 3px;
+  color: #f8fafc;
+  font-size: 10.5px;
+}
+
+.ui-dlg-settings-pop select {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-dlg-settings-pop input[type="range"] {
+  flex: 1;
+  min-width: 60px;
+  accent-color: #a855f7;
+}
+
+.ui-dlg-set-num {
+  width: 44px;
+}
+
+.ui-dlg-set-btn {
+  appearance: none;
+  height: 23px;
+  padding: 0 8px;
+  border: 1px solid rgba(168, 85, 247, 0.42);
+  border-radius: 3px;
+  background: #1c1530;
+  color: #e9d5ff;
+  font-size: 10.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ui-dlg-set-btn:hover {
+  border-color: #22d3ee;
+  background: #2c204a;
+}
+
+.ui-dlg-set-btn.primary {
+  border-color: #22d3ee;
+  background: #22d3ee;
+  color: #081018;
+  font-weight: 700;
+}
+
+.ui-dlg-set-btn.danger {
+  border-color: rgba(251, 113, 133, 0.45);
+  color: #fda4af;
+}
+
+.ui-dlg-set-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
 }
 
 .ui-prev-editable {
@@ -10036,9 +10246,10 @@ html, body {
    * - v33：商店/战斗弹窗补齐像素边框风格与亮按钮阴影重置。
    * - v34：openMessage(speaker, textOrLines) 支持多页数组逐页弹出，拾取道具单独成末页。
    * - v35：openMessage 新增 noDefaultAvatar；物体/触发区全部 6 处调用（拾取/普通/3 处上锁/踩踏）只传 interactAvatar 且标 noDefaultAvatar: true，严禁再把 prop.image 或全局 uiTheme.previewAvatar 泄露进未设图物体对话框。
+   * - v36：uiTheme 新增 showDialogAvatar（默认 true）、textAlign、textVAlign、dialogPadding；普通调查物品仍严格无默认图，人物/常规对话支持开关头像与对齐/边距；配合制作层右上角 6 点设置面板。
    */
 
-  const ENGINE_VERSION = 35;
+  const ENGINE_VERSION = 36;
 
   const OPEN_SOURCE_MODULES = [
     { name: 'Phaser 3', version: '3.87.0', license: 'MIT', role: '双层像素 RPG 引擎（320×180 场景 + 640×360 高清 UI）' },
@@ -11207,6 +11418,10 @@ html, body {
       textShadowColor: '#000000',
       textRendering: 'pixel',
       previewAvatar: '',
+      showDialogAvatar: true,
+      textAlign: 'left',
+      textVAlign: 'top',
+      dialogPadding: 'normal',
       avatarLayout: { custom: false, offsetX: 0, offsetY: 0, size: 68 },
       dialogueAvatarOverrides: {},
       previewSpeaker: '',
@@ -13103,12 +13318,20 @@ export const pixelSfx = new PixelSoundSynth();
     ].join('');
     root.appendChild(this.hintEl);
 
+    const dlgPadMap = { compact: '9px 12px', normal: '14px 16px', spacious: '18px 22px' };
+    const dlgMinHMap = { compact: '78px', normal: '102px', spacious: '120px' };
+    const dlgPadKey = dlgPadMap[this.ui.dialogPadding] ? this.ui.dialogPadding : 'normal';
+    const dlgTextAlign = ['left', 'center', 'right'].includes(this.ui.textAlign) ? this.ui.textAlign : 'left';
+    const dlgVAlignMap = { top: 'flex-start', center: 'center', bottom: 'flex-end' };
+    const dlgVAlign = dlgVAlignMap[this.ui.textVAlign] ? this.ui.textVAlign : 'top';
+    const dlgChoicesJustify = dlgTextAlign === 'center' ? 'center' : (dlgTextAlign === 'right' ? 'flex-end' : 'flex-start');
+
     const box = document.createElement('div');
     box.id = 'dlg-box';
     box.style.cssText = [
-      'position:absolute;z-index:22;pointer-events:auto;display:none;box-sizing:border-box;min-height:102px;overflow:visible;',
+      \`position:absolute;z-index:22;pointer-events:auto;display:none;box-sizing:border-box;min-height:\${dlgMinHMap[dlgPadKey]};overflow:visible;\`,
       \`background:\${bgRgba};border:\${isRetro ? '2px solid' : '1.5px solid'} \${borderCol};\`,
-      \`border-radius:\${isRetro ? '0' : '11px'};padding:14px 16px;color:\${textCol};\`,
+      \`border-radius:\${isRetro ? '0' : '11px'};padding:\${dlgPadMap[dlgPadKey]};color:\${textCol};\`,
       isRetro
         ? \`box-shadow:inset 0 0 0 2px \${bgSolid},inset 0 0 0 3px \${borderCol},4px 4px 0 rgba(0,0,0,0.82);\`
         : 'box-shadow:0 10px 30px rgba(0,0,0,0.7);',
@@ -13139,15 +13362,15 @@ export const pixelSfx = new PixelSoundSynth();
     };
     this.applyDialogPosition();
     box.innerHTML = \`
-      <div style="display:flex;gap:14px;align-items:flex-start;width:100%;min-height:72px;">
+      <div style="display:flex;gap:14px;align-items:\${dlgVAlign === 'flex-start' ? 'flex-start' : dlgVAlign};width:100%;min-height:72px;">
         <div id="dlg-avatar-wrap" style="position:relative;width:68px;height:68px;border-radius:\${isRetro ? '0' : '6px'};border:\${isRetro ? '2px' : '1px'} solid \${borderCol};background:#08060e;display:none;flex-shrink:0;">
           <img id="dlg-avatar" style="width:100%;height:100%;display:block;object-fit:contain;image-rendering:pixelated;pointer-events:none;" />
           <div class="rpg-avatar-resize-handle" title="拖动调整头像大小"></div>
         </div>
-        <div id="dlg-text-col" style="flex:1;min-width:0;">
+        <div id="dlg-text-col" style="flex:1;min-width:0;min-height:72px;display:flex;flex-direction:column;justify-content:\${dlgVAlign};text-align:\${dlgTextAlign};">
           <div id="dlg-speaker" class="rpg-dlg-speaker" style="font-size:\${Math.max(11, fontSize - 1)}px;font-weight:\${Math.min(900, fWeight + 200)};line-height:1.4;color:\${speakerCol};margin-bottom:5px;font-style:\${fStyle};letter-spacing:\${fLetterSp}px;text-shadow:\${fShadow};word-break:break-word;"></div>
-          <div id="dlg-text" class="rpg-dlg-body" style="font-size:\${fontSize}px;font-weight:\${fWeight};font-style:\${fStyle};letter-spacing:\${fLetterSp}px;line-height:\${fLineH};text-shadow:\${fShadow};min-height:50px;white-space:pre-wrap;word-break:break-word;line-break:strict;"></div>
-          <div id="dlg-choices" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;"></div>
+          <div id="dlg-text" class="rpg-dlg-body" style="font-size:\${fontSize}px;font-weight:\${fWeight};font-style:\${fStyle};letter-spacing:\${fLetterSp}px;line-height:\${fLineH};text-shadow:\${fShadow};min-height:36px;white-space:pre-wrap;word-break:break-word;line-break:strict;"></div>
+          <div id="dlg-choices" style="display:flex;flex-wrap:wrap;justify-content:\${dlgChoicesJustify};gap:7px;margin-top:8px;"></div>
         </div>
         <div style="display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;gap:6px;flex-shrink:0;">
           <button id="dlg-log-btn" type="button" title="对话回顾 (L)" style="height:22px;padding:0 8px;border-radius:\${isRetro ? '0' : '6px'};border:1px solid #4c3575;background:rgba(16,11,29,0.8);color:#c4b5fd;cursor:pointer;font-size:10.5px;flex-shrink:0;">回顾</button>
@@ -15254,7 +15477,10 @@ export const pixelSfx = new PixelSoundSynth();
     const rightP = parsed.rightPortrait || pOpt.right || '';
     const activeSide = parsed.activeSide || pOpt.activeSide || (leftP && !rightP ? 'left' : (!leftP && rightP ? 'right' : 'both'));
     this.setPortraits({ left: leftP, right: rightP, activeSide });
-    const showAvatar = parsed.exprAvatar || entry.avatar || (entry.noDefaultAvatar ? '' : (this.ui.previewAvatar || ''));
+    const allowDefaultAvatar = entry.noDefaultAvatar ? true : (this.ui.showDialogAvatar !== false);
+    const showAvatar = allowDefaultAvatar
+      ? (parsed.exprAvatar || entry.avatar || (entry.noDefaultAvatar ? '' : (this.ui.previewAvatar || '')))
+      : '';
     const activeAvLayout = this._resolveAvatarLayout(entry);
     if (showAvatar) {
       this.avatarEl.src = showAvatar;
@@ -28844,6 +29070,7 @@ ${sceneClosures}
    * - v34：「+ 门」已改为「+ 传送物品」（isPortal: true），普通物体隐藏「传送→」；新增多页「调查对话」弹窗 #propDialogueModalBackdrop（同名卡片一键复制、光标切分、按换行切分）与 prop.setDialogue。
    * - v34+：移除制作层/拼接图手动输入模式按钮绑定，全部跟随自动识别。
    * - v35：选中物体/触发区时 syncStagePreviewIfSelectionChanged() 同步下方 .ui-prev-dialog；弹窗 #pdLivePreview 随当前页实时更新；默认无图仅左上角圆点 .ui-corner-avatar-dot 可点加图，单独存 interactAvatar（Pixel Studio 写入标签不套双层书名号）。
+   * - v36：修复人物/默认对话框左侧头像位（仅普通调查物品/触发区默认无图）；右上角 6 点 .ui-prev-drag-handle 区分点击/拖动（>4px 拖动定位，点击弹出 .ui-dlg-settings-pop 编辑头像开关、文本对齐/垂直位置/边距与整体样式）。
    * - 极简红线：不加回终期打包/导出HTML/导出AI轻量包按钮与标题旁 ▾；保留实体手动「保存」按钮与 ⌘S/Ctrl+S。
    */
 
@@ -29448,6 +29675,10 @@ ${sceneClosures}
         ...(raw?.uiTheme || {}),
         portraitBoil: Boolean(raw?.uiTheme?.portraitBoil),
         previewAvatar: typeof raw?.uiTheme?.previewAvatar === 'string' ? raw.uiTheme.previewAvatar : '',
+        showDialogAvatar: raw?.uiTheme?.showDialogAvatar !== false,
+        textAlign: ['left', 'center', 'right'].includes(raw?.uiTheme?.textAlign) ? raw.uiTheme.textAlign : 'left',
+        textVAlign: ['top', 'center', 'bottom'].includes(raw?.uiTheme?.textVAlign) ? raw.uiTheme.textVAlign : 'top',
+        dialogPadding: ['compact', 'normal', 'spacious'].includes(raw?.uiTheme?.dialogPadding) ? raw.uiTheme.dialogPadding : 'normal',
         avatarLayout: TPL.normalizeAvatarLayout
           ? TPL.normalizeAvatarLayout(raw?.uiTheme?.avatarLayout)
           : { custom: false, offsetX: 0, offsetY: 0, size: 68 },
@@ -33538,6 +33769,347 @@ ${sceneClosures}
     }, 0);
   }
 
+  let activeDlgSettingsPop = null;
+  let activeDlgSettingsCleanup = null;
+
+  function closeDialogSettingsPopover() {
+    if (activeDlgSettingsCleanup) {
+      activeDlgSettingsCleanup();
+      activeDlgSettingsCleanup = null;
+    }
+    if (activeDlgSettingsPop) {
+      activeDlgSettingsPop.remove();
+      activeDlgSettingsPop = null;
+    }
+    sceneStageUiPreview?.querySelectorAll('.ui-prev-drag-handle.is-open').forEach((el) => el.classList.remove('is-open'));
+  }
+
+  function openDialogSettingsPopover(anchorEl) {
+    if (activeDlgSettingsPop) {
+      closeDialogSettingsPopover();
+      return;
+    }
+    closePreviewAvatarMenu();
+    closePreviewAvatarLayoutEditor(false);
+    if (!launcherState.uiTheme) launcherState.uiTheme = {};
+
+    const pop = document.createElement('div');
+    pop.className = 'ui-dlg-settings-pop';
+    const stopEv = (ev) => ev.stopPropagation();
+    ['pointerdown', 'mousedown', 'click', 'dblclick', 'keydown'].forEach((evt) => pop.addEventListener(evt, stopEv));
+
+    const refreshAll = (syncForm = true) => {
+      if (syncForm) syncLauncherFormFromState();
+      renderStageUiOverlayPreview();
+      if (typeof renderInvLayoutPreview === 'function') renderInvLayoutPreview();
+      scheduleLauncherSave();
+    };
+
+    const buildContent = () => {
+      const ui = launcherState.uiTheme || {};
+      const stageTarget = getActiveStageDialogueTarget();
+      const posMode = ui.position === 'custom' ? 'custom' : 'bottom';
+      const curAlign = ['left', 'center', 'right'].includes(ui.textAlign) ? ui.textAlign : 'left';
+      const curVAlign = ['top', 'center', 'bottom'].includes(ui.textVAlign) ? ui.textVAlign : 'top';
+      const curPad = ['compact', 'normal', 'spacious'].includes(ui.dialogPadding) ? ui.dialogPadding : 'normal';
+      const opPct = Math.round((ui.opacity ?? 0.96) * 100);
+      const fSize = Number(ui.fontSize) || 13;
+      const presetOpts = Object.entries(TPL.UI_THEME_PRESETS || {}).map(([k, v]) => `<option value="${k}"${ui.preset === k ? ' selected' : ''}>${v.label || k}</option>`).join('');
+      const fontOpts = Object.entries(TPL.UI_FONT_PRESETS || {}).map(([k, v]) => `<option value="${k}"${(TPL.UI_FONT_PRESETS?.[ui.fontFamily] ? ui.fontFamily : 'default') === k ? ' selected' : ''}>${v.label || k}</option>`).join('');
+      const shadowVal = ['none', 'pixel', 'soft', 'outline'].includes(ui.textShadow) ? ui.textShadow : 'none';
+      const avLy = ui.avatarLayout || {};
+      const hasCustomAvLy = Boolean(avLy.custom || (avLy.size && Number(avLy.size) !== 68));
+
+      pop.innerHTML = `
+        <div class="ui-dlg-set-head">
+          <strong>对话框设置</strong>
+          <button type="button" class="ui-dlg-set-btn" data-ds-close title="关闭">✕</button>
+        </div>
+
+        <div class="ui-dlg-set-sec">
+          <div class="ui-dlg-set-sec-title">人物头像</div>
+          <label class="ui-dlg-set-check">
+            <input type="checkbox" data-ds-show-av ${ui.showDialogAvatar !== false ? 'checked' : ''} />
+            <span>显示人物头像（默认/人物对话）</span>
+          </label>
+          ${stageTarget
+            ? `<div class="ui-dlg-set-hint">当前选中调查物品：默认无图，点左上角小圆点单独加图。</div>
+               ${stageTarget.obj.interactAvatar ? '<button type="button" class="ui-dlg-set-btn danger" data-ds-clear-prop-av>清除本物图像</button>' : ''}`
+            : `<div class="ui-dlg-set-row" style="justify-content:flex-start;gap:6px;">
+                 <button type="button" class="ui-dlg-set-btn" data-ds-pick-av>更换 / 绘制头像</button>
+                 ${hasCustomAvLy ? '<button type="button" class="ui-dlg-set-btn" data-ds-reset-av-ly>重置位置大小</button>' : ''}
+               </div>`}
+        </div>
+
+        <div class="ui-dlg-set-sec">
+          <div class="ui-dlg-set-sec-title">文本与框位置</div>
+          <div class="ui-dlg-set-row">
+            <span>水平对齐</span>
+            <div class="ui-dlg-seg">
+              <button type="button" data-ds-align="left" class="${curAlign === 'left' ? 'active' : ''}">左</button>
+              <button type="button" data-ds-align="center" class="${curAlign === 'center' ? 'active' : ''}">中</button>
+              <button type="button" data-ds-align="right" class="${curAlign === 'right' ? 'active' : ''}">右</button>
+            </div>
+          </div>
+          <div class="ui-dlg-set-row">
+            <span>垂直位置</span>
+            <div class="ui-dlg-seg">
+              <button type="button" data-ds-valign="top" class="${curVAlign === 'top' ? 'active' : ''}">上</button>
+              <button type="button" data-ds-valign="center" class="${curVAlign === 'center' ? 'active' : ''}">中</button>
+              <button type="button" data-ds-valign="bottom" class="${curVAlign === 'bottom' ? 'active' : ''}">下</button>
+            </div>
+          </div>
+          <div class="ui-dlg-set-row">
+            <span>内边距</span>
+            <div class="ui-dlg-seg">
+              <button type="button" data-ds-pad="compact" class="${curPad === 'compact' ? 'active' : ''}">紧凑</button>
+              <button type="button" data-ds-pad="normal" class="${curPad === 'normal' ? 'active' : ''}">标准</button>
+              <button type="button" data-ds-pad="spacious" class="${curPad === 'spacious' ? 'active' : ''}">宽松</button>
+            </div>
+          </div>
+          <div class="ui-dlg-set-row">
+            <span>框位置</span>
+            <div class="ui-dlg-seg">
+              <button type="button" data-ds-pos="bottom" class="${posMode === 'bottom' ? 'active' : ''}">贴底</button>
+              <button type="button" data-ds-pos="custom" class="${posMode === 'custom' ? 'active' : ''}">自由位置</button>
+            </div>
+          </div>
+          ${posMode === 'custom' ? `
+            <div class="ui-dlg-set-row" style="gap:4px;">
+              <span>X%</span><input type="number" class="ui-dlg-set-num" data-ds-cx min="0" max="100" value="${clamp(Number(ui.dialogCustomX ?? 50), 0, 100)}" />
+              <span>Y%</span><input type="number" class="ui-dlg-set-num" data-ds-cy min="0" max="100" value="${clamp(Number(ui.dialogCustomY ?? 92), 0, 100)}" />
+              <span>宽%</span><input type="number" class="ui-dlg-set-num" data-ds-cw min="30" max="96" value="${clamp(Number(ui.dialogCustomW ?? 94), 30, 96)}" />
+            </div>` : ''}
+        </div>
+
+        <div class="ui-dlg-set-sec">
+          <div class="ui-dlg-set-sec-title">整体样式</div>
+          <div class="ui-dlg-set-row">
+            <span>预设</span>
+            <select data-ds-preset>${presetOpts}</select>
+          </div>
+          <div class="ui-dlg-set-colors">
+            <label><span>底色</span><input type="color" data-ds-bg value="${ui.dialogBg || '#0c0b16'}" /></label>
+            <label><span>边框</span><input type="color" data-ds-border value="${ui.dialogBorder || '#e2e8f0'}" /></label>
+            <label><span>正文</span><input type="color" data-ds-text value="${ui.textColor || '#f8fafc'}" /></label>
+            <label><span>名字</span><input type="color" data-ds-speaker value="${ui.speakerColor || '#7dd3fc'}" /></label>
+          </div>
+          <div class="ui-dlg-set-row">
+            <span>透明度</span>
+            <input type="range" data-ds-opacity min="20" max="100" value="${opPct}" />
+            <span data-ds-opacity-val style="width:32px;text-align:right;">${opPct}%</span>
+          </div>
+          <div class="ui-dlg-set-row">
+            <span>字号</span>
+            <input type="range" data-ds-fsize min="10" max="24" value="${fSize}" />
+            <span data-ds-fsize-val style="width:32px;text-align:right;">${fSize}px</span>
+          </div>
+          <div class="ui-dlg-set-row">
+            <span>字体</span>
+            <select data-ds-font>${fontOpts}</select>
+          </div>
+          <div class="ui-dlg-set-row">
+            <span>阴影</span>
+            <select data-ds-shadow>
+              <option value="none"${shadowVal === 'none' ? ' selected' : ''}>无</option>
+              <option value="pixel"${shadowVal === 'pixel' ? ' selected' : ''}>像素硬影</option>
+              <option value="soft"${shadowVal === 'soft' ? ' selected' : ''}>柔和阴影</option>
+              <option value="outline"${shadowVal === 'outline' ? ' selected' : ''}>文字描边</option>
+            </select>
+          </div>
+          <label class="ui-dlg-set-check">
+            <input type="checkbox" data-ds-banner ${ui.showSceneBanner !== false ? 'checked' : ''} />
+            <span>显示左上场景名横幅</span>
+          </label>
+        </div>
+
+        <div class="ui-dlg-set-foot">
+          <button type="button" class="ui-dlg-set-btn" data-ds-reset-all>恢复默认</button>
+          <button type="button" class="ui-dlg-set-btn primary" data-ds-close>完成</button>
+        </div>
+      `;
+
+      pop.querySelectorAll('[data-ds-close]').forEach((b) => b.addEventListener('click', () => closeDialogSettingsPopover()));
+      pop.querySelector('[data-ds-show-av]')?.addEventListener('change', (ev) => {
+        launcherState.uiTheme.showDialogAvatar = ev.target.checked;
+        pushLauncherHistory();
+        refreshAll(false);
+      });
+      pop.querySelector('[data-ds-clear-prop-av]')?.addEventListener('click', () => {
+        const tgt = getActiveStageDialogueTarget();
+        if (!tgt) return;
+        tgt.obj.interactAvatar = '';
+        pushLauncherHistory();
+        refreshAll(false);
+        buildContent();
+        toast('已清除本物对话框图像');
+      });
+      pop.querySelector('[data-ds-pick-av]')?.addEventListener('click', (ev) => {
+        openPreviewAvatarMenu(ev.currentTarget, {
+          currentUrl: launcherState.uiTheme.previewAvatar || '',
+          targetLabel: '人物对话框头像',
+          onApply: (url) => {
+            launcherState.uiTheme.previewAvatar = url || '';
+            pushLauncherHistory();
+            refreshAll(false);
+            toast(url ? '已更新人物对话框头像' : '已清除人物对话框头像');
+          },
+        });
+      });
+      pop.querySelector('[data-ds-reset-av-ly]')?.addEventListener('click', () => {
+        launcherState.uiTheme.avatarLayout = { custom: false, offsetX: 0, offsetY: 0, size: 68 };
+        pushLauncherHistory();
+        refreshAll(false);
+        buildContent();
+        toast('已重置头像位置与大小');
+      });
+      pop.querySelectorAll('[data-ds-align]').forEach((b) => b.addEventListener('click', () => {
+        launcherState.uiTheme.textAlign = b.dataset.dsAlign;
+        pushLauncherHistory();
+        refreshAll(false);
+        buildContent();
+      }));
+      pop.querySelectorAll('[data-ds-valign]').forEach((b) => b.addEventListener('click', () => {
+        launcherState.uiTheme.textVAlign = b.dataset.dsValign;
+        pushLauncherHistory();
+        refreshAll(false);
+        buildContent();
+      }));
+      pop.querySelectorAll('[data-ds-pad]').forEach((b) => b.addEventListener('click', () => {
+        launcherState.uiTheme.dialogPadding = b.dataset.dsPad;
+        pushLauncherHistory();
+        refreshAll(false);
+        buildContent();
+      }));
+      pop.querySelectorAll('[data-ds-pos]').forEach((b) => b.addEventListener('click', () => {
+        const mode = b.dataset.dsPos === 'custom' ? 'custom' : 'bottom';
+        launcherState.uiTheme.position = mode;
+        if (mode === 'custom') {
+          if (launcherState.uiTheme.dialogCustomX === undefined) launcherState.uiTheme.dialogCustomX = 50;
+          if (launcherState.uiTheme.dialogCustomY === undefined) launcherState.uiTheme.dialogCustomY = 92;
+          if (launcherState.uiTheme.dialogCustomW === undefined) launcherState.uiTheme.dialogCustomW = 94;
+        }
+        pushLauncherHistory();
+        refreshAll(true);
+        buildContent();
+      }));
+      const bindNum = (sel, key, min, max) => {
+        pop.querySelector(sel)?.addEventListener('input', (ev) => {
+          launcherState.uiTheme[key] = clamp(Number(ev.target.value) || min, min, max);
+          refreshAll(true);
+        });
+      };
+      bindNum('[data-ds-cx]', 'dialogCustomX', 0, 100);
+      bindNum('[data-ds-cy]', 'dialogCustomY', 0, 100);
+      bindNum('[data-ds-cw]', 'dialogCustomW', 30, 96);
+      pop.querySelector('[data-ds-preset]')?.addEventListener('change', (ev) => {
+        const pk = ev.target.value;
+        const preset = TPL.UI_THEME_PRESETS?.[pk];
+        if (!preset) return;
+        const keepCustomFont = Boolean(launcherState.uiTheme?.fontDataUrl);
+        const next = { ...launcherState.uiTheme, preset: pk, ...preset };
+        if (keepCustomFont) next.fontFamily = launcherState.uiTheme.fontFamily || 'custom';
+        launcherState.uiTheme = next;
+        pushLauncherHistory();
+        refreshAll(true);
+        buildContent();
+      });
+      const bindCol = (sel, key) => {
+        pop.querySelector(sel)?.addEventListener('input', (ev) => {
+          launcherState.uiTheme[key] = ev.target.value;
+          refreshAll(true);
+        });
+      };
+      bindCol('[data-ds-bg]', 'dialogBg');
+      bindCol('[data-ds-border]', 'dialogBorder');
+      bindCol('[data-ds-text]', 'textColor');
+      bindCol('[data-ds-speaker]', 'speakerColor');
+      pop.querySelector('[data-ds-opacity]')?.addEventListener('input', (ev) => {
+        const v = clamp(Number(ev.target.value) || 96, 20, 100);
+        launcherState.uiTheme.opacity = v / 100;
+        const lbl = pop.querySelector('[data-ds-opacity-val]');
+        if (lbl) lbl.textContent = `${v}%`;
+        refreshAll(true);
+      });
+      pop.querySelector('[data-ds-fsize]')?.addEventListener('input', (ev) => {
+        const v = clamp(Number(ev.target.value) || 13, 10, 24);
+        launcherState.uiTheme.fontSize = v;
+        const lbl = pop.querySelector('[data-ds-fsize-val]');
+        if (lbl) lbl.textContent = `${v}px`;
+        refreshAll(true);
+      });
+      pop.querySelector('[data-ds-font]')?.addEventListener('change', (ev) => {
+        launcherState.uiTheme.fontFamily = ev.target.value;
+        pushLauncherHistory();
+        refreshAll(true);
+      });
+      pop.querySelector('[data-ds-shadow]')?.addEventListener('change', (ev) => {
+        launcherState.uiTheme.textShadow = ev.target.value;
+        pushLauncherHistory();
+        refreshAll(true);
+      });
+      pop.querySelector('[data-ds-banner]')?.addEventListener('change', (ev) => {
+        launcherState.uiTheme.showSceneBanner = ev.target.checked;
+        pushLauncherHistory();
+        refreshAll(true);
+      });
+      pop.querySelector('[data-ds-reset-all]')?.addEventListener('click', () => {
+        const defUi = TPL.createDefaultLauncherState().uiTheme;
+        launcherState.uiTheme = {
+          ...defUi,
+          previewAvatar: launcherState.uiTheme.previewAvatar || '',
+          previewSpeaker: launcherState.uiTheme.previewSpeaker || '',
+          previewText: launcherState.uiTheme.previewText || '',
+        };
+        pushLauncherHistory();
+        refreshAll(true);
+        buildContent();
+        toast('已恢复默认对话框样式');
+      });
+    };
+
+    buildContent();
+    document.body.appendChild(pop);
+    activeDlgSettingsPop = pop;
+    anchorEl?.classList?.add('is-open');
+
+    const placePop = () => {
+      const r = anchorEl?.getBoundingClientRect?.();
+      const pw = pop.offsetWidth || 282;
+      const ph = pop.offsetHeight || 380;
+      if (!r || !r.width) {
+        pop.style.left = `${Math.max(8, window.innerWidth - pw - 16)}px`;
+        pop.style.top = '12px';
+        return;
+      }
+      const left = clamp(Math.round(r.right - pw), 8, Math.max(8, window.innerWidth - pw - 8));
+      const preferTop = r.top - ph - 8;
+      const top = preferTop >= 8 ? preferTop : clamp(Math.round(r.bottom + 8), 8, Math.max(8, window.innerHeight - ph - 8));
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+    };
+    placePop();
+
+    const onOutside = (ev) => {
+      if (!activeDlgSettingsPop) return;
+      if (activeDlgSettingsPop.contains(ev.target)) return;
+      if (ev.target?.closest?.('.ui-prev-drag-handle')) return;
+      if (ev.target?.closest?.('.ui-prev-avatar-menu')) return;
+      closeDialogSettingsPopover();
+    };
+    const onKey = (ev) => {
+      if (ev.key === 'Escape') closeDialogSettingsPopover();
+    };
+    setTimeout(() => {
+      window.addEventListener('pointerdown', onOutside, true);
+      window.addEventListener('keydown', onKey, true);
+    }, 0);
+    activeDlgSettingsCleanup = () => {
+      window.removeEventListener('pointerdown', onOutside, true);
+      window.removeEventListener('keydown', onKey, true);
+    };
+  }
+
   function renderStageUiOverlayPreview() {
     closePreviewAvatarMenu();
     closePreviewAvatarLayoutEditor(false);
@@ -33587,11 +34159,21 @@ ${sceneClosures}
       sceneStageUiPreview.appendChild(ban);
     }
 
+    const dlgPadMap = { compact: '6px 9px', normal: '9px 12px', spacious: '13px 16px' };
+    const dlgMinHMap = { compact: '54px', normal: '68px', spacious: '84px' };
+    const dlgPadKey = dlgPadMap[ui.dialogPadding] ? ui.dialogPadding : 'normal';
+    const dlgTextAlign = ['left', 'center', 'right'].includes(ui.textAlign) ? ui.textAlign : 'left';
+    const dlgVAlignMap = { top: 'flex-start', center: 'center', bottom: 'flex-end' };
+    const dlgVAlign = dlgVAlignMap[ui.textVAlign] ? ui.textVAlign : 'top';
+
     const dlg = document.createElement('div');
     dlg.className = `ui-prev-dialog${isRetro ? ' is-pixel-ui' : ''}`;
     dlg.style.background = bgRgba;
     dlg.style.border = `${isRetro ? '2px' : '1px'} solid ${borderCol}`;
     dlg.style.borderRadius = isRetro ? '0' : '7px';
+    dlg.style.padding = dlgPadMap[dlgPadKey];
+    dlg.style.minHeight = dlgMinHMap[dlgPadKey];
+    dlg.style.alignItems = dlgVAlign === 'flex-start' ? 'flex-start' : dlgVAlign;
     dlg.style.boxShadow = isRetro
       ? `inset 0 0 0 2px ${bgHex}, inset 0 0 0 3px ${borderCol}, 3px 3px 0 rgba(0,0,0,0.8)`
       : '0 8px 20px rgba(0,0,0,0.5)';
@@ -33628,13 +34210,22 @@ ${sceneClosures}
 
     const stageTarget = getActiveStageDialogueTarget();
     const stagePages = stageTarget ? getObjInteractPages(stageTarget.obj) : [];
-    const activeAvatarUrl = stageTarget ? (stageTarget.obj.interactAvatar || '') : (ui.previewAvatar || '');
+    const selectedCharNode = (!stageTarget && selectedStageNode?.type === 'character')
+      ? ((window.StudioCreation?.getStory?.()?.nodes || []).find((n) => n && n.id === selectedStageNode.id) || null)
+      : null;
+    const activeAvatarUrl = stageTarget
+      ? (stageTarget.obj.interactAvatar || '')
+      : (selectedCharNode?.avatar || (selectedCharNode ? (launcherState.characterSprites?.[selectedCharNode.id]?.customImage || '') : '') || ui.previewAvatar || '');
+    const showCharacterAvatarSlot = !stageTarget && ui.showDialogAvatar !== false;
     const bodyCol = document.createElement('div');
     bodyCol.className = 'ui-prev-body-col';
+    bodyCol.style.justifyContent = dlgVAlign;
+    bodyCol.style.textAlign = dlgTextAlign;
+    bodyCol.style.minHeight = '48px';
     previewAvatarLiveRefs = null;
 
-    if (activeAvatarUrl) {
-      // Show image on left only when user explicitly added one
+    if (activeAvatarUrl && (stageTarget || showCharacterAvatarSlot)) {
+      // Show image on left (prop only if user explicitly added interactAvatar; character/default when showDialogAvatar !== false)
       const avBtn = document.createElement('div');
       avBtn.setAttribute('role', 'button');
       avBtn.tabIndex = 0;
@@ -33672,8 +34263,8 @@ ${sceneClosures}
         openPreviewAvatarLayoutEditor(avBtn, bodyCol, avResizeHandle);
       });
       dlg.appendChild(avBtn);
-    } else {
-      // Default: NO image in dialog box — tiny clickable dot at the top-left corner lets user add one anytime
+    } else if (stageTarget) {
+      // Props/triggers default to NO image — tiny clickable dot at the top-left corner lets user add one anytime
       const dotBtn = document.createElement('button');
       dotBtn.type = 'button';
       dotBtn.className = 'ui-corner-avatar-dot';
@@ -33685,24 +34276,46 @@ ${sceneClosures}
         openPreviewAvatarMenu(dotBtn);
       });
       dlg.appendChild(dotBtn);
+    } else if (showCharacterAvatarSlot) {
+      // Character/default dialog preview keeps its clickable + 头像 slot on the left (can be hidden via top-right 6 dots)
+      const avBtn = document.createElement('div');
+      avBtn.setAttribute('role', 'button');
+      avBtn.tabIndex = 0;
+      avBtn.className = `ui-prev-avatar-btn${isRetro ? ' is-pixel-ui' : ''}`;
+      avBtn.title = '点击绘制或上传人物头像（也可点右上角 6 点隐藏）';
+      avBtn.innerHTML = '<span>+<br>头像</span>';
+      ['pointerdown', 'mousedown', 'mouseup', 'dblclick'].forEach((evt) => avBtn.addEventListener(evt, stopStageBubble));
+      avBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        openPreviewAvatarMenu(avBtn);
+      });
+      dlg.appendChild(avBtn);
     }
 
-    // Drag handle to move dialog directly to any custom position
+    // Top-right 6-dot handle: click to open Dialog Settings (avatar toggle, text align/pos, style), hold & drag (>4px) to move dialog
     const handle = document.createElement('div');
-    handle.className = 'ui-prev-drag-handle';
+    handle.className = `ui-prev-drag-handle${activeDlgSettingsPop ? ' is-open' : ''}`;
     handle.textContent = '⋮⋮';
-    handle.title = '按住拖动可自由调整对话框位置（自动切换为自定义位置）';
+    handle.title = '点击编辑对话框（头像开关 / 文本位置 / 样式）；按住拖动可自由定位';
     ['mousedown', 'click', 'dblclick'].forEach((evt) => handle.addEventListener(evt, stopStageBubble));
     handle.addEventListener('pointerdown', (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
       const stageRect = sceneStageUiPreview.getBoundingClientRect();
       if (!stageRect.width || !stageRect.height) return;
-      dlg.classList.add('dragging');
+      const startX = ev.clientX;
+      const startY = ev.clientY;
       const dlgRect = dlg.getBoundingClientRect();
       const grabOffsetX = ev.clientX - (dlgRect.left + dlgRect.width / 2);
       const grabOffsetY = ev.clientY - (dlgRect.top + dlgRect.height / 2);
+      let moved = false;
       const onMove = (mv) => {
+        if (!moved && Math.hypot(mv.clientX - startX, mv.clientY - startY) < 4) return;
+        if (!moved) {
+          moved = true;
+          closeDialogSettingsPopover();
+          dlg.classList.add('dragging');
+        }
         const cx = clamp(Math.round(((mv.clientX - grabOffsetX - stageRect.left) / stageRect.width) * 100), 0, 100);
         const cy = clamp(Math.round(((mv.clientY - grabOffsetY - stageRect.top) / stageRect.height) * 100), 0, 100);
         launcherState.uiTheme.position = 'custom';
@@ -33721,6 +34334,10 @@ ${sceneClosures}
         dlg.classList.remove('dragging');
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
+        if (!moved) {
+          openDialogSettingsPopover(handle);
+          return;
+        }
         pushLauncherHistory();
         scheduleLauncherSave();
       };
@@ -33755,10 +34372,17 @@ ${sceneClosures}
     sp.style.color = speakerCol;
     sp.style.fontWeight = String(Math.min(900, (fontMeta.fontWeight || 400) + 200));
     sp.style.fontSize = `${Math.max(8.5, previewSize - 1)}px`;
+    sp.style.textAlign = dlgTextAlign;
+    sp.style.paddingRight = dlgTextAlign === 'right' ? '26px' : '';
     if (stageTarget) {
       sp.placeholder = stageTarget.obj.name || (stageTarget.type === 'trigger' ? '事件' : '调查');
       sp.title = '点击可直接编辑该调查对话的标题';
       sp.value = String(stageTarget.obj.interactSpeaker || '').trim();
+    } else if (selectedCharNode) {
+      const rawSavedSpeaker = ui.previewSpeaker !== undefined ? String(ui.previewSpeaker) : '';
+      sp.placeholder = selectedCharNode.title || '角色名';
+      sp.title = '点击即可直接输入角色名';
+      sp.value = rawSavedSpeaker === '角色名' ? '' : rawSavedSpeaker;
     } else {
       const rawSavedSpeaker = ui.previewSpeaker !== undefined ? String(ui.previewSpeaker) : '';
       sp.placeholder = '角色名';
@@ -33786,6 +34410,7 @@ ${sceneClosures}
     txt.rows = 1;
     txt.className = 'ui-prev-editable ui-prev-text';
     txt.spellcheck = false;
+    txt.style.textAlign = dlgTextAlign;
     if (stageTarget) {
       txt.placeholder = stageTarget.type === 'trigger'
         ? '点击上方「触发对话」编写内容，踩踏时逐页弹出'
@@ -43950,7 +44575,7 @@ ${sceneClosures}
     'data.setStats': '更新主角初始属性/金币 {patch}',
     'data.setCharacterMeta': '更新角色舞台元数据 {sceneId,charId,patch}',
     'data.setHeroActions': '设置主角动作列表(含突刺) {actions}',
-    'data.setTheme': '设置 UI 主题（支持 fontFamily:"pixel"、customFontName、fontDataUrl、textRendering:"pixel"、textShadow:"pixel"、previewAvatar、avatarLayout、dialogueAvatarOverrides）{preset|patch}',
+    'data.setTheme': '设置 UI 主题（支持 fontFamily:"pixel"、customFontName、fontDataUrl、textRendering:"pixel"、textShadow:"pixel"、showDialogAvatar、textAlign、textVAlign、dialogPadding、previewAvatar、avatarLayout、dialogueAvatarOverrides）{preset|patch}',
     'data.setGameplay': '更新玩法设置 {patch}',
     'data.setLighting': '更新光影/昼夜 {patch}',
     'data.setPostFx': '更新后处理滤镜 {patch}',
