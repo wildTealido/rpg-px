@@ -29396,6 +29396,7 @@ ${sceneClosures}
    * - v38++（网格与画墙零偏移吸附 / 拼接地图精简 / 场景自动编号）：(1) 舞台网格以及所有墙体、触发区、画墙拖拽框、悬停格、邻图小墙体的填充与四边对称边框 100% 统一由屏幕空间 #sceneStageGridCanvas 使用与网格线完全相同的 toDevX/toDevY 物理像素整数坐标绘制（DOM .stage-wall-rect/.stage-trigger-rect/.stage-draft-rect 仅作全透明交互命中盒，彻底消除 will-change:transform 合成层 1× 布局取整放大造成的 2–5px 填色歪斜错位）；syncStageCameraFit 按内层无边框内容区严格锁定 roomW:roomH 比例保证像素格正方；画墙/触发区改用 Math.floor 逐格包容式吸附（getPaintCellRect/getPaintSpanRect）；--inv-stage-scale 反向缩放 .stage-resize-handle 并在画墙/触发区工具下隐藏；(2) 按用户要求移除拼接地图房间右下角「摆放」按钮（双击房间进入摆放，勿加回）；(3) 增删场景通过 renumberDefaultScenes() 按全局顺序自动重排默认「场景 N」编号（修复重复「场景 2」与跳号），已自定义命名场景保留原名不显示编号但仍占对应序号位；读显示统一走 getSceneDisplayLabel()。
    * - v38+++（固定 320×180 + 640×360 像素风 UI / 删除地图大小 / 缩放防闪烁）：画面与全部房间像素定死 320×180（UI 定死 640×360 像素风，默认 retro-pixel + pixelUi:true），仅保留房间形状调整；按用户要求删除「当前房间地图大小 (px)」与宽/高输入框（#cfgRoomSize/#cfgRoomCustomW/#cfgRoomCustomH/#stitchRoomW/#stitchRoomH/#ssRoomSize），画质其余项隐藏保留 ID；滚轮缩放/平移与拖空白平移改走 rAF 合帧（scheduleStageCameraTransform）并加 .is-zooming 抑制过渡与 dpr<=2，彻底消除快速缩放闪烁。
    * - v38+++++（全站二次体检收尾）：switchLayer / setLauncherMode / selectActiveScene 补齐关闭 .ui-dlg-settings-pop 与缝隙弹窗、取消挂起 stageCamRaf/stageGridRaf 并清 stageDialogDismissedKey，防浮层跨视图残留；fitStageAllStitched 改用无边框内层 clientWidth/clientHeight；清理已删 #cfgRoomSize 遗留的死变量 swNow/shNow。
+   * - v38++++++：修复画墙重复点击变深问题——pointerup 落墙前检查已有墙体（完全被覆盖则不重复堆叠直接选中原墙，完全包住旧小墙则合并吸收）；drawStagePixelGrid 改用单一合并路径绘制未选中墙体（含邻图）半透明底色，重叠处不再叠加变暗；悬停已有墙体格时仅显示高亮边框不再叠色。
    * - 协作约定：每次按用户明确要求删改或调整具体功能时，都在对应代码处留一两句简短注释说明改动意图与防回退点（避免反复加回，也不要完全写死）。
    * - 极简红线：不加回终期打包/导出HTML/导出AI轻量包按钮与标题旁 ▾；保留实体手动「保存」按钮与 ⌘S/Ctrl+S。
    */
@@ -35217,8 +35218,22 @@ ${sceneClosures}
         ctx.save();
         applyRoomClip(gRect, nPoly);
         drawGridLinesInClippedRect(gRect, gw, gh);
-        for (const nw of nLy.walls || []) {
-          paintCellAlignedBox(gRect, gw, gh, nw.x, nw.y, nw.w, nw.h, 'rgba(251, 113, 133, 0.72)', 1, 'rgba(244, 63, 94, 0.22)');
+        // 邻图墙体使用单一合并路径填充，避免重叠墙体半透明叠色变深
+        const nWalls = nLy.walls || [];
+        if (nWalls.length) {
+          ctx.beginPath();
+          for (const nw of nWalls) {
+            const x0 = toDevX(gRect, gw, nw.x);
+            const y0 = toDevY(gRect, gh, nw.y);
+            const x1 = toDevX(gRect, gw, nw.x + nw.w);
+            const y1 = toDevY(gRect, gh, nw.y + nw.h);
+            ctx.rect(x0, y0, Math.max(1, x1 - x0 + 1), Math.max(1, y1 - y0 + 1));
+          }
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.24)';
+          ctx.fill();
+          for (const nw of nWalls) {
+            paintCellAlignedBox(gRect, gw, gh, nw.x, nw.y, nw.w, nw.h, 'rgba(251, 113, 133, 0.72)', 1, '');
+          }
         }
         for (const nt of nLy.triggers || []) {
           paintCellAlignedBox(gRect, gw, gh, nt.x, nt.y, nt.w, nt.h, 'rgba(251, 191, 36, 0.72)', 1, 'rgba(245, 158, 11, 0.18)');
@@ -35240,17 +35255,49 @@ ${sceneClosures}
       const normalLinePx = spec.showPixelGrid ? 1 : Math.max(1, Math.round(dpr));
       const selLinePx = Math.max(2, Math.round(dpr * 1.5));
 
-      for (const wall of layout.walls || []) {
-        const isSel = selectedStageNode?.type === 'wall' && selectedStageNode.id === wall.id;
-        const isTiny = wall.w < 8 || wall.h < 8;
+      // 防叠色变深：所有未选中墙体的半透明填充合并为单一 Path 一次 fill()（nonzero 并集），
+      // 即使多面墙体局部或完全重叠，颜色透明度也始终保持完全均匀，不会越点越黑。
+      const activeWalls = layout.walls || [];
+      let selectedWallObj = null;
+      const hasUnselWalls = activeWalls.some((w) => !(selectedStageNode?.type === 'wall' && selectedStageNode.id === w.id));
+      if (hasUnselWalls) {
+        ctx.beginPath();
+        for (const wall of activeWalls) {
+          if (selectedStageNode?.type === 'wall' && selectedStageNode.id === wall.id) { selectedWallObj = wall; continue; }
+          const x0 = toDevX(stageRect, roomW, wall.x);
+          const y0 = toDevY(stageRect, roomH, wall.y);
+          const x1 = toDevX(stageRect, roomW, wall.x + wall.w);
+          const y1 = toDevY(stageRect, roomH, wall.y + wall.h);
+          ctx.rect(x0, y0, Math.max(1, x1 - x0 + 1), Math.max(1, y1 - y0 + 1));
+        }
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.30)';
+        ctx.fill();
+      } else {
+        for (const wall of activeWalls) {
+          if (selectedStageNode?.type === 'wall' && selectedStageNode.id === wall.id) selectedWallObj = wall;
+        }
+      }
+      for (const wall of activeWalls) {
+        if (selectedWallObj && wall.id === selectedWallObj.id) continue;
         const showLabel = !spec.showPixelGrid && wall.w >= 14 && wall.h >= 14 ? '墙' : '';
         paintCellAlignedBox(
           stageRect, roomW, roomH, wall.x, wall.y, wall.w, wall.h,
-          isSel ? '#ffffff' : 'rgba(251, 113, 133, 0.96)',
-          isSel ? selLinePx : normalLinePx,
-          isSel ? 'rgba(244, 63, 94, 0.44)' : (isTiny ? 'rgba(244, 63, 94, 0.42)' : 'rgba(244, 63, 94, 0.26)'),
+          'rgba(251, 113, 133, 0.96)',
+          normalLinePx,
+          '',
           showLabel,
           'rgba(254, 205, 211, 0.92)',
+        );
+      }
+      if (selectedWallObj) {
+        const showLabel = !spec.showPixelGrid && selectedWallObj.w >= 14 && selectedWallObj.h >= 14 ? '墙' : '';
+        paintCellAlignedBox(
+          stageRect, roomW, roomH, selectedWallObj.x, selectedWallObj.y, selectedWallObj.w, selectedWallObj.h,
+          '#ffffff',
+          selLinePx,
+          'rgba(244, 63, 94, 0.44)',
+          showLabel,
+          'rgba(254, 205, 211, 0.96)',
         );
       }
 
@@ -35278,11 +35325,14 @@ ${sceneClosures}
           const rawY = clamp(((stageHoverPointer.clientY - stageRect.top) / stageRect.height) * roomH, 0, roomH);
           const cell = getPaintCellRect(rawX, rawY, roomW, roomH);
           const isWall = stageTool === 'wall';
+          const alreadyCoveredByWall = isWall && activeWalls.some(
+            (ew) => ew && ew.x <= cell.x && ew.y <= cell.y && (ew.x + ew.w) >= (cell.x + cell.w) && (ew.y + ew.h) >= (cell.y + cell.h)
+          );
           paintCellAlignedBox(
             stageRect, roomW, roomH, cell.x, cell.y, cell.w, cell.h,
             isWall ? '#fda4af' : '#fde047',
             Math.max(1, Math.round(dpr)),
-            isWall ? 'rgba(244, 63, 94, 0.30)' : 'rgba(245, 158, 11, 0.26)',
+            alreadyCoveredByWall ? '' : (isWall ? 'rgba(244, 63, 94, 0.30)' : 'rgba(245, 158, 11, 0.26)'),
           );
         }
       }
@@ -35943,10 +35993,26 @@ ${sceneClosures}
       const x = clamp(Math.round(dr.x), 0, Math.max(0, roomW - w));
       const y = clamp(Math.round(dr.y), 0, Math.max(0, roomH - h));
       if (dr.kind === 'wall') {
+        // 按用户要求防重复叠墙变深：已被现有空气墙完全覆盖时不重复添加，直接选中原墙；新墙完全包住旧小墙时合并吸收
+        if (!Array.isArray(layout.walls)) layout.walls = [];
+        const covering = layout.walls.find(
+          (ew) => ew && ew.x <= x && ew.y <= y && (ew.x + ew.w) >= (x + w) && (ew.y + ew.h) >= (y + h)
+        );
+        if (covering) {
+          selectedStageNode = { type: 'wall', id: covering.id };
+          renderSceneEditor();
+          toast('此处已有空气墙');
+          return;
+        }
+        const beforeLen = layout.walls.length;
+        layout.walls = layout.walls.filter(
+          (ew) => !(ew && ew.x >= x && ew.y >= y && (ew.x + ew.w) <= (x + w) && (ew.y + ew.h) <= (y + h))
+        );
         const wall = { id: genUniqueId('wall'), x, y, w, h };
         layout.walls.push(wall);
         selectedStageNode = { type: 'wall', id: wall.id };
-        toast(`已添加空气墙 (${w}×${h})`);
+        const absorbed = beforeLen - (layout.walls.length - 1);
+        toast(absorbed > 0 ? `已添加空气墙 (${w}×${h}，已合并 ${absorbed} 个重叠小墙)` : `已添加空气墙 (${w}×${h})`);
       } else {
         const tr = {
           id: genUniqueId('trig'),
