@@ -8,10 +8,12 @@
     - 输入模式（v34+）：已移除 #inputModeBtn / #stageInputModeBtn / #stitchInputModeBtn，统一纯自动识别，勿加回手动切换按钮。
     - 节点属性栏（v33–v34）：已精简移除 50+ 冗余控件与「不关联创作层卡片」；传送用 #addPortalPropBtn（+ 传送物品）与普通物体分离。
     - 对话框（v35–v38+）：舞台预览对话框默认关闭（仅点击可编辑对象打开，右上角 6 点旁 × 单次关闭），普通物体默认无头像仅左上角圆点 .ui-corner-avatar-dot 可点加图；#propDialogueModalBackdrop 含实时预览 #pdLivePreview。
-    - 像素网格与拼接地图（v38+）：#sceneStageOuter 内新增独立屏幕空间网格层 #sceneStageGridCanvas 绘制等宽 1 物理像素网格与悬停吸附格（替代缩放发虚的 CSS 渐变线）；拼接地图已移除「摆放」按钮（双击房间进入摆放），勿加回。
+    - 像素网格与拼接地图（v38+）：#sceneStageOuter 内新增独立屏幕空间网格层 #sceneStageGridCanvas 绘制等宽 1 物理像素网格与悬停吸附格（替代缩放发虚的 CSS 渐变线）；拼接地图已移除「摆放」按钮（双击房间进入摆放），勿加回；v39+ 摆放节点新增独立顶层 #sceneStageSeamLayer 承载可点击连通线命中盒（仅保留蓝色连通线并由 #sceneStageGridCanvas 对称居中绘制，不再显示文字标签避免遮挡邻图标签，拼接地图保持不变）。
     - 分辨率定死与画质精简（v38+++）：按用户要求画面与所有房间像素固定 320×180（UI 固定 640×360 像素风）；「画质」标签仅显示所属区域、房间形状（含勾勒）、像素锐利开关，其余项（起始场景/像素预设/游戏标题/光影/滤镜）先隐藏保留 DOM ID 不删；已删除「当前房间地图大小 (px)」与房间宽/高输入框（含拼接地图与场景样式弹窗），勿加回。
     - 顶栏精简（v38+++++）：按用户要求隐藏「新窗口」按钮（#launcherPopoutBtn，保留 DOM ID 与监听不删除），勿重新默认显示。
     - 工具栏精简（v38++++++）：按用户要求隐藏「多边形」碰撞区按钮（#toolPolyBtn，保留 ID 与已有数据渲染/逻辑不删除），勿重新默认显示。
+    - 场景编号与清除进度（v38+++++++）：场景栏统一按真实顺序显示「场景 N」并在侧面标注可选自定义名（#ssNameInput 不覆盖编号）；#cfgPane-export 下方新增「清除该区域全部进度」（#clearRegionSelect / #clearRegionProgressBtn，确认 1 次）及其下方「一键清除制作层全部进度」（#clearAllLauncherProgressBtn，连续确认 2 次），均不影响创作层。
+    - 动态预览框（v38+++++++++）：#dynCharPreviewCanvas 与 #dynPropPreviewCanvas 扩大为卡片左右贴边 1:1 正方形（192×192），完整展示特殊动作不再被裁切。
   -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RPG px · 像素 RPG 游戏制作站</title>
@@ -31,6 +33,11 @@
  * - v38+++：移除 .scene-stage-camera 的 will-change:transform（避免高倍快速缩放时 GPU 瓦片缓存溢出闪烁/短暂消失），为 .scene-stage-outer 增加 contain:layout style 与 .is-zooming 期间禁用子节点 transition。
  * - v38++++：按用户要求（晕动症友好）移除创作层画布背景小圆点点阵（.canvas-viewport 点阵 / .canvas-grid-layer），改用极淡静止横线（不随平移缩放移动），勿加回小圆点或动态网格。
  * - v38++++++：.story-node 默认显示 grab 光标（拖动时 grabbing），配合任意非编辑空白处直接拖动卡片。
+ * - v38+++++++：.scene-chip 拆分 .scene-chip-num 与可选侧面标注 .scene-chip-custom（自定义名不覆盖「场景 N」）；存取页新增 .clear-progress-zone / .clear-region-row / .btn-danger-outline / .btn-danger-solid。
+ * - v38++++++++：Pixel Studio 顶部名称框新增 .pxs-name-combo / .pxs-perm-dd-btn / .pxs-perm-dropdown（永久素材下拉列表与右侧 × 删除按钮）、保存确认框 .pxs-confirm-perm-row 勾选项、草稿库 .pxs-perm-badge 与危险确认按钮 .pxs-btn.danger-solid。
+ * - v38+++++++++：按用户要求扩大动态模块人物/物品预览框（.dyn-preview-canvas），侧栏内贴合边框左右边缘且宽高 1:1（aspect-ratio: 1 / 1），完整展示特殊动作。
+ * - v38+++++++++++++++++：.pxs-subbar 改 justify-content: flex-start，避免「画布形状」被推到最右边留出大块空白。
+ * - v39+：(1) .pxs-overlay-svg 移至 #pxsViewport 顶层，1:1 屏幕像素绘制辅助线（ants-end 固定 -16px）；(2) 摆放节点连通线新增 .scene-stage-seam-layer（z-index:5，仅放透明点击命中盒），蓝色连通线由 #sceneStageGridCanvas 对称完整绘制，不再显示 .stage-seam-badge 文字标签遮挡邻图标签（拼接地图 .stitch-seam-pill 保持不变）。
  */
 :root {
   color-scheme: dark;
@@ -292,11 +299,26 @@ html, body {
 
 .sidebar-cfg-pane-wrap .dyn-preview-card {
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.sidebar-cfg-pane-wrap .dyn-preview-canvas {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  display: block;
+  border: none;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+  border-radius: 0;
 }
 
 .sidebar-cfg-pane-wrap .dyn-preview-controls {
   width: 100%;
+  padding: 8px;
 }
 
 .layer-card {
@@ -2853,6 +2875,52 @@ html, body {
   gap: 7px;
 }
 
+.clear-progress-zone {
+  border-color: rgba(212, 93, 110, 0.32);
+  background: rgba(34, 15, 24, 0.55);
+}
+
+.clear-progress-zone .config-card-title {
+  color: #f3a6b1;
+}
+
+.clear-region-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.btn-danger-outline {
+  background: rgba(212, 93, 110, 0.10);
+  border: 1px solid rgba(212, 93, 110, 0.50);
+  color: #f6b2bc;
+  white-space: nowrap;
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background: rgba(212, 93, 110, 0.22);
+  border-color: rgba(244, 114, 132, 0.72);
+  color: #ffe4e8;
+}
+
+.btn-danger-solid {
+  background: #a5374a;
+  border: 1px solid #c74f63;
+  color: #fff5f6;
+  font-weight: 600;
+}
+
+.btn-danger-solid:hover:not(:disabled) {
+  background: #be4157;
+  border-color: #e06378;
+}
+
+.btn-danger-outline:disabled,
+.btn-danger-solid:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .launcher-stage-col {
   order: 1;
   flex: 1 1 0;
@@ -3057,6 +3125,19 @@ html, body {
 }
 
 .scene-neighbors-layer.hidden {
+  display: none !important;
+}
+
+/* 摆放节点连通线命中层：置于主舞台与邻图之上，仅保留透明可点命中条，蓝色连通线本身由 #sceneStageGridCanvas 对称绘制避免被遮一半 */
+.scene-stage-seam-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 5;
+}
+
+.scene-stage-seam-layer.hidden {
   display: none !important;
 }
 
@@ -5048,6 +5129,31 @@ html, body {
   font-size: 10px;
 }
 
+.scene-chip-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.scene-chip-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.scene-chip-custom {
+  margin-left: 5px;
+  padding-left: 5px;
+  border-left: 1px solid rgba(209, 203, 232, 0.28);
+  color: #d8b4fe;
+  font-weight: 500;
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scene-chip.active .scene-chip-custom {
+  border-left-color: rgba(216, 180, 254, 0.46);
+  color: #e9d5ff;
+}
+
 .scene-strip-actions {
   display: flex;
   flex-wrap: wrap;
@@ -5374,20 +5480,26 @@ html, body {
 
 .stage-seam-span {
   position: absolute;
-  pointer-events: none;
-  border-radius: 999px;
-  background: rgba(34, 211, 238, 0.85);
-  box-shadow: 0 0 6px rgba(34, 211, 238, 0.75);
+  pointer-events: auto;
+  cursor: pointer;
+  background: transparent;
+  box-shadow: none;
   z-index: 5;
 }
 
-.stage-seam-span.custom {
-  background: rgba(251, 191, 36, 0.92);
-  box-shadow: 0 0 7px rgba(251, 191, 36, 0.78);
+.stage-seam-span.is-vertical {
+  width: calc(10px * var(--inv-stage-scale, 1));
+  transform: translateX(-50%);
 }
 
+.stage-seam-span.is-horizontal {
+  height: calc(10px * var(--inv-stage-scale, 1));
+  transform: translateY(-50%);
+}
+
+.stage-seam-span.custom,
 .stage-seam-span.blocked {
-  background: rgba(251, 113, 133, 0.55);
+  background: transparent;
   box-shadow: none;
 }
 
@@ -6343,8 +6455,10 @@ html, body {
 }
 
 .dyn-preview-canvas {
-  width: 72px;
-  height: 72px;
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  aspect-ratio: 1 / 1;
   border-radius: 7px;
   border: 1px solid var(--border-strong);
   background:
@@ -7109,7 +7223,7 @@ html, body {
 
 .pxs-settings-popover {
   position: fixed;
-  z-index: 9600;
+  z-index: 38;
   width: 244px;
   max-width: calc(100vw - 20px);
   padding: 10px 11px;
@@ -7163,23 +7277,183 @@ html, body {
   padding: 2px 8px;
 }
 
+.pxs-name-combo {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+}
+
 .pxs-name-input {
   width: 150px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: 6px 0 0 6px;
   border: 1px solid #352559;
+  border-right: none;
   background: #120d1f;
   color: #f3eeff;
   font-size: 12px;
   padding: 0 8px;
 }
 
+.pxs-perm-dd-btn {
+  width: 24px;
+  height: 26px;
+  border-radius: 0 6px 6px 0;
+  border: 1px solid #352559;
+  background: #1a122e;
+  color: #d8b4fe;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.pxs-perm-dd-btn:hover {
+  background: #2b1d4a;
+  color: #f5f0ff;
+  border-color: #7c3aed;
+}
+
+.pxs-perm-dropdown {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 35;
+  width: 268px;
+  background: #120d1f;
+  border: 1px solid #5b3b96;
+  border-radius: 9px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+
+.pxs-perm-dropdown.hidden {
+  display: none !important;
+}
+
+.pxs-perm-dd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  font-size: 10.5px;
+  color: #c4b5fd;
+  background: #19122b;
+  border-bottom: 1px solid #2b1e49;
+}
+
+.pxs-perm-dd-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px;
+  gap: 3px;
+}
+
+.pxs-perm-empty {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #8a7ca8;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.pxs-perm-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+
+.pxs-perm-item:hover {
+  background: #1e1533;
+  border-color: #3f2d68;
+}
+
+.pxs-perm-item.active {
+  background: rgba(124, 58, 237, 0.2);
+  border-color: #8b5cf6;
+}
+
+.pxs-perm-item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 6px;
+  border: none;
+  background: transparent;
+  color: #f3eeff;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.pxs-perm-item-main img {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+  object-fit: contain;
+  background: #0a0712;
+  border: 1px solid #2b1e49;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.pxs-perm-item-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pxs-perm-item-name {
+  font-size: 11.5px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pxs-perm-item-meta {
+  font-size: 10px;
+  color: #9b8cb8;
+}
+
+.pxs-perm-del-btn {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #fda4af;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pxs-perm-del-btn:hover {
+  background: rgba(212, 93, 110, 0.22);
+  border-color: rgba(244, 114, 132, 0.55);
+  color: #ffe4e8;
+}
+
 .pxs-subbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 8px 12px;
   padding: 7px 14px;
   background: #110c1e;
   border-bottom: 1px solid #2b1e49;
@@ -7351,30 +7625,30 @@ html, body {
 .pxs-sel-ants {
   animation: pxsAnts 0.9s linear infinite;
 }
+.pxs-custom-guide-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+.pxs-custom-guide-bar.hidden { display: none !important; }
+.pxs-guide-hint {
+  font-size: 10.5px;
+  color: #fecaca;
+  white-space: nowrap;
+}
+.pxs-custom-guide-bar .pxs-btn.active {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: #ef4444;
+  color: #fef2f2;
+}
 @keyframes pxsAnts {
   from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: -14; }
+  to { stroke-dashoffset: -16; }
 }
-
-.pxs-frame-ms {
-  position: absolute;
-  left: 1px;
-  right: 1px;
-  bottom: 1px;
-  height: 12px;
-  padding: 0 1px;
-  border: 0;
-  border-radius: 2px;
-  background: rgba(8, 6, 15, 0.8);
-  color: #a5f3fc;
-  font-size: 8.5px;
-  line-height: 12px;
-  text-align: center;
-  outline: none;
-  appearance: textfield;
-}
-.pxs-frame-ms::-webkit-outer-spin-button,
-.pxs-frame-ms::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
 .pxs-layer-cv {
   position: absolute;
@@ -7404,7 +7678,7 @@ html, body {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  overflow: visible;
+  overflow: hidden;
   z-index: 3;
 }
 
@@ -7444,30 +7718,20 @@ html, body {
 
 .pxs-frame-cell {
   position: relative;
-  width: 46px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   border-radius: 6px;
   border: 1.5px solid #30224d;
   background: #161028;
   cursor: pointer;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  padding: 2px 2px 14px;
+  justify-content: center;
+  padding: 4px;
   flex-shrink: 0;
 }
 .pxs-frame-cell.active { border-color: #22d3ee; box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.45); }
 .pxs-frame-cell canvas { width: 34px; height: 34px; image-rendering: pixelated; }
-.pxs-frame-num {
-  position: absolute;
-  left: 3px;
-  top: 1px;
-  font-family: ui-monospace, monospace;
-  font-size: 9px;
-  color: #e9d5ff;
-  text-shadow: 0 1px 2px #000;
-}
 
 .pxs-right-col {
   width: 248px;
@@ -7585,7 +7849,19 @@ html, body {
   gap: 10px;
 }
 .pxs-confirm-title { font-size: 14px; font-weight: 700; color: #f3eeff; }
-.pxs-confirm-desc { font-size: 12px; line-height: 1.5; color: #c4b5fd; }
+.pxs-confirm-desc { font-size: 12px; line-height: 1.5; color: #c4b5fd; white-space: pre-line; }
+.pxs-confirm-perm-row {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(124, 58, 237, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  color: #e9d5ff;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.pxs-confirm-perm-row.hidden { display: none !important; }
+.pxs-btn.danger-solid { background: #a5374a; border-color: #c74f63; color: #fff5f6; font-weight: 600; }
+.pxs-btn.danger-solid:hover { background: #be4157; border-color: #e06378; }
 .pxs-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 .pxs-global-card {
@@ -7827,6 +8103,19 @@ html, body {
   background: #0b0814;
   border: 1px solid #2b1e49;
   font-size: 10.5px;
+}
+.pxs-lib-row.is-perm {
+  border-color: rgba(168, 85, 247, 0.45);
+  background: rgba(34, 21, 58, 0.72);
+}
+.pxs-perm-badge {
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(168, 85, 247, 0.25);
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  color: #e9d5ff;
+  flex-shrink: 0;
 }
 .pxs-lib-row img { width: 22px; height: 22px; image-rendering: pixelated; object-fit: contain; flex-shrink: 0; }
 .pxs-lib-info { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -8734,7 +9023,8 @@ html, body {
                     <select id="dynCharTargetSelect" class="cfg-select"></select>
                   </label>
                   <div class="dyn-preview-card">
-                    <canvas id="dynCharPreviewCanvas" width="96" height="96" class="dyn-preview-canvas"></canvas>
+                    <!-- 按用户要求扩大为贴边 1:1 正方形预览框（192×192），避免特殊动作被裁切 -->
+                    <canvas id="dynCharPreviewCanvas" width="192" height="192" class="dyn-preview-canvas"></canvas>
                     <div class="dyn-preview-controls">
                       <div class="dyn-dir-row">
                         <button type="button" class="dyn-mini-btn active" data-dyn-dir="down" title="预览正视图">正</button>
@@ -8969,7 +9259,7 @@ html, body {
                     <select id="dynPropSelect" class="cfg-select"></select>
                   </label>
                   <div class="dyn-preview-card">
-                    <canvas id="dynPropPreviewCanvas" width="96" height="96" class="dyn-preview-canvas"></canvas>
+                    <canvas id="dynPropPreviewCanvas" width="192" height="192" class="dyn-preview-canvas"></canvas>
                     <div class="dyn-preview-controls">
                       <span class="coord-badge" id="dynPropPreviewBadge">触发前</span>
                       <button type="button" class="mini-pill-btn accent" id="dynPropTogglePreviewBtn">模拟点击触发（前↔后）</button>
@@ -9163,6 +9453,16 @@ html, body {
                   <input type="file" id="importGameContentInput" accept=".json,.rpgpx.json,application/json" hidden />
                 </div>
                 <div class="switch-hint" id="lastManualSaveHint">随时点「保存当前进度」（或按 ⌘S / Ctrl+S）即可手动落盘；导出的进度文件可随时导回接着做。</div>
+              </div>
+              <!-- 按用户要求新增：清除区域（1 次确认）在清除制作层全部进度（2 次确认）上方，均不影响创作层，勿删掉二次确认 -->
+              <div class="config-card clear-progress-zone">
+                <div class="config-card-title">清除制作层进度（不影响创作层）</div>
+                <div class="clear-region-row">
+                  <select id="clearRegionSelect" class="cfg-select" aria-label="选择要清除的区域"></select>
+                  <button type="button" class="btn btn-danger-outline full-w" id="clearRegionProgressBtn" title="清除所选区域内全部房间的摆放、墙体、触发区、过场与场景脚本（保留创作层卡片；需确认 1 次）">清除该区域全部进度</button>
+                </div>
+                <button type="button" class="btn btn-danger-solid full-w" id="clearAllLauncherProgressBtn" title="彻底清除游戏制作层全部进度（房间、素材、音频、UI 样式与脚本；保留创作层卡片；需连续确认 2 次）">一键清除制作层全部进度</button>
+                <div class="switch-hint">清除区域需确认 1 次；清除制作层全部进度需连续确认 2 次，且均不会删除创作层卡片与剧情。</div>
               </div>
               <!-- Hidden until final release or AI-triggered (DOM IDs retained so RPGpxAI & scripts never break) -->
               <div class="hidden" hidden aria-hidden="true">
@@ -9649,6 +9949,7 @@ html, body {
                     <canvas class="scene-tile-canvas scene-tile-fg" id="sceneTileFgCanvas"></canvas>
                     <div class="scene-stage-ui-preview" id="sceneStageUiPreview"></div>
                   </div>
+                  <div class="scene-stage-seam-layer" id="sceneStageSeamLayer" aria-label="场景连通线"></div>
                 </div>
                 <!-- 屏幕空间 1 物理像素等宽网格与画墙吸附预览层（避免 CSS 缩放导致线条粗细不均或缺失） -->
                 <canvas class="scene-stage-pixel-grid" id="sceneStageGridCanvas" aria-hidden="true"></canvas>
@@ -10002,7 +10303,7 @@ html, body {
             <label class="ss-field ss-grow">
               <span>场景名称</span>
               <div class="ss-inline">
-                <input type="text" id="ssNameInput" class="insp-input ss-grow" placeholder="场景名称" spellcheck="false" />
+                <input type="text" id="ssNameInput" class="insp-input ss-grow" placeholder="可选自定义名称（显示在「场景 N」侧面）" spellcheck="false" />
                 <button type="button" class="mini-pill-btn" id="renameSceneBtn" title="弹窗重命名当前场景">改名</button>
               </div>
             </label>
@@ -10227,12 +10528,13 @@ html, body {
    * - v36：uiTheme 新增 showDialogAvatar（默认 true）、textAlign、textVAlign、dialogPadding；普通调查物品仍严格无默认图，人物/常规对话支持开关头像与对齐/边距；配合制作层右上角 6 点设置面板。
    * - v37：修复预览试玩 AI 控制桥全部失效方法/选择器（getState/startNewGame/interact/closeDialog/setVar/setDialogPosition）；非物体系统/旁白弹窗补 noDefaultAvatar: true 且 setPreviewAvatar 尊重 showDialogAvatar；新增 _safeMediaUrl/_safeCssColor 与引号转义；修复推箱碰撞/事件页坐标失步/colliderPoly NaN 防护；closeBattle 取消延迟定时器；stripEsModuleSyntax 支持正则字面量/export 星号/带注释 import；修复 dialogPadding/自定义头像偏移/彩色富文本尾标点/tryCombineItems 顺序与空配方遮蔽/SFX 预解码过滤/meta: 前缀一致/静音按钮同步/NPC 乒乓步态/密码锁像素边框/任务页隐藏底栏/CG 触发器/沙箱预览存档提示/destroy() 清理；更新 OPEN_SOURCE_MODULES 为 OfflinePixelEngine。
    * - v38：audioLibrary 同时兼容 .url 与旧版 .src 字段（修复雨夜灯塔与午夜末班站全部音轨静音）；空背包隐藏 #inv-detail 避免底栏空框；setPreviewAvatar 不再覆盖角色自有立绘；sfx._bindUnlock 可由 destroy() 解绑；清理 buildDesktopShellZip 未使用变量。
+   * - v39：修复 textVAlign 输出非法 CSS top/bottom（改映射 flex-start/flex-end）；getSceneBgmConfig 兼容旧版 audioLibrary[].src；setPreviewAvatar 清空预览头像时同步隐藏；单行横条精灵（rows===1 且 cols>=2）静止帧默认归零。
    */
 
-  const ENGINE_VERSION = 38;
+  const ENGINE_VERSION = 39;
 
   const OPEN_SOURCE_MODULES = [
-    { name: 'OfflinePixelEngine', version: 'v38', license: 'MIT', role: '零外网双层像素 RPG 引擎（320×180 场景 + 640×360 高清 UI）' },
+    { name: 'OfflinePixelEngine', version: 'v39', license: 'MIT', role: '零外网双层像素 RPG 引擎（320×180 场景 + 640×360 高清 UI）' },
     { name: 'Vite', version: '6.x', license: 'MIT', role: '标准前端构建与热更新配置' },
     { name: 'Node.js Launcher', version: 'ESM', license: 'MIT', role: 'Mac / Windows 通用本地启动脚本' },
     { name: 'Per-Scene Script Sandbox', version: '内置', license: 'MIT', role: '每个场景独立脚本文件，互不干扰，方便 AI 精准修改' },
@@ -12030,14 +12332,16 @@ export default defineConfig({
     if (layout.bgmId === 'mute') return { src: '', loop, volume, loopStart: 0, loopEnd: 0 };
     if (layout.bgmId) {
       const track = audioById.get(layout.bgmId);
-      if (track && track.url) return { src: track.url, loop, volume, ...loopMeta(track) };
+      const trackUrl = track?.url || track?.src;
+      if (trackUrl) return { src: trackUrl, loop, volume, ...loopMeta(track) };
     }
     const sc = activeScenes.find((s) => s.id === sceneId);
     if (sc?.audio) return { src: sc.audio, loop, volume, ...loopMeta(null) };
     const reg = getSceneRegion(sceneId);
     if (reg?.bgmId) {
       const rTrack = audioById.get(reg.bgmId);
-      if (rTrack && rTrack.url) return { src: rTrack.url, loop, volume, ...loopMeta(rTrack) };
+      const rTrackUrl = rTrack?.url || rTrack?.src;
+      if (rTrackUrl) return { src: rTrackUrl, loop, volume, ...loopMeta(rTrack) };
     }
     return { src: '', loop, volume, loopStart: 0, loopEnd: 0 };
   }
@@ -13363,7 +13667,7 @@ export const pixelSfx = new PixelSoundSynth();
     const dlgInnerMinH = dlgInnerMinHMap[dlgPadKey];
     const dlgTextAlign = ['left', 'center', 'right'].includes(this.ui.textAlign) ? this.ui.textAlign : 'left';
     const dlgVAlignMap = { top: 'flex-start', center: 'center', bottom: 'flex-end' };
-    const dlgVAlign = dlgVAlignMap[this.ui.textVAlign] ? this.ui.textVAlign : 'top';
+    const dlgVAlign = dlgVAlignMap[this.ui.textVAlign] || 'flex-start';
     const dlgChoicesJustify = dlgTextAlign === 'center' ? 'center' : (dlgTextAlign === 'right' ? 'flex-end' : 'flex-start');
 
     const box = document.createElement('div');
@@ -13402,7 +13706,7 @@ export const pixelSfx = new PixelSoundSynth();
     };
     this.applyDialogPosition();
     box.innerHTML = \`
-      <div style="display:flex;gap:14px;align-items:\${dlgVAlign === 'flex-start' ? 'flex-start' : dlgVAlign};width:100%;min-height:\${dlgInnerMinH};">
+      <div style="display:flex;gap:14px;align-items:\${dlgVAlign};width:100%;min-height:\${dlgInnerMinH};">
         <div id="dlg-avatar-wrap" style="position:relative;width:68px;height:68px;border-radius:\${isRetro ? '0' : '6px'};border:\${isRetro ? '2px' : '1px'} solid \${borderCol};background:#08060e;display:none;flex-shrink:0;">
           <img id="dlg-avatar" style="width:100%;height:100%;display:block;object-fit:contain;image-rendering:pixelated;pointer-events:none;" />
           <div class="rpg-avatar-resize-handle" title="拖动调整头像大小"></div>
@@ -15862,8 +16166,14 @@ export const pixelSfx = new PixelSoundSynth();
     this.camOverride = null;
     this.insideTriggers = new Set();
     this.currentSceneId = this.cfg._startSceneOverride || this.cfg.startSceneId || this.world.scenes[0]?.id || '__default_scene__';
+    const initHeroIdleFrame = (() => {
+      const ps = this.cfg.playerSprite || {};
+      const r = Number(ps.rows) || 4;
+      const c = Number(ps.cols) || 3;
+      return (!ps.singleFrame && r === 1 && c >= 2) ? 0 : 1;
+    })();
     this.player = {
-      x: this.viewW / 2, y: this.viewH * 0.78, dir: 0, frame: 1, animAcc: 0,
+      x: this.viewW / 2, y: this.viewH * 0.78, dir: 0, frame: initHeroIdleFrame, animAcc: 0,
       moving: false, running: false, activeAction: null, actionTimer: 0, actionDur: 0, actionStartElapsed: 0,
     };
     this.particles = [];
@@ -18306,7 +18616,10 @@ export const pixelSfx = new PixelSoundSynth();
         if (stepY > 0.1 && this.player.y >= this.roomH - 11 && tryEdge('bottom', this.player.x)) return;
       }
     } else {
-      this.player.frame = 1;
+      const ps = this.cfg.playerSprite || {};
+      const psRows = Number(ps.rows) || 4;
+      const psCols = Number(ps.cols) || 3;
+      this.player.frame = (!ps.singleFrame && psRows === 1 && psCols >= 2) ? 0 : 1;
       this.player._walkStep = 1;
       this.player.animAcc = 0;
     }
@@ -20099,6 +20412,9 @@ ${sceneClosures}
                 if (uiCtrl.active && uiCtrl.avatarEl && uiCtrl.avatarWrapEl) {
                   const curEntry = uiCtrl.queue?.[0];
                   const canShowAv = curEntry?.noDefaultAvatar ? true : (uiCtrl.ui.showDialogAvatar !== false);
+                  if (curEntry?.sourceRef?.kind === 'preview') {
+                    curEntry.avatar = __LAUNCHER__.uiTheme.previewAvatar;
+                  }
                   const usesPreviewFallback = !curEntry?.avatar || curEntry?.sourceRef?.kind === 'preview';
                   if (__LAUNCHER__.uiTheme.previewAvatar && canShowAv && !curEntry?.noDefaultAvatar && usesPreviewFallback) {
                     uiCtrl.avatarEl.src = __LAUNCHER__.uiTheme.previewAvatar;
@@ -20359,11 +20675,25 @@ ${sceneClosures}
    * - 默认原色低透明上一帧/站姿参考底、快捷帧率下拉 2–24fps，新帧可复制当前帧或导入其他视角/动作已完成帧。
    * - v37：loadProjectObj() 强制钳制 4–640px/1–24fps 并清空印章与选区；切层/移层先 commitFloatingSel()；全部像素改写算子补 clearActiveLayerStamps()；GIF89a 超 255 色改频率量化；open() 清空旧参考图；导入扩展名大小写不敏感；resize 空值保持当前尺寸。
    * - v38：修复 GIF89a LZW 位宽越位 bug（nextCode >= 改 >，避免大帧解码损坏）；renderToolStates() 同步 fpsInput 数值与非预设 sizePreset。
+   * - v38++++++++（不被清除的本地素材）：新增独立永久素材库（rpg-px-permanent-assets-v1 + 本地 /api/permanent-assets -> permanent-assets.json，与制作层进度完全隔离，清除进度不会删除）；保存确认框（本地保存/写入）新增「作为不被清除的本地素材」勾选项；顶部名称框旁新增 ▾ 倒三角下拉可直接选用永久素材继续编辑（保留取名），每条右侧 × 支持二次确认永久删除；并向主界面「主角 4 方向像素行走图」同步导出 helper。
+   * - v38+++++++++：按用户要求移除工具栏「裁切形状」复选框（#pxsClipCheck，默认 clipShape: false 不做隐式裁切；保留底层 isInsideShape 与 AI 接口供非矩形房间按需使用），勿加回可见复选框。
+   * - v38++++++++++：修复画布放大后紫色形状虚线/浅蓝色切格虚线/网格线/选区框被 CSS transform:scale(zoom) 同步放粗的问题——移除 SVG vector-effect 依赖，由 updateOverlayStrokeScale() 按 1/zoom 实时换算 stroke-width 与 stroke-dasharray，确保任意放大倍率下均保持 1px 精致细线不遮挡绘制。
+   * - v38+++++++++++（硬裁切非矩形形状 / 丰富参考线）：(1) 选择非矩形形状时不再用半透明暗罩遮盖外围，而是直接用 CSS clip-path 与 SVG clipPath 将未选中区域连同棋盘格、参考图、网格与参考线彻底裁切掉，同时实时预览、落笔与导出均严格排除外部像素（不留浅色残影）；(2) 原浅蓝色切格下拉升级为「添加参考线」（#pxsSheetGuide），扩展行走图/序列帧、十字/头身比例/黄金分割/安全边距/三分线、4/8/16/32px 瓦片等精致 1px 虚线参考线。
+   * - v38++++++++++++（全形状像素/参考线自动吸附 + 全横平竖直参考线）：新增 getGuideSnapLines() 与 getSnappedShapePolygon()，L型/T型/十字形自动吸附到当前参考线整数像素交点（无参考线时取对称整数像素），圆形/六边形改用严格横平竖直整数像素阶梯轮廓（buildOrthoRowSpanPoly）；移除所有对角线/米字/等距菱形/斜透视参考线，全部参考线严格横平竖直且落于整数像素。
+   * - v38+++++++++++++（自定义两点透视参考线）：#pxsSheetGuide 新增「✦ 自定义两点线...」，点击画布任意两点即可生成不导出、不落像素的 1px 透视检查参考线（支持默认「延长」至画布边缘、Shift 锁水平/垂直、撤线/清线、切回画笔后保留参考线供对线修画），并按 1/zoom 等比例缩放端点圆点。
+   * - v38++++++++++++++（红实线透视线 / 移除改尺寸下拉与同步场景）：(1) 自定义两点透视参考线（含延长线与预览线）改为 1px 红色实线；(2) 按用户要求移除「改尺寸」左侧的调整方式下拉（#pxsResizeMode，默认保留左上锚点不缩放像素）与右侧「同步场景」按钮（#pxsSyncSceneBtn），勿加回。
+   * - v38+++++++++++++++（按钮改名「关闭」/ 隐藏动画预览与全局预览）：(1) 红色透视线操作条的「继续画」按钮（#pxsGuideModeBtn）改名为「关闭」（退出画线模式返回画笔，已画红线保留显示）；(2) 按用户要求隐藏右侧面板的「动画预览」与「全局预览」（.pxs-preview-thumbs 保留 DOM ID 不删除），标题简化为「笔刷与颜色」，勿默认重新显示。
+   * - v38++++++++++++++++（清线与关闭互斥显示 / 删除帧卡左上角序号与底部毫秒数字）：(1) 画线模式仅显示「撤线 / 关闭」，退出画线但保留红线时仅显示「+ 画线 / 清线」，避免「清线」与「关闭」并列重复；(2) 按用户要求移除底部帧缩略卡左上角的帧序号（1）与底部持续毫秒输入框（如 167，底层 fr.durationMs 与顶部 FPS 仍保留），勿加回。
+   * - v39 全站体检修复：togglePlay 直接驱动主画布播放且隐藏缩略预览时跳过冗余合成；缓存 isInsideShape 吸附多边形防大画布卡顿；renderProjectToCompositeImage 同步形状裁切；永久素材读写改为串行队列并提示失败；快捷键切工具退出自定义画线模式；红线透视参考线移出形状 clipPath 外（可在缺口角点起笔）；exportFramePng/exportSheetPng 先提交 floatingSel；取消勾选永久另存分配新 ID；修复 settingsPopover 层级/Escape 顺序/blur 释放 spaceHeld；loadProjectObj/resizeCanvasKeep 同步参考线与校验 base64；picker/extractPal/commitFloatingSel/replaceColor/floatingSel 统一形状裁切；buildOrthoRowSpanPoly 对称取整；open() 停播并加 openSeq 防并发串画；补齐 customPoly/autoFitSize>=4 防护与蚂蚁线缩放。
+   * - v39+（大画布放大后辅助线过细发虚修复）：将 #pxsOverlaySvg 从受 transform:scale(zoom) + will-change:transform 影响的 #pxsStageWrap 内移出到 #pxsViewport 顶层，改为 1:1 屏幕 CSS 像素直绘（grid 1px、参考线/对称轴 1.4px、非矩形轮廓/选区 1.5px、红实线透视线 1.3/1.6px、端点圆点 3.2px，配合视口裁剪与 ResizeObserver），消除 1/zoom 亚像素变细发淡，同时保持纤细清晰不粗笨。
    */
 
   const DB_NAME = 'rpg-px-pixel-studio-v1';
   const DB_STORE = 'projects';
   const LS_KEY = 'rpg-px-pixel-projects-v1';
+  const PERM_DB_NAME = 'rpg-px-permanent-assets-v1';
+  const PERM_DB_STORE = 'assets';
+  const PERM_LS_KEY = 'rpg-px-permanent-assets-v1';
 
   const PALETTES = {
     '全彩 64 色': [
@@ -20607,6 +20937,318 @@ ${sceneClosures}
     });
   }
 
+  // ================= Permanent Local Asset Library (survives Clear Progress!) =================
+  let permAssetsCache = [];
+  let permLoadedOnce = false;
+  let permOpQueue = Promise.resolve();
+  let lastPermServerMtimeMs = 0;
+  let openSessionSeq = 0;
+
+  function canUseLocalPermApi() {
+    const p = location.pathname || '';
+    const isDeployPreview = /^\/deploy(?:-single)?(?:-with-content)?(?:\/|$)/.test(p);
+    return (
+      !window.__SINGLE_FILE_STUDIO__ &&
+      !isDeployPreview &&
+      (location.protocol === 'http:' || location.protocol === 'https:') &&
+      (location.hostname === '127.0.0.1' || location.hostname === 'localhost') &&
+      Boolean(location.port)
+    );
+  }
+
+  function openPermDb() {
+    return new Promise((resolve) => {
+      if (typeof indexedDB === 'undefined') { resolve(null); return; }
+      try {
+        const req = indexedDB.open(PERM_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(PERM_DB_STORE)) req.result.createObjectStore(PERM_DB_STORE, { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (_) { resolve(null); }
+    });
+  }
+
+  async function permIdbGetAll() {
+    const db = await openPermDb();
+    if (!db) {
+      try { return JSON.parse(localStorage.getItem(PERM_LS_KEY) || '[]'); } catch (_) { return []; }
+    }
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(PERM_DB_STORE, 'readonly');
+        const req = tx.objectStore(PERM_DB_STORE).getAll();
+        req.onsuccess = () => { try { db.close(); } catch (_) {} resolve(Array.isArray(req.result) ? req.result : []); };
+        req.onerror = () => { try { db.close(); } catch (_) {} resolve([]); };
+      } catch (_) { try { db.close(); } catch (_) {} resolve([]); }
+    });
+  }
+
+  async function permIdbReplaceAll(items) {
+    const arr = Array.isArray(items) ? items : [];
+    const db = await openPermDb();
+    if (!db) {
+      try { localStorage.setItem(PERM_LS_KEY, JSON.stringify(arr)); } catch (_) {}
+      return;
+    }
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(PERM_DB_STORE, 'readwrite');
+        const st = tx.objectStore(PERM_DB_STORE);
+        st.clear();
+        arr.forEach((it) => { if (it && it.id) st.put(it); });
+        tx.oncomplete = () => { try { db.close(); } catch (_) {} resolve(); };
+        tx.onerror = () => { try { db.close(); } catch (_) {} resolve(); };
+      } catch (_) { try { db.close(); } catch (_) {} resolve(); }
+    });
+  }
+
+  function enqueuePermOp(fn) {
+    const next = permOpQueue.then(fn, fn);
+    permOpQueue = next.catch(() => {});
+    return next;
+  }
+
+  async function permIdbPut(item) {
+    const db = await openPermDb();
+    if (!db) {
+      try {
+        const list = JSON.parse(localStorage.getItem(PERM_LS_KEY) || '[]').filter((x) => x.id !== item.id);
+        list.unshift(item);
+        localStorage.setItem(PERM_LS_KEY, JSON.stringify(list));
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(PERM_DB_STORE, 'readwrite');
+        tx.objectStore(PERM_DB_STORE).put(item);
+        tx.oncomplete = () => { try { db.close(); } catch (_) {} resolve(true); };
+        tx.onerror = () => { try { db.close(); } catch (_) {} resolve(false); };
+      } catch (_) { try { db.close(); } catch (_) {} resolve(false); }
+    });
+  }
+
+  async function permIdbDelete(id) {
+    const db = await openPermDb();
+    if (!db) {
+      try {
+        const list = JSON.parse(localStorage.getItem(PERM_LS_KEY) || '[]').filter((x) => x.id !== id);
+        localStorage.setItem(PERM_LS_KEY, JSON.stringify(list));
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(PERM_DB_STORE, 'readwrite');
+        tx.objectStore(PERM_DB_STORE).delete(id);
+        tx.oncomplete = () => { try { db.close(); } catch (_) {} resolve(true); };
+        tx.onerror = () => { try { db.close(); } catch (_) {} resolve(false); };
+      } catch (_) { try { db.close(); } catch (_) {} resolve(false); }
+    });
+  }
+
+  async function pushPermAssetsToServer(items) {
+    if (!canUseLocalPermApi()) return true;
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (lastPermServerMtimeMs > 0) headers['X-Expected-Mtime-Ms'] = String(lastPermServerMtimeMs);
+      const res = await fetch('/api/permanent-assets', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ items }),
+      });
+      if (res.ok) {
+        try {
+          const data = await res.json();
+          if (data?.mtimeMs) lastPermServerMtimeMs = Number(data.mtimeMs) || lastPermServerMtimeMs;
+        } catch (_) {}
+        return true;
+      }
+      if (res.status === 409) {
+        toast('磁盘 permanent-assets.json 已被外部修改，请刷新后再试');
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function sortPermAssets(list) {
+    return (Array.isArray(list) ? list : [])
+      .filter((x) => x && x.id)
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  }
+
+  function notifyPermAssetsChanged() {
+    renderPermDropdown();
+    try {
+      window.dispatchEvent(new CustomEvent('rpgpx:permanent-assets-changed', {
+        detail: { count: permAssetsCache.length },
+      }));
+    } catch (_) {}
+  }
+
+  async function _permDbGetAllInner(forceRefresh = false) {
+    if (permLoadedOnce && !forceRefresh) return permAssetsCache.slice();
+    const localList = sortPermAssets(await permIdbGetAll());
+    if (canUseLocalPermApi()) {
+      try {
+        const res = await fetch('/api/permanent-assets', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data?.mtimeMs === 'number' && data.mtimeMs > 0) {
+            lastPermServerMtimeMs = data.mtimeMs;
+          }
+          if (data && data.exists && Array.isArray(data.items)) {
+            permAssetsCache = sortPermAssets(data.items.map((x) => ({ ...x, isPermanent: true })));
+            await permIdbReplaceAll(permAssetsCache);
+            permLoadedOnce = true;
+            return permAssetsCache.slice();
+          }
+          if (localList.length > 0) {
+            await pushPermAssetsToServer(localList);
+          }
+        }
+      } catch (_) {}
+    }
+    permAssetsCache = localList.map((x) => ({ ...x, isPermanent: true }));
+    permLoadedOnce = true;
+    return permAssetsCache.slice();
+  }
+
+  function permDbGetAll(forceRefresh = false) {
+    return enqueuePermOp(() => _permDbGetAllInner(forceRefresh));
+  }
+
+  async function savePermanentWithNameGuard(proj) {
+    if (!proj) return { saved: null, createdNew: false, ok: false };
+    await permDbGetAll(false);
+    const trimmedName = String(proj.name || '未命名像素素材').trim() || '未命名像素素材';
+    const existing = permAssetsCache.find((x) => x.id === proj.id);
+    let createdNew = false;
+    // 同一次编辑会话内改名保存为永久素材时分配新 ID，防止静默覆盖上一个永久素材
+    const nextId = (existing && String(existing.name || '').trim() !== trimmedName)
+      ? ((createdNew = true), uid('pxp'))
+      : (proj.id || uid('pxp'));
+    const nextProj = { ...proj, id: nextId, name: trimmedName, isPermanent: true };
+    const ok = await permDbPut(nextProj);
+    if (ok) {
+      state.projectId = nextId;
+      state.isPermanent = true;
+    }
+    return { saved: nextProj, createdNew, ok };
+  }
+
+  function permDbPut(item) {
+    return enqueuePermOp(async () => {
+      if (!item || !item.id) return false;
+      const saved = { ...item, isPermanent: true, updatedAt: Date.now() };
+      await _permDbGetAllInner(false);
+      const idbOk = await permIdbPut(saved);
+      const prev = permAssetsCache.slice();
+      permAssetsCache = sortPermAssets([saved, ...permAssetsCache.filter((x) => x.id !== saved.id)]);
+      const srvOk = await pushPermAssetsToServer(permAssetsCache);
+      if (!idbOk) {
+        permAssetsCache = prev;
+        toast('永久素材写入浏览器存储失败（空间可能已满）');
+        return false;
+      }
+      if (!srvOk) toast('永久素材已写入浏览器，但同步到本地磁盘失败');
+      notifyPermAssetsChanged();
+      return true;
+    });
+  }
+
+  function permDbDelete(id) {
+    return enqueuePermOp(async () => {
+      if (!id) return false;
+      await _permDbGetAllInner(false);
+      const idbOk = await permIdbDelete(id);
+      permAssetsCache = permAssetsCache.filter((x) => x.id !== id);
+      const srvOk = await pushPermAssetsToServer(permAssetsCache);
+      if (state.projectId === id) state.isPermanent = false;
+      if (!idbOk || !srvOk) toast('永久素材删除同步未完全成功，请稍后刷新检查');
+      notifyPermAssetsChanged();
+      return idbOk && srvOk;
+    });
+  }
+
+  function renderProjectToCompositeImage(proj) {
+    if (!proj || !proj.width || !proj.height || !Array.isArray(proj.layers) || !Array.isArray(proj.frames) || !proj.frames.length) {
+      return null;
+    }
+    const w = Math.max(4, Math.min(640, Math.round(Number(proj.width) || 32)));
+    const h = Math.max(4, Math.min(640, Math.round(Number(proj.height) || 32)));
+    const shapeType = proj.shape || 'rect';
+    const clipPoly = shapeType !== 'rect' ? getSnappedShapePolygon(shapeType, proj.customPoly, w, h) : null;
+    const frCount = proj.frames.length;
+    const out = document.createElement('canvas');
+    out.width = w * frCount;
+    out.height = h;
+    const octx = out.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+    const tmp = document.createElement('canvas');
+    tmp.width = w;
+    tmp.height = h;
+    const tctx = tmp.getContext('2d');
+    for (let fi = 0; fi < frCount; fi++) {
+      const fr = proj.frames[fi];
+      const imgData = tctx.createImageData(w, h);
+      const dst = imgData.data;
+      for (const lyr of proj.layers) {
+        if (!lyr || lyr.visible === false) continue;
+        const b64 = fr?.buffers?.[lyr.id];
+        if (typeof b64 !== 'string' || !b64.length) continue;
+        let bin = '';
+        try { bin = atob(b64); } catch (_) { continue; }
+        const op = lyr.opacity === undefined ? 1 : Math.max(0, Math.min(1, Number(lyr.opacity)));
+        const maxLen = Math.min(bin.length, dst.length);
+        for (let i = 0; i < maxLen; i += 4) {
+          const sr = bin.charCodeAt(i);
+          const sg = bin.charCodeAt(i + 1);
+          const sb = bin.charCodeAt(i + 2);
+          const sa = (bin.charCodeAt(i + 3) / 255) * op;
+          if (sa <= 0) continue;
+          const da = dst[i + 3] / 255;
+          const oa = sa + da * (1 - sa);
+          if (oa <= 0) continue;
+          dst[i] = Math.round((sr * sa + dst[i] * da * (1 - sa)) / oa);
+          dst[i + 1] = Math.round((sg * sa + dst[i + 1] * da * (1 - sa)) / oa);
+          dst[i + 2] = Math.round((sb * sa + dst[i + 2] * da * (1 - sa)) / oa);
+          dst[i + 3] = Math.round(oa * 255);
+        }
+      }
+      if (clipPoly) {
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            if (!pointInPoly((x + 0.5) / w, (y + 0.5) / h, clipPoly)) {
+              dst[(y * w + x) * 4 + 3] = 0;
+            }
+          }
+        }
+      }
+      tctx.putImageData(imgData, 0, 0);
+      octx.drawImage(tmp, fi * w, 0);
+    }
+    return {
+      dataUrl: out.toDataURL('image/png'),
+      thumbUrl: proj.thumb || out.toDataURL('image/png'),
+      width: w,
+      height: h,
+      frameCount: frCount,
+      fps: Math.max(1, Math.min(24, Math.round(Number(proj.fps) || 6))),
+      shape: proj.shape || 'rect',
+      customPoly: proj.customPoly || null,
+      name: proj.name || '未命名像素素材',
+    };
+  }
+
   // ================= Pure-JS Offline GIF89a LZW Encoder (with transparency!) =================
   function encodeGif89a(framesRgba, w, h, fps = 6, durationsMs = null) {
     const defaultDelayCs = Math.max(2, Math.round(100 / Math.max(1, fps)));
@@ -20763,7 +21405,7 @@ ${sceneClosures}
     height: 32,
     shape: 'rect',
     customPoly: null,
-    clipShape: true,
+    clipShape: false,
     tool: 'pencil',
     color: '#a855f7',
     brushSize: 1,
@@ -20804,12 +21446,19 @@ ${sceneClosures}
     historyIdx: -1,
     projectName: '未命名像素素材',
     projectId: '',
+    isPermanent: false,
     onApply: null,
     targetLabel: '',
     previewScale: 2,
     dirty: false,
     sheetCols: 0,
     sheetRows: 0,
+    guideType: 'none',
+    customGuides: [],
+    customGuideMode: false,
+    customGuidePendingPt: null,
+    customGuideHoverPt: null,
+    customGuideExtend: true,
     customPalette: (() => {
       try {
         const saved = JSON.parse(localStorage.getItem('rpgpx_custom_palette_v1') || '[]');
@@ -20858,6 +21507,7 @@ ${sceneClosures}
     state.floatingSel = null;
     state.projectName = name;
     state.projectId = '';
+    state.isPermanent = false;
     state.shape = shape || 'rect';
     state.customPoly = Array.isArray(customPoly) ? customPoly.map((p) => ({ ...p })) : null;
     const lid = uid('lyr');
@@ -20879,9 +21529,189 @@ ${sceneClosures}
     return fr.buffers[lyr.id];
   }
 
+  function getGuideSnapLines(w, h) {
+    const g = state.guideType || 'none';
+    const uniqSorted = (arr, limit) => [...new Set(arr.map((v) => Math.round(v)).filter((v) => v > 0 && v < limit))].sort((a, b) => a - b);
+    const xs = [];
+    const ys = [];
+    let box = null;
+    const activeGrid = (g === 'none' || g === '0x0')
+      ? ((state.sheetCols > 1 || state.sheetRows > 1) ? `${state.sheetCols}x${state.sheetRows}` : 'none')
+      : g;
+    const gridMatch = activeGrid.match(/^(\d+)x(\d+)$/);
+    if (gridMatch) {
+      const cols = Number(gridMatch[1]) || 0;
+      const rows = Number(gridMatch[2]) || 0;
+      for (let c = 1; c < cols; c++) xs.push((c * w) / cols);
+      for (let r = 1; r < rows; r++) ys.push((r * h) / rows);
+    } else if (activeGrid === 'center_cross') {
+      xs.push(w / 2); ys.push(h / 2);
+    } else if (activeGrid === 'quarters') {
+      xs.push(w / 4, w / 2, (w * 3) / 4);
+      ys.push(h / 4, h / 2, (h * 3) / 4);
+    } else if (activeGrid === 'thirds_h') {
+      ys.push(h / 3, (h * 2) / 3);
+    } else if (activeGrid === 'thirds_v') {
+      xs.push(w / 3, (w * 2) / 3);
+    } else if (activeGrid === 'head_body') {
+      xs.push(w / 2);
+      ys.push(h * 0.25, h / 3, h * 0.5, (h * 2) / 3, h * 0.75);
+    } else if (activeGrid === 'golden') {
+      xs.push(w * 0.382, w * 0.618);
+      ys.push(h * 0.382, h * 0.618);
+    } else if (activeGrid === 'safe_margin') {
+      const mx = Math.max(1, Math.round(w * 0.1));
+      const my = Math.max(1, Math.round(h * 0.1));
+      box = { x: mx, y: my, w: Math.max(1, w - mx * 2), h: Math.max(1, h - my * 2) };
+    } else if (activeGrid === 'tile_8_16') {
+      for (let x = 8; x < w; x += 8) xs.push(x);
+      for (let y = 8; y < h; y += 8) ys.push(y);
+    } else {
+      const tm = activeGrid.match(/^tile_(\d+)$/);
+      if (tm) {
+        const step = Math.max(4, Number(tm[1]) || 16);
+        for (let x = step; x < w; x += step) xs.push(x);
+        for (let y = step; y < h; y += step) ys.push(y);
+      }
+    }
+    return {
+      xs: uniqSorted(xs, w),
+      ys: uniqSorted(ys, h),
+      box,
+    };
+  }
+
+  function snapCoord(candidates, target, minVal, maxVal) {
+    const valid = candidates.filter((v) => v >= minVal && v <= maxVal);
+    if (!valid.length) return Math.max(minVal, Math.min(maxVal, Math.round(target)));
+    let best = valid[0];
+    let bestDist = Math.abs(best - target);
+    for (let i = 1; i < valid.length; i++) {
+      const d = Math.abs(valid[i] - target);
+      if (d < bestDist || (d === bestDist && Math.abs(valid[i] - Math.round(target)) < Math.abs(best - Math.round(target)))) {
+        best = valid[i];
+        bestDist = d;
+      }
+    }
+    return best;
+  }
+
+  // 生成严格横平竖直的整数像素阶梯多边形（左右、上下完全对称，绝无斜边）
+  function buildOrthoRowSpanPoly(w, h, spanFn) {
+    const spans = [];
+    for (let y = 0; y < h; y++) {
+      const [rawL] = spanFn(y, w, h);
+      const ml = Math.max(0, Math.min(Math.floor((w - 1) / 2), Math.round(rawL)));
+      const l = ml;
+      const r = Math.max(l + 1, Math.min(w, w - ml));
+      spans.push({ y, l, r });
+    }
+    const rightPts = [];
+    const leftPts = [];
+    spans.forEach((s, i) => {
+      if (i === 0 || s.r !== spans[i - 1].r) {
+        if (i > 0) rightPts.push({ x: spans[i - 1].r, y: s.y });
+        rightPts.push({ x: s.r, y: s.y });
+      }
+    });
+    rightPts.push({ x: spans[spans.length - 1].r, y: h });
+    for (let i = spans.length - 1; i >= 0; i--) {
+      const s = spans[i];
+      if (i === spans.length - 1 || s.l !== spans[i + 1].l) {
+        if (i < spans.length - 1) leftPts.push({ x: spans[i + 1].l, y: s.y + 1 });
+        leftPts.push({ x: s.l, y: s.y + 1 });
+      }
+    }
+    leftPts.push({ x: spans[0].l, y: 0 });
+    return [...rightPts, ...leftPts].map((p) => ({ x: p.x / w, y: p.y / h }));
+  }
+
+  // 按用户要求：所有非矩形形状自动适配整数像素与当前横平竖直参考线交点，拐点严丝合缝
+  function getSnappedShapePolygon(shapeType, customPts, w, h) {
+    const W = Math.max(2, Math.round(Number(w) || state.width || 32));
+    const H = Math.max(2, Math.round(Number(h) || state.height || 32));
+    if (shapeType === 'rect' || !shapeType) {
+      return [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+    }
+    if (shapeType === 'custom' && Array.isArray(customPts) && customPts.length >= 3) {
+      const valid = customPts.filter((p) => p && typeof p === 'object' && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)));
+      if (valid.length >= 3) {
+        return valid.map((p) => ({
+          x: Math.max(0, Math.min(W, Math.round(Number(p.x) * W))) / W,
+          y: Math.max(0, Math.min(H, Math.round(Number(p.y) * H))) / H,
+        }));
+      }
+      return [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+    }
+    const { xs, ys } = getGuideSnapLines(W, H);
+    const minX = 1, maxX = Math.max(1, W - 1);
+    const minY = 1, maxY = Math.max(1, H - 1);
+    if (shapeType === 'l-shape') {
+      const cx = xs.length ? snapCoord(xs, W * 0.56, minX, maxX) : Math.max(minX, Math.min(maxX, Math.round(W * 0.5)));
+      const cy = ys.length ? snapCoord(ys, H * 0.44, minY, maxY) : Math.max(minY, Math.min(maxY, Math.round(H * 0.5)));
+      return [
+        { x: 0, y: 0 }, { x: cx / W, y: 0 }, { x: cx / W, y: cy / H },
+        { x: 1, y: cy / H }, { x: 1, y: 1 }, { x: 0, y: 1 },
+      ];
+    }
+    if (shapeType === 't-shape') {
+      const cy = ys.length ? snapCoord(ys, H * 0.45, minY, maxY) : Math.max(minY, Math.min(maxY, Math.round(H * 0.5)));
+      const lx = xs.length ? snapCoord(xs, W * 0.32, minX, Math.max(minX, Math.floor(W / 2) - 1)) : Math.round(W * 0.25);
+      const rx = Math.max(lx + 1, Math.min(maxX, W - lx));
+      return [
+        { x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: cy / H },
+        { x: rx / W, y: cy / H }, { x: rx / W, y: 1 }, { x: lx / W, y: 1 },
+        { x: lx / W, y: cy / H }, { x: 0, y: cy / H },
+      ];
+    }
+    if (shapeType === 'cross') {
+      const lx = xs.length ? snapCoord(xs, W * 0.33, minX, Math.max(minX, Math.floor(W / 2) - 1)) : Math.round(W / 3);
+      const rx = Math.max(lx + 1, Math.min(maxX, W - lx));
+      const ty = ys.length ? snapCoord(ys, H * 0.33, minY, Math.max(minY, Math.floor(H / 2) - 1)) : Math.round(H / 3);
+      const by = Math.max(ty + 1, Math.min(maxY, H - ty));
+      return [
+        { x: lx / W, y: 0 }, { x: rx / W, y: 0 }, { x: rx / W, y: ty / H }, { x: 1, y: ty / H },
+        { x: 1, y: by / H }, { x: rx / W, y: by / H }, { x: rx / W, y: 1 }, { x: lx / W, y: 1 },
+        { x: lx / W, y: by / H }, { x: 0, y: by / H }, { x: 0, y: ty / H }, { x: lx / W, y: ty / H },
+      ];
+    }
+    if (shapeType === 'circle') {
+      return buildOrthoRowSpanPoly(W, H, (y, cw, ch) => {
+        const ny = ((y + 0.5) - ch / 2) / (ch / 2);
+        const inside = Math.max(0, 1 - ny * ny);
+        const half = Math.sqrt(inside) * (cw / 2);
+        return [cw / 2 - half, cw / 2 + half];
+      });
+    }
+    if (shapeType === 'hex') {
+      return buildOrthoRowSpanPoly(W, H, (y, cw, ch) => {
+        const t = (y + 0.5) / ch;
+        const frac = t < 0.25 ? t / 0.25 : (t > 0.75 ? (1 - t) / 0.25 : 1);
+        const half = Math.max(1 / cw, frac) * (cw / 2);
+        return [cw / 2 - half, cw / 2 + half];
+      });
+    }
+    return getShapePolygon(shapeType, customPts);
+  }
+
+  let _cachedShapePolyKey = '';
+  let _cachedShapePoly = null;
+  function getActiveSnappedPoly() {
+    if (state.shape === 'rect') return null;
+    const customKey = state.shape === 'custom' && Array.isArray(state.customPoly)
+      ? state.customPoly.map((p) => p ? `${p.x},${p.y}` : '').join(';')
+      : '';
+    const key = `${state.shape}|${state.width}x${state.height}|${state.guideType}|${state.sheetCols}x${state.sheetRows}|${customKey}`;
+    if (key !== _cachedShapePolyKey || !_cachedShapePoly) {
+      _cachedShapePolyKey = key;
+      _cachedShapePoly = getSnappedShapePolygon(state.shape, state.customPoly, state.width, state.height);
+    }
+    return _cachedShapePoly;
+  }
+
   function isInsideShape(x, y) {
-    if (!state.clipShape || state.shape === 'rect') return true;
-    const poly = getShapePolygon(state.shape, state.customPoly);
+    if (state.shape === 'rect' || state._forceNoClip) return true;
+    const poly = getActiveSnappedPoly();
     return pointInPoly((x + 0.5) / state.width, (y + 0.5) / state.height, poly);
   }
 
@@ -21082,6 +21912,7 @@ ${sceneClosures}
         for (let sx = 0; sx < fs.w; sx++) {
           const dx = fs.x + sx;
           if (dx < 0 || dx >= state.width) continue;
+          if (!isInsideShape(dx, dy)) continue;
           const si = (sy * fs.w + sx) * 4;
           const sa = fs.data[si + 3];
           if (sa === 0) continue;
@@ -21138,6 +21969,7 @@ ${sceneClosures}
     let changed = 0;
     for (let y = y0; y < y1; y++) {
       for (let x = x0; x < x1; x++) {
+        if (!isInsideShape(x, y)) continue;
         const i = (y * state.width + x) * 4;
         if (buf[i] === targetRgba[0] && buf[i + 1] === targetRgba[1] && buf[i + 2] === targetRgba[2] && buf[i + 3] === targetRgba[3]) {
           buf[i] = newRgba[0]; buf[i + 1] = newRgba[1]; buf[i + 2] = newRgba[2]; buf[i + 3] = newRgba[3];
@@ -21453,7 +22285,7 @@ ${sceneClosures}
     const out = new Uint8ClampedArray(w * h * 4);
     const fr = state.frames[frameIdx];
     if (!fr) return out;
-    const poly = (clipToShape && state.shape !== 'rect') ? getShapePolygon(state.shape, state.customPoly) : null;
+    const poly = (clipToShape && state.shape !== 'rect') ? getSnappedShapePolygon(state.shape, state.customPoly, w, h) : null;
     for (const lyr of state.layers) {
       if (!lyr.visible) continue;
       const src = fr.buffers[lyr.id];
@@ -21500,10 +22332,12 @@ ${sceneClosures}
   }
 
   function exportFramePng(scale = 1) {
+    commitFloatingSel(false);
     return frameToCanvas(state.activeFrameIdx, scale, true).toDataURL('image/png');
   }
 
   function exportSheetPng() {
+    commitFloatingSel(false);
     const cv = document.createElement('canvas');
     cv.width = state.width * state.frames.length;
     cv.height = state.height;
@@ -21572,26 +22406,40 @@ ${sceneClosures}
     };
   }
 
-  function loadProjectObj(proj) {
-    if (!proj || !proj.width || !proj.height || !Array.isArray(proj.layers) || !Array.isArray(proj.frames)) return false;
+  function loadProjectObj(proj, asPermanent = null) {
+    if (!proj || !proj.width || !proj.height || !Array.isArray(proj.layers) || !proj.layers.length || !Array.isArray(proj.frames) || !proj.frames.length) return false;
     state.projectId = proj.id || '';
     state.projectName = proj.name || '像素素材';
+    state.isPermanent = asPermanent !== null ? Boolean(asPermanent) : Boolean(proj.isPermanent);
     state.width = Math.max(4, Math.min(640, Math.round(Number(proj.width) || 32)));
     state.height = Math.max(4, Math.min(640, Math.round(Number(proj.height) || 32)));
     state.showGrid = false;
     state.shape = proj.shape || 'rect';
     state.customPoly = proj.customPoly || null;
     state.fps = Math.max(1, Math.min(24, Math.round(Number(proj.fps) || 6)));
-    state.layers = proj.layers.map((l) => ({ ...l }));
+    state.guideType = 'none';
+    state.sheetCols = 0;
+    state.sheetRows = 0;
+    if (el.sheetGuide) el.sheetGuide.value = 'none';
+    state.customGuides = [];
+    state.customGuideMode = false;
+    state.customGuidePendingPt = null;
+    state.customGuideHoverPt = null;
+    syncCustomGuideBar();
+    state.layers = proj.layers.map((l) => ({ ...l, visible: l?.visible !== false }));
     state.frames = proj.frames.map((fr) => {
       const bufs = {};
       for (const lyr of state.layers) {
         const b64 = fr.buffers?.[lyr.id];
         if (typeof b64 === 'string' && b64.length) {
-          const bin = atob(b64);
-          const arr = makeBuffer(state.width, state.height);
-          for (let i = 0; i < Math.min(bin.length, arr.length); i++) arr[i] = bin.charCodeAt(i);
-          bufs[lyr.id] = arr;
+          try {
+            const bin = atob(b64);
+            const arr = makeBuffer(state.width, state.height);
+            for (let i = 0; i < Math.min(bin.length, arr.length); i++) arr[i] = bin.charCodeAt(i);
+            bufs[lyr.id] = arr;
+          } catch (_) {
+            bufs[lyr.id] = makeBuffer(state.width, state.height);
+          }
         } else {
           bufs[lyr.id] = makeBuffer(state.width, state.height);
         }
@@ -21612,12 +22460,13 @@ ${sceneClosures}
     return true;
   }
 
-  async function importImageToActiveLayer(imageUrl, autoFitSize = false) {
+  async function importImageToActiveLayer(imageUrl, autoFitSize = false, seqToken = null) {
     if (!imageUrl) return false;
     return new Promise((resolve) => {
       const img = new Image();
       img.onload = () => {
-        if (autoFitSize && img.naturalWidth > 0 && img.naturalHeight > 0 && img.naturalWidth <= 640 && img.naturalHeight <= 640) {
+        if (seqToken !== null && (!state.open || seqToken !== openSessionSeq)) { resolve(false); return; }
+        if (autoFitSize && img.naturalWidth >= 4 && img.naturalHeight >= 4 && img.naturalWidth <= 640 && img.naturalHeight <= 640) {
           state.width = img.naturalWidth;
           state.height = img.naturalHeight;
           state.showGrid = false;
@@ -21707,12 +22556,18 @@ ${sceneClosures}
     ctx.putImageData(img, 0, 0);
   }
 
-  // Pure GPU-composited camera transform (ZERO canvas reallocation, 120fps trackpad silkiness!)
+  // Screen-space SVG overlay lives outside transform:scale(zoom) / will-change:transform
+  // so strokes never get sub-pixel faded (too thin/dim) or blown up (too thick) at any canvas size or zoom.
+  function updateOverlayStrokeScale() {
+    renderOverlaySvg();
+  }
+
   function applyCameraTransform() {
     if (!el.stageWrap) return;
     el.stageWrap.style.width = `${state.width}px`;
     el.stageWrap.style.height = `${state.height}px`;
     el.stageWrap.style.transform = `translate3d(${state.panX.toFixed(2)}px, ${state.panY.toFixed(2)}px, 0) scale(${state.zoom.toFixed(4)})`;
+    renderOverlaySvg();
     if (el.gridGroup) el.gridGroup.style.display = state.showGrid ? '' : 'none';
     if (el.zoomBadge) {
       const z = state.zoom;
@@ -21739,63 +22594,189 @@ ${sceneClosures}
     el.refImg.style.transform = `translate(-50%, -50%) translate(${r.x}px, ${r.y}px) scale(${r.scale})`;
   }
 
+  function applyShapeClipToStage() {
+    if (!el.shapeClipBox) return;
+    if (state.shape === 'rect') {
+      el.shapeClipBox.style.clipPath = '';
+      return;
+    }
+    const poly = getSnappedShapePolygon(state.shape, state.customPoly, state.width, state.height);
+    const clipVal = `polygon(${poly.map((p) => `${(p.x * 100).toFixed(4)}% ${(p.y * 100).toFixed(4)}%`).join(', ')})`;
+    el.shapeClipBox.style.clipPath = clipVal;
+  }
+
+  function buildGuidePathData(w, h) {
+    const { xs, ys, box } = getGuideSnapLines(w, h);
+    let p = '';
+    for (const x of xs) p += `M${x},0V${h}`;
+    for (const y of ys) p += `M0,${y}H${w}`;
+    if (box) p += `M${box.x},${box.y}h${box.w}v${box.h}h-${box.w}Z`;
+    return p;
+  }
+
   function renderOverlaySvg() {
     if (!el.overlaySvg) return;
     const w = state.width, h = state.height;
-    el.overlaySvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const vp = el.viewport;
+    const vpW = Math.max(1, vp ? vp.clientWidth : w);
+    const vpH = Math.max(1, vp ? vp.clientHeight : h);
+    const z = Math.max(0.2, Number(state.zoom) || 1);
+    const ox = vpW * 0.5 + state.panX - w * z * 0.5;
+    const oy = vpH * 0.5 + state.panY - h * z * 0.5;
+    const sx = (gx) => ox + gx * z;
+    const sy = (gy) => oy + gy * z;
+    const crisp = (v) => (Math.round(v) + 0.5).toFixed(1);
+    const vy0 = Math.max(0, oy);
+    const vy1 = Math.min(vpH, oy + h * z);
+    const vx0 = Math.max(0, ox);
+    const vx1 = Math.min(vpW, ox + w * z);
+
+    el.overlaySvg.setAttribute('viewBox', `0 0 ${vpW} ${vpH}`);
     const parts = [];
-    // NO outer canvas border (borderless clean neutral checkerboard against dark surround!)
-    // Scene shape mask & dashed outline
-    if (state.shape !== 'rect') {
-      const poly = getShapePolygon(state.shape, state.customPoly);
-      const pts = poly.map((p) => `${(p.x * w).toFixed(3)},${(p.y * h).toFixed(3)}`).join(' ');
-      const d = `M0,0 H${w} V${h} H0 Z M` + poly.map((p) => `${(p.x * w).toFixed(3)},${(p.y * h).toFixed(3)}`).join(' L') + ' Z';
-      parts.push(`<path d="${d}" fill="rgba(16,16,20,0.72)" fill-rule="evenodd"/>`);
-      parts.push(`<polygon points="${pts}" fill="none" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`);
+    const isNonRect = state.shape !== 'rect';
+    const poly = isNonRect ? getSnappedShapePolygon(state.shape, state.customPoly, w, h) : null;
+    const pts = poly ? poly.map((p) => `${sx(Math.round(p.x * w)).toFixed(1)},${sy(Math.round(p.y * h)).toFixed(1)}`).join(' ') : '';
+    if (isNonRect) {
+      // 按用户要求：未选中区域直接裁切掉，不再绘制浅色/半透明遮罩层
+      parts.push(`<defs><clipPath id="pxsShapeClip"><polygon points="${pts}"/></clipPath></defs>`);
     }
-    // Multi-tier crisp vector reference grid (crystal clear on 16x16, 128x128 AND 320x180!)
+    // 网格、对称轴、参考线全部受形状 clipPath 裁切，绝不溢出到被切掉的空白区域
+    parts.push(isNonRect ? `<g clip-path="url(#pxsShapeClip)">` : '<g>');
     let tileLines = '';
     let subLines = '';
     let pxLines = '';
+    const appendVLine = (bufKind, gx) => {
+      const px = sx(gx);
+      if (px < -2 || px > vpW + 2 || vy1 <= vy0) return;
+      const seg = `M${crisp(px)},${vy0.toFixed(1)}V${vy1.toFixed(1)}`;
+      if (bufKind === 'tile') tileLines += seg;
+      else if (bufKind === 'sub') subLines += seg;
+      else pxLines += seg;
+    };
+    const appendHLine = (bufKind, gy) => {
+      const py = sy(gy);
+      if (py < -2 || py > vpH + 2 || vx1 <= vx0) return;
+      const seg = `M${vx0.toFixed(1)},${crisp(py)}H${vx1.toFixed(1)}`;
+      if (bufKind === 'tile') tileLines += seg;
+      else if (bufKind === 'sub') subLines += seg;
+      else pxLines += seg;
+    };
     if (w > 64 || h > 64) {
-      for (let x = 16; x < w; x += 16) tileLines += `M${x},0V${h}`;
-      for (let y = 16; y < h; y += 16) tileLines += `M0,${y}H${w}`;
-      for (let x = 8; x < w; x += 8) if (x % 16 !== 0) subLines += `M${x},0V${h}`;
-      for (let y = 8; y < h; y += 8) if (y % 16 !== 0) subLines += `M0,${y}H${w}`;
+      for (let x = 16; x < w; x += 16) appendVLine('tile', x);
+      for (let y = 16; y < h; y += 16) appendHLine('tile', y);
+      for (let x = 8; x < w; x += 8) if (x % 16 !== 0) appendVLine('sub', x);
+      for (let y = 8; y < h; y += 8) if (y % 16 !== 0) appendHLine('sub', y);
     } else {
-      for (let x = 8; x < w; x += 8) tileLines += `M${x},0V${h}`;
-      for (let y = 8; y < h; y += 8) tileLines += `M0,${y}H${w}`;
-      for (let x = 1; x < w; x++) if (x % 8 !== 0) pxLines += `M${x},0V${h}`;
-      for (let y = 1; y < h; y++) if (y % 8 !== 0) pxLines += `M0,${y}H${w}`;
+      for (let x = 8; x < w; x += 8) appendVLine('tile', x);
+      for (let y = 8; y < h; y += 8) appendHLine('tile', y);
+      for (let x = 1; x < w; x++) if (x % 8 !== 0) appendVLine('px', x);
+      for (let y = 1; y < h; y++) if (y % 8 !== 0) appendHLine('px', y);
     }
     parts.push(`<g id="pxsGridGroup" style="display:${state.showGrid ? '' : 'none'}">`
-      + (pxLines ? `<path d="${pxLines}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1" vector-effect="non-scaling-stroke"/>` : '')
-      + (subLines ? `<path d="${subLines}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1" vector-effect="non-scaling-stroke"/>` : '')
-      + (tileLines ? `<path d="${tileLines}" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" vector-effect="non-scaling-stroke"/>` : '')
+      + (pxLines ? `<path d="${pxLines}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>` : '')
+      + (subLines ? `<path d="${subLines}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>` : '')
+      + (tileLines ? `<path d="${tileLines}" fill="none" stroke="rgba(255,255,255,0.40)" stroke-width="1"/>` : '')
       + `</g>`);
-    // Symmetry axes
-    if (state.mirrorX) parts.push(`<line x1="${w / 2}" y1="0" x2="${w / 2}" y2="${h}" stroke="rgba(34,211,238,0.8)" stroke-width="1" vector-effect="non-scaling-stroke"/>`);
-    if (state.mirrorY) parts.push(`<line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="rgba(251,191,36,0.8)" stroke-width="1" vector-effect="non-scaling-stroke"/>`);
-    // Spritesheet cell guide (3x4 / 4x4 walk sheet grid!)
-    if (state.sheetCols > 1 || state.sheetRows > 1) {
-      let sPath = '';
-      for (let c = 1; c < state.sheetCols; c++) {
-        const sx = (c * w / state.sheetCols).toFixed(3);
-        sPath += `M${sx},0V${h}`;
-      }
-      for (let r = 1; r < state.sheetRows; r++) {
-        const sy = (r * h / state.sheetRows).toFixed(3);
-        sPath += `M0,${sy}H${w}`;
-      }
-      parts.push(`<path d="${sPath}" fill="none" stroke="rgba(56,189,248,0.85)" stroke-width="1.2" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>`);
+    if (state.mirrorX) {
+      const mx = crisp(sx(w / 2));
+      parts.push(`<line x1="${mx}" y1="${sy(0).toFixed(1)}" x2="${mx}" y2="${sy(h).toFixed(1)}" stroke="rgba(34,211,238,0.85)" stroke-width="1.4"/>`);
     }
-    // Selection marching-ants outline
+    if (state.mirrorY) {
+      const my = crisp(sy(h / 2));
+      parts.push(`<line x1="${sx(0).toFixed(1)}" y1="${my}" x2="${sx(w).toFixed(1)}" y2="${my}" stroke="rgba(251,191,36,0.85)" stroke-width="1.4"/>`);
+    }
+    if (state.guideType === 'tile_8_16') {
+      let fine = '', major = '';
+      for (let x = 8; x < w; x += 8) {
+        const px = sx(x);
+        if (px < -2 || px > vpW + 2) continue;
+        const seg = `M${crisp(px)},${sy(0).toFixed(1)}V${sy(h).toFixed(1)}`;
+        if (x % 16 === 0) major += seg; else fine += seg;
+      }
+      for (let y = 8; y < h; y += 8) {
+        const py = sy(y);
+        if (py < -2 || py > vpH + 2) continue;
+        const seg = `M${sx(0).toFixed(1)},${crisp(py)}H${sx(w).toFixed(1)}`;
+        if (y % 16 === 0) major += seg; else fine += seg;
+      }
+      if (fine) parts.push(`<path d="${fine}" fill="none" stroke="rgba(56,189,248,0.55)" stroke-width="1.1" stroke-dasharray="3 3"/>`);
+      if (major) parts.push(`<path d="${major}" fill="none" stroke="rgba(56,189,248,0.92)" stroke-width="1.4" stroke-dasharray="5 3"/>`);
+    } else {
+      const { xs, ys, box } = getGuideSnapLines(w, h);
+      let gp = '';
+      for (const x of xs) gp += `M${crisp(sx(x))},${sy(0).toFixed(1)}V${sy(h).toFixed(1)}`;
+      for (const y of ys) gp += `M${sx(0).toFixed(1)},${crisp(sy(y))}H${sx(w).toFixed(1)}`;
+      if (box) {
+        const bx = sx(box.x).toFixed(1);
+        const by = sy(box.y).toFixed(1);
+        const bw = (box.w * z).toFixed(1);
+        const bh = (box.h * z).toFixed(1);
+        gp += `M${bx},${by}h${bw}v${bh}h-${bw}Z`;
+      }
+      if (gp) {
+        parts.push(`<path d="${gp}" fill="none" stroke="rgba(56,189,248,0.88)" stroke-width="1.4" stroke-dasharray="5 3"/>`);
+      }
+    }
+    parts.push('</g>');
+    // Custom 2-point red solid perspective guide lines stay unclipped so corners/notches remain inspectable
+    const clipLineToBounds = (x1, y1, x2, y2) => {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      if (dx === 0 && dy === 0) return null;
+      let t0 = -1e6, t1 = 1e6;
+      const checks = [[-dx, x1], [dx, w - x1], [-dy, y1], [dy, h - y1]];
+      for (const [p, q] of checks) {
+        if (Math.abs(p) < 1e-9) {
+          if (q < 0) return null;
+        } else {
+          const r = q / p;
+          if (p < 0) { if (r > t1) return null; if (r > t0) t0 = r; }
+          else { if (r < t0) return null; if (r < t1) t1 = r; }
+        }
+      }
+      return { x1: x1 + t0 * dx, y1: y1 + t0 * dy, x2: x1 + t1 * dx, y2: y1 + t1 * dy };
+    };
+    const renderCustomLine = (ln, isPreview = false) => {
+      if (!ln) return;
+      // 按用户要求：检查透视的自定义参考线改为红色实线（屏幕空间固定细线，缩放后清晰不发虚）
+      const extColor = isPreview ? 'rgba(248,113,113,0.78)' : 'rgba(239,68,68,0.85)';
+      const segColor = isPreview ? 'rgba(252,165,165,0.98)' : 'rgba(239,68,68,0.98)';
+      if (ln.extend) {
+        const clipped = clipLineToBounds(ln.x1, ln.y1, ln.x2, ln.y2);
+        if (clipped) {
+          parts.push(`<line x1="${sx(clipped.x1).toFixed(2)}" y1="${sy(clipped.y1).toFixed(2)}" x2="${sx(clipped.x2).toFixed(2)}" y2="${sy(clipped.y2).toFixed(2)}" stroke="${extColor}" stroke-width="1.3"/>`);
+        }
+      }
+      parts.push(`<line x1="${sx(ln.x1).toFixed(2)}" y1="${sy(ln.y1).toFixed(2)}" x2="${sx(ln.x2).toFixed(2)}" y2="${sy(ln.y2).toFixed(2)}" stroke="${segColor}" stroke-width="1.6"/>`);
+      parts.push(`<circle cx="${sx(ln.x1).toFixed(2)}" cy="${sy(ln.y1).toFixed(2)}" r="3.2" fill="${segColor}"/>`);
+      parts.push(`<circle cx="${sx(ln.x2).toFixed(2)}" cy="${sy(ln.y2).toFixed(2)}" r="3.2" fill="${segColor}"/>`);
+    };
+    (state.customGuides || []).forEach((ln) => renderCustomLine(ln, false));
+    if (state.customGuideMode && state.customGuidePendingPt) {
+      const p1 = state.customGuidePendingPt;
+      const p2 = state.customGuideHoverPt;
+      if (p2 && (p2.x !== p1.x || p2.y !== p1.y)) {
+        renderCustomLine({ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, extend: state.customGuideExtend }, true);
+      } else {
+        parts.push(`<circle cx="${sx(p1.x).toFixed(2)}" cy="${sy(p1.y).toFixed(2)}" r="3.6" fill="rgba(239,68,68,0.98)"/>`);
+      }
+    }
+    // Crisp 1.5px screen-space purple dashed outline tracing the exact kept shape (never faint, never chunky)
+    if (isNonRect) {
+      parts.push(`<polygon points="${pts}" fill="none" stroke="rgba(192,132,252,0.95)" stroke-width="1.5" stroke-dasharray="5 3"/>`);
+    }
+    // Selection marching-ants outline in screen-space CSS pixels
     if (state.sel && state.sel.w > 0 && state.sel.h > 0) {
-      parts.push(`<rect x="${state.sel.x}" y="${state.sel.y}" width="${state.sel.w}" height="${state.sel.h}" fill="rgba(34,211,238,0.08)" stroke="#08060f" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`);
-      parts.push(`<rect class="pxs-sel-ants" x="${state.sel.x}" y="${state.sel.y}" width="${state.sel.w}" height="${state.sel.h}" fill="none" stroke="#67e8f9" stroke-width="1.2" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`);
+      const rx = sx(state.sel.x).toFixed(1);
+      const ry = sy(state.sel.y).toFixed(1);
+      const rw = (state.sel.w * z).toFixed(1);
+      const rh = (state.sel.h * z).toFixed(1);
+      parts.push(`<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="rgba(34,211,238,0.08)" stroke="#08060f" stroke-width="1.5"/>`);
+      parts.push(`<rect class="pxs-sel-ants" x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="none" stroke="#67e8f9" stroke-width="1.5" stroke-dasharray="5 3"/>`);
     }
     el.overlaySvg.innerHTML = parts.join('');
     el.gridGroup = el.overlaySvg.querySelector('#pxsGridGroup');
+    applyShapeClipToStage();
   }
 
   function renderOnionCanvas() {
@@ -21876,7 +22857,7 @@ ${sceneClosures}
       _cachedCompData = null;
     }
     const ctx = el.canvas.getContext('2d');
-    const comp = composeFrameRgba(state.activeFrameIdx, false);
+    const comp = composeFrameRgba(state.activeFrameIdx, state.shape !== 'rect');
     if (state.floatingSel) {
       const fs = state.floatingSel;
       for (let sy = 0; sy < fs.h; sy++) {
@@ -21885,6 +22866,7 @@ ${sceneClosures}
         for (let sx = 0; sx < fs.w; sx++) {
           const dx = fs.x + sx;
           if (dx < 0 || dx >= w) continue;
+          if (!isInsideShape(dx, dy)) continue;
           const si = (sy * fs.w + sx) * 4;
           const sa = fs.data[si + 3];
           if (sa === 0) continue;
@@ -21936,8 +22918,13 @@ ${sceneClosures}
     }
   }
 
+  function isPreviewThumbsVisible() {
+    const thumbs = el.previewCanvas?.closest('.pxs-preview-thumbs');
+    return Boolean(thumbs && !thumbs.hidden && !thumbs.classList.contains('hidden'));
+  }
+
   function renderMiniPreview() {
-    if (!el.previewCanvas) return;
+    if (!el.previewCanvas || !isPreviewThumbsVisible()) return;
     const fIdx = state.playing ? (animPreviewFrame % state.frames.length) : state.activeFrameIdx;
     const cv = frameToCanvas(fIdx, 1, true);
     const pw = 88, ph = 88;
@@ -21970,7 +22957,7 @@ ${sceneClosures}
   }
 
   function renderSceneMiniPreview() {
-    if (!el.sceneMiniCanvas) return;
+    if (!el.sceneMiniCanvas || !isPreviewThumbsVisible()) return;
     const scData = window.StudioLauncher?.getActiveScenePreviewData?.();
     const cv = el.sceneMiniCanvas;
     const mw = 144, mh = 81;
@@ -22009,6 +22996,7 @@ ${sceneClosures}
   let globalDragState = null;
   function openGlobalPreview() {
     if (!el.globalBackdrop || !el.globalStage) return;
+    el.settingsPopover?.classList.add('hidden');
     const scData = window.StudioLauncher?.getActiveScenePreviewData?.();
     if (!scData) { toast('未检测到当前场景'); return; }
     el.globalTitle.textContent = `全局场景预览 · ${scData.sceneTitle}（拖动高亮节点调位置，返回后继续作画）`;
@@ -22073,12 +23061,97 @@ ${sceneClosures}
   }
 
   let confirmPendingAction = null;
-  function showConfirm(title, desc, onConfirm) {
-    if (!el.confirmBackdrop) { if (onConfirm) onConfirm(); return; }
+  function showConfirm(title, desc, onConfirm, opts = null) {
+    if (!el.confirmBackdrop) { if (onConfirm) onConfirm({ savePermanent: Boolean(opts?.defaultPerm) }); return; }
+    el.settingsPopover?.classList.add('hidden');
     el.confirmTitle.textContent = title;
     el.confirmDesc.textContent = desc;
+    const showPerm = Boolean(opts?.showPermOption);
+    if (el.confirmPermWrap) el.confirmPermWrap.classList.toggle('hidden', !showPerm);
+    if (el.confirmPermCheck) el.confirmPermCheck.checked = showPerm ? Boolean(opts?.defaultPerm) : false;
+    if (el.confirmOkBtn) {
+      el.confirmOkBtn.textContent = opts?.okLabel || '确认保存';
+      el.confirmOkBtn.classList.toggle('danger-solid', Boolean(opts?.danger));
+      el.confirmOkBtn.classList.toggle('primary', !opts?.danger);
+    }
     confirmPendingAction = onConfirm;
     el.confirmBackdrop.classList.remove('hidden');
+  }
+
+  function closePermDropdown() {
+    el.permDropdown?.classList.add('hidden');
+    el.permDropdownBtn?.setAttribute('aria-expanded', 'false');
+  }
+
+  function confirmDeletePermanentAsset(p) {
+    if (!p || !p.id) return;
+    closePermDropdown();
+    showConfirm(
+      '确认删除永久素材？',
+      `确定要永久删除本地素材「${p.name || '未命名素材'}」（${p.width}×${p.height}）吗？\n\n删除后将从永久素材库中移除且无法恢复。`,
+      async () => {
+        await permDbDelete(p.id);
+        await renderSavedProjects();
+        toast(`已永久删除素材「${p.name || '未命名素材'}」`);
+      },
+      { showPermOption: false, okLabel: '确认删除', danger: true }
+    );
+  }
+
+  function renderPermDropdown() {
+    if (!el.permDropdownList) return;
+    const list = permAssetsCache;
+    if (el.permDropdownCount) el.permDropdownCount.textContent = list.length ? `${list.length} 项` : '0';
+    el.permDropdownList.innerHTML = '';
+    if (!list.length) {
+      el.permDropdownList.innerHTML = '<div class="pxs-perm-empty">暂无永久保留素材（在保存时勾选「作为不被清除的本地素材」即可加入）</div>';
+      return;
+    }
+    list.forEach((p) => {
+      const row = document.createElement('div');
+      row.className = `pxs-perm-item${state.projectId === p.id && state.isPermanent ? ' active' : ''}`;
+      const main = document.createElement('button');
+      main.type = 'button';
+      main.className = 'pxs-perm-item-main';
+      main.title = `点击载入「${p.name || '素材'}」继续编辑`;
+      if (p.thumb) {
+        const im = document.createElement('img');
+        im.src = p.thumb;
+        im.alt = '';
+        main.appendChild(im);
+      }
+      const txtWrap = document.createElement('span');
+      txtWrap.className = 'pxs-perm-item-text';
+      const nm = document.createElement('span');
+      nm.className = 'pxs-perm-item-name';
+      nm.textContent = p.name || '未命名素材';
+      const meta = document.createElement('span');
+      meta.className = 'pxs-perm-item-meta';
+      const frCnt = Array.isArray(p.frames) ? p.frames.length : 1;
+      meta.textContent = frCnt > 1 ? `${p.width}×${p.height} · ${frCnt}帧` : `${p.width}×${p.height}`;
+      txtWrap.appendChild(nm);
+      txtWrap.appendChild(meta);
+      main.appendChild(txtWrap);
+      main.addEventListener('click', () => {
+        loadProjectObj(p, true);
+        closePermDropdown();
+        toast(`已载入永久素材「${p.name || '未命名素材'}」继续编辑`);
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'pxs-perm-del-btn';
+      delBtn.textContent = '×';
+      delBtn.title = `删除永久素材「${p.name || '素材'}」（需二次确认）`;
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        confirmDeletePermanentAsset(p);
+      });
+
+      row.appendChild(main);
+      row.appendChild(delBtn);
+      el.permDropdownList.appendChild(row);
+    });
   }
 
   function renderLayers() {
@@ -22181,11 +23254,11 @@ ${sceneClosures}
   function renderFrames() {
     if (!el.framesStrip) return;
     el.framesStrip.innerHTML = '';
-    const defMs = Math.round(1000 / Math.max(1, state.fps));
     state.frames.forEach((fr, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `pxs-frame-cell${idx === state.activeFrameIdx ? ' active' : ''}`;
+      btn.title = `第 ${idx + 1} 帧`;
       const th = document.createElement('canvas');
       th.width = 36; th.height = 36;
       const tc = th.getContext('2d');
@@ -22194,24 +23267,8 @@ ${sceneClosures}
       const sc = Math.min(32 / state.width, 32 / state.height);
       const dw = Math.max(1, Math.round(state.width * sc)), dh = Math.max(1, Math.round(state.height * sc));
       tc.drawImage(fc, Math.round((36 - dw) / 2), Math.round((36 - dh) / 2), dw, dh);
-      const lb = document.createElement('span');
-      lb.className = 'pxs-frame-num';
-      lb.textContent = String(idx + 1);
-      const msInp = document.createElement('input');
-      msInp.type = 'number';
-      msInp.min = '0'; msInp.max = '9999'; msInp.step = '20';
-      msInp.className = 'pxs-frame-ms';
-      msInp.title = `第 ${idx + 1} 帧持续毫秒（0=跟随全局 FPS ${defMs}ms）`;
-      msInp.placeholder = String(defMs);
-      msInp.value = fr.durationMs > 0 ? String(fr.durationMs) : '';
-      msInp.addEventListener('click', (e) => e.stopPropagation());
-      msInp.addEventListener('change', (e) => {
-        e.stopPropagation();
-        const v = Math.max(0, Math.min(9999, Math.round(Number(msInp.value) || 0)));
-        fr.durationMs = v;
-        msInp.value = v > 0 ? String(v) : '';
-      });
-      btn.appendChild(th); btn.appendChild(lb); btn.appendChild(msInp);
+      // 按用户要求移除帧缩略卡左上角序号（1）与底部毫秒数字（如 167），底层 fr.durationMs 仍保留
+      btn.appendChild(th);
       btn.addEventListener('click', () => { commitFloatingSel(false); state.activeFrameIdx = idx; renderAll(); });
       el.framesStrip.appendChild(btn);
     });
@@ -22320,7 +23377,6 @@ ${sceneClosures}
     if (el.brushInput) el.brushInput.value = String(state.brushSize);
     if (el.brushVal) el.brushVal.textContent = `${state.brushSize}px`;
     if (el.shapeSelect) el.shapeSelect.value = state.shape;
-    if (el.clipCheck) el.clipCheck.checked = state.clipShape;
     if (el.nameInput) el.nameInput.value = state.projectName;
     if (el.wInput) el.wInput.value = String(state.width);
     if (el.hInput) el.hInput.value = String(state.height);
@@ -22336,29 +23392,46 @@ ${sceneClosures}
 
   async function renderSavedProjects() {
     if (!el.savedList) return;
-    const list = await dbGetAll();
-    list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    const [permList, draftList] = await Promise.all([permDbGetAll(false), dbGetAll()]);
+    draftList.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    renderPermDropdown();
     el.savedList.innerHTML = '';
-    if (!list.length) {
-      el.savedList.innerHTML = '<div class="pxs-empty-lib">暂无本地像素草稿</div>';
+    if (!permList.length && !draftList.length) {
+      el.savedList.innerHTML = '<div class="pxs-empty-lib">暂无本地像素素材</div>';
       return;
     }
-    list.forEach((p) => {
+    const appendRow = (p, isPerm) => {
       const row = document.createElement('div');
-      row.className = 'pxs-lib-row';
+      row.className = `pxs-lib-row${isPerm ? ' is-perm' : ''}`;
       if (p.thumb) { const im = document.createElement('img'); im.src = p.thumb; row.appendChild(im); }
       const info = document.createElement('div');
       info.className = 'pxs-lib-info';
       info.textContent = `${p.name || '素材'} (${p.width}×${p.height})`;
+      if (isPerm) {
+        const badge = document.createElement('span');
+        badge.className = 'pxs-perm-badge';
+        badge.textContent = '永久';
+        row.appendChild(badge);
+      }
       const loadBtn = document.createElement('button');
       loadBtn.type = 'button'; loadBtn.className = 'pxs-mini-btn accent'; loadBtn.textContent = '载入';
-      loadBtn.addEventListener('click', () => { loadProjectObj(p); toast(`已载入「${p.name}」`); });
+      loadBtn.addEventListener('click', () => { loadProjectObj(p, isPerm); toast(`已载入${isPerm ? '永久素材' : ''}「${p.name}」`); });
       const delBtn = document.createElement('button');
       delBtn.type = 'button'; delBtn.className = 'pxs-mini-btn danger'; delBtn.textContent = '×';
-      delBtn.addEventListener('click', async () => { await dbDelete(p.id); renderSavedProjects(); });
+      delBtn.title = isPerm ? '永久删除此素材（需二次确认）' : '删除此草稿';
+      delBtn.addEventListener('click', async () => {
+        if (isPerm) {
+          confirmDeletePermanentAsset(p);
+        } else {
+          await dbDelete(p.id);
+          renderSavedProjects();
+        }
+      });
       row.appendChild(info); row.appendChild(loadBtn); row.appendChild(delBtn);
       el.savedList.appendChild(row);
-    });
+    };
+    permList.forEach((p) => appendRow(p, true));
+    draftList.forEach((p) => appendRow(p, false));
   }
 
   function renderAll() {
@@ -22387,6 +23460,52 @@ ${sceneClosures}
     return { x: Math.max(0, Math.min(state.width - 1, x)), y: Math.max(0, Math.min(state.height - 1, y)) };
   }
 
+  function syncCustomGuideBar() {
+    if (!el.customGuideBar) return;
+    const hasLines = Array.isArray(state.customGuides) && state.customGuides.length > 0;
+    const show = Boolean(state.customGuideMode || hasLines);
+    el.customGuideBar.classList.toggle('hidden', !show);
+    if (!show) return;
+    if (el.guideHint) {
+      if (state.customGuideMode) {
+        el.guideHint.textContent = state.customGuidePendingPt ? '点第 2 点完成（Shift 锁水平/垂直）' : '点第 1 点开始画参考线';
+      } else {
+        el.guideHint.textContent = `透视线 ${state.customGuides.length} 条`;
+      }
+    }
+    if (el.guideExtendCheck) el.guideExtendCheck.checked = Boolean(state.customGuideExtend);
+    // 画线模式显示「撤线 / 关闭」，退出画线但保留红线时显示「+ 画线 / 清线」，避免「清线」与「关闭」并列重复
+    if (el.guideModeBtn) {
+      el.guideModeBtn.textContent = state.customGuideMode ? '关闭' : '+ 画线';
+      el.guideModeBtn.classList.toggle('active', state.customGuideMode);
+      el.guideModeBtn.classList.toggle('hidden', false);
+    }
+    if (el.guideUndoBtn) {
+      const canUndo = hasLines || Boolean(state.customGuidePendingPt);
+      el.guideUndoBtn.classList.toggle('hidden', !state.customGuideMode || !canUndo);
+      el.guideUndoBtn.disabled = !canUndo;
+    }
+    if (el.guideClearBtn) {
+      el.guideClearBtn.classList.toggle('hidden', state.customGuideMode || !hasLines);
+      el.guideClearBtn.disabled = !hasLines && !state.customGuidePendingPt;
+    }
+  }
+
+  function pointerToGridPoint(e) {
+    const rect = el.canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return { x: 0, y: 0 };
+    const x = Math.round(((e.clientX - rect.left) / rect.width) * state.width);
+    const y = Math.round(((e.clientY - rect.top) / rect.height) * state.height);
+    return { x: Math.max(0, Math.min(state.width, x)), y: Math.max(0, Math.min(state.height, y)) };
+  }
+
+  function snapLineSecondPoint(p1, p2, shiftHeld) {
+    if (!shiftHeld || !p1) return p2;
+    const dx = Math.abs(p2.x - p1.x);
+    const dy = Math.abs(p2.y - p1.y);
+    return dx >= dy ? { x: p2.x, y: p1.y } : { x: p1.x, y: p2.y };
+  }
+
   function onCanvasPointerDown(e) {
     if (e.button === 1 || spaceHeld || (e.button === 0 && state.tool === 'pan')) {
       panDragging = true;
@@ -22396,6 +23515,30 @@ ${sceneClosures}
       return;
     }
     if (e.button === 2) return;
+    if (state.customGuideMode) {
+      const gp = pointerToGridPoint(e);
+      if (!state.customGuidePendingPt) {
+        state.customGuidePendingPt = gp;
+        state.customGuideHoverPt = gp;
+      } else {
+        const p2 = snapLineSecondPoint(state.customGuidePendingPt, gp, e.shiftKey);
+        if (p2.x !== state.customGuidePendingPt.x || p2.y !== state.customGuidePendingPt.y) {
+          state.customGuides.push({
+            x1: state.customGuidePendingPt.x,
+            y1: state.customGuidePendingPt.y,
+            x2: p2.x,
+            y2: p2.y,
+            extend: Boolean(state.customGuideExtend),
+          });
+          toast(`已添加第 ${state.customGuides.length} 条参考线（可继续两点画线，或点「关闭」退出画线模式）`);
+        }
+        state.customGuidePendingPt = null;
+        state.customGuideHoverPt = null;
+      }
+      syncCustomGuideBar();
+      renderOverlaySvg();
+      return;
+    }
     if ((state.ref.moveMode || e.altKey) && state.ref.img) {
       refDragging = true;
       refDragStart = { x: e.clientX, y: e.clientY, rx: state.ref.x, ry: state.ref.y };
@@ -22426,7 +23569,7 @@ ${sceneClosures}
     }
     commitFloatingSel(true);
     if (state.tool === 'picker') {
-      const comp = composeFrameRgba(state.activeFrameIdx, false);
+      const comp = composeFrameRgba(state.activeFrameIdx, state.shape !== 'rect');
       const i = (pt.y * state.width + pt.x) * 4;
       if (comp[i + 3] > 0) setColor(rgbaToHex(comp[i], comp[i + 1], comp[i + 2]));
       state.tool = 'pencil';
@@ -22480,6 +23623,13 @@ ${sceneClosures}
       if (el.refXInput) el.refXInput.value = String(state.ref.x);
       if (el.refYInput) el.refYInput.value = String(state.ref.y);
       applyRefLayerStyle();
+      return;
+    }
+    if (state.customGuideMode && state.customGuidePendingPt && el.canvas) {
+      const gp = pointerToGridPoint(e);
+      state.customGuideHoverPt = snapLineSecondPoint(state.customGuidePendingPt, gp, e.shiftKey);
+      if (el.coordBadge) el.coordBadge.textContent = `${state.customGuideHoverPt.x}, ${state.customGuideHoverPt.y}`;
+      renderOverlaySvg();
       return;
     }
     if (!drawing || !el.canvas) return;
@@ -22609,6 +23759,22 @@ ${sceneClosures}
     state.showGrid = false;
     state.sel = null;
     state.floatingSel = null;
+    state.customGuides = (state.customGuides || [])
+      .map((ln) => ({
+        ...ln,
+        x1: Math.max(0, Math.min(nw, ln.x1)),
+        y1: Math.max(0, Math.min(nh, ln.y1)),
+        x2: Math.max(0, Math.min(nw, ln.x2)),
+        y2: Math.max(0, Math.min(nh, ln.y2)),
+      }))
+      .filter((ln) => ln.x1 !== ln.x2 || ln.y1 !== ln.y2);
+    if (state.customGuidePendingPt) {
+      state.customGuidePendingPt = {
+        x: Math.max(0, Math.min(nw, state.customGuidePendingPt.x)),
+        y: Math.max(0, Math.min(nh, state.customGuidePendingPt.y)),
+      };
+    }
+    syncCustomGuideBar();
     brushStampMap.clear();
     fitZoom();
     pushHistory('struct');
@@ -22628,7 +23794,18 @@ ${sceneClosures}
             <span class="pxs-logo">px</span>
             <strong>Pixel Studio</strong>
             <span class="pxs-sub-pill">离线像素画板 · Mac/Win 零外网</span>
-            <input type="text" id="pxsNameInput" class="pxs-name-input" value="未命名像素素材" spellcheck="false" />
+            <!-- 按用户要求：保留顶部取名框，旁边加倒三角 ▾ 直接选永久保留素材继续编辑，右侧小 × 二次确认删除 -->
+            <div class="pxs-name-combo" id="pxsNameCombo">
+              <input type="text" id="pxsNameInput" class="pxs-name-input" value="未命名像素素材" spellcheck="false" />
+              <button type="button" id="pxsPermDropdownBtn" class="pxs-perm-dd-btn" title="选择永久保留的本地素材（点击继续编辑）" aria-haspopup="listbox" aria-expanded="false">▾</button>
+              <div id="pxsPermDropdown" class="pxs-perm-dropdown hidden" role="listbox" aria-label="永久保留的本地素材">
+                <div class="pxs-perm-dd-head">
+                  <span>永久保留的本地素材</span>
+                  <span id="pxsPermDropdownCount">0</span>
+                </div>
+                <div class="pxs-perm-dd-list" id="pxsPermDropdownList"></div>
+              </div>
+            </div>
           </div>
           <div class="pxs-topbar-actions">
             <button type="button" class="pxs-btn" id="pxsUndoBtn" title="撤销 (⌘Z / Ctrl+Z)">↶</button>
@@ -22655,20 +23832,49 @@ ${sceneClosures}
             <select id="pxsSizePreset" class="pxs-select" title="画布尺寸预设">
               ${SIZE_PRESETS.map(([w, h, lbl]) => `<option value="${w}x${h}">${lbl}</option>`).join('')}
             </select>
+            <!-- 仅在启用或已有自定义两点透视参考线时显示，平时零干扰 -->
+            <div class="pxs-custom-guide-bar hidden" id="pxsCustomGuideBar">
+              <span class="pxs-guide-hint" id="pxsGuideHint">点第 1 点开始</span>
+              <label class="pxs-check" title="将两点连线延长至整个画布边缘，方便检查透视灭点"><input type="checkbox" id="pxsGuideExtendCheck" checked /><span>延长</span></label>
+              <button type="button" class="pxs-btn sm" id="pxsGuideModeBtn" title="关闭画线模式并返回画笔（已画红线保留显示）">关闭</button>
+              <button type="button" class="pxs-btn sm" id="pxsGuideUndoBtn" title="撤销上一条自定义参考线">撤线</button>
+              <button type="button" class="pxs-btn sm danger" id="pxsGuideClearBtn" title="清除全部自定义参考线">清线</button>
+            </div>
             <input type="number" id="pxsWInput" class="pxs-num" min="4" max="640" value="32" />
             <span class="pxs-muted">×</span>
             <input type="number" id="pxsHInput" class="pxs-num" min="4" max="640" value="32" />
-            <select id="pxsResizeMode" class="pxs-select sm" title="调整尺寸方式">
-              <option value="crop">左上裁切</option>
-              <option value="center">居中锚点</option>
-              <option value="scale">像素缩放</option>
-            </select>
+            <!-- 按用户要求移除「改尺寸」左侧模式下拉（#pxsResizeMode，默认保留左上锚点不缩放像素），勿加回 -->
             <button type="button" class="pxs-btn sm" id="pxsResizeBtn">改尺寸</button>
-            <select id="pxsSheetGuide" class="pxs-select sm" title="行走图/序列帧切格辅助线">
-              <option value="0x0">无切格</option>
-              <option value="3x4">3×4 行走图</option>
-              <option value="4x4">4×4 行走图</option>
-              <option value="4x1">4×1 帧条</option>
+            <span class="pxs-muted">添加参考线</span>
+            <select id="pxsSheetGuide" class="pxs-select sm" title="添加横平竖直参考线或自定义两点透视参考线（仅作辅助显示，不会导出到图片）">
+              <option value="none">无参考线</option>
+              <option value="custom_line">✦ 自定义两点线（查透视）</option>
+              <optgroup label="行走图 / 序列帧">
+                <option value="3x4">3×4 行走图</option>
+                <option value="4x4">4×4 行走图</option>
+                <option value="4x1">4×1 帧条</option>
+                <option value="6x1">6×1 帧条</option>
+                <option value="8x1">8×1 帧条</option>
+                <option value="2x2">2×2 四格图</option>
+                <option value="3x3">3×3 九宫格</option>
+                <option value="4x2">4×2 八格图</option>
+              </optgroup>
+              <optgroup label="构图与人物比例">
+                <option value="center_cross">十字中心线</option>
+                <option value="quarters">四分网格 (1/4)</option>
+                <option value="thirds_h">水平三分线</option>
+                <option value="thirds_v">垂直三分线</option>
+                <option value="head_body">头身比例线</option>
+                <option value="golden">黄金分割线</option>
+                <option value="safe_margin">安全边距 (10%)</option>
+              </optgroup>
+              <optgroup label="地图 / 瓦片网格">
+                <option value="tile_4">4px 像素格</option>
+                <option value="tile_8">8px 瓦片网格</option>
+                <option value="tile_16">16px 瓦片网格</option>
+                <option value="tile_32">32px 瓦片网格</option>
+                <option value="tile_8_16">双线大格 (8/16)</option>
+              </optgroup>
             </select>
           </div>
           <div class="pxs-group">
@@ -22676,8 +23882,7 @@ ${sceneClosures}
             <select id="pxsShapeSelect" class="pxs-select" title="同步 RPG px 场景形状">
               ${Object.entries(SHAPE_LABELS).map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join('')}
             </select>
-            <button type="button" class="pxs-btn sm" id="pxsSyncSceneBtn" title="同步当前编辑场景的宽×高与房间形状">同步场景</button>
-            <label class="pxs-check"><input type="checkbox" id="pxsClipCheck" checked /><span>裁切形状</span></label>
+            <!-- 按用户要求移除「同步场景」按钮（#pxsSyncSceneBtn）与「裁切形状」复选框，勿加回 -->
           </div>
           <div class="pxs-group">
             <button type="button" class="pxs-btn sm" id="pxsExportPngBtn">导出 PNG</button>
@@ -22725,12 +23930,14 @@ ${sceneClosures}
             <div class="pxs-viewport" id="pxsViewport">
               <div class="pxs-stage-wrap" id="pxsStageWrap">
                 <canvas id="pxsTileCanvas" class="pxs-tile-cv hidden"></canvas>
-                <canvas id="pxsCheckerCanvas" class="pxs-layer-cv pxs-checker-cv"></canvas>
-                <img id="pxsRefImg" class="pxs-ref-img hidden" alt="" draggable="false" />
-                <canvas id="pxsOnionCanvas" class="pxs-layer-cv pxs-onion-cv"></canvas>
-                <canvas id="pxsCanvas" class="pxs-canvas"></canvas>
-                <svg id="pxsOverlaySvg" class="pxs-overlay-svg" preserveAspectRatio="none"></svg>
+                <div id="pxsShapeClipBox" style="position:absolute;inset:0;overflow:hidden;">
+                  <canvas id="pxsCheckerCanvas" class="pxs-layer-cv pxs-checker-cv"></canvas>
+                  <img id="pxsRefImg" class="pxs-ref-img hidden" alt="" draggable="false" />
+                  <canvas id="pxsOnionCanvas" class="pxs-layer-cv pxs-onion-cv"></canvas>
+                  <canvas id="pxsCanvas" class="pxs-canvas"></canvas>
+                </div>
               </div>
+              <svg id="pxsOverlaySvg" class="pxs-overlay-svg" preserveAspectRatio="none"></svg>
             </div>
             <div class="pxs-timeline">
               <div class="pxs-tl-controls">
@@ -22768,9 +23975,10 @@ ${sceneClosures}
           <!-- Right Inspector (Preview, Palette, Layers, Saved Library) -->
           <div class="pxs-right-col">
             <div class="pxs-panel">
-              <div class="pxs-panel-title">动画预览 & 全局预览 & 笔刷</div>
+              <div class="pxs-panel-title">笔刷与颜色</div>
               <div class="pxs-preview-row">
-                <div class="pxs-preview-thumbs">
+                <!-- 按用户要求隐藏「动画预览」与「全局预览」（保留 DOM ID 不删除，勿默认重新显示） -->
+                <div class="pxs-preview-thumbs hidden" hidden aria-hidden="true">
                   <canvas id="pxsPreviewCanvas" class="pxs-preview-cv" width="88" height="88" title="当前动画预览"></canvas>
                   <button type="button" class="pxs-scene-mini-btn" id="pxsOpenGlobalBtn" title="打开场景全局预览：查看当前绘画在场景中的样子并调整节点位置">
                     <canvas id="pxsSceneMiniCanvas" class="pxs-scene-mini-cv" width="96" height="54"></canvas>
@@ -22850,6 +24058,11 @@ ${sceneClosures}
         <div class="pxs-confirm-card">
           <div class="pxs-confirm-title" id="pxsConfirmTitle">确认保存？</div>
           <div class="pxs-confirm-desc" id="pxsConfirmDesc"></div>
+          <!-- 按用户要求：保存时可勾选「作为不被清除的本地素材」，清除制作层进度也不会被删除 -->
+          <label class="pxs-check pxs-confirm-perm-row hidden" id="pxsConfirmPermWrap">
+            <input type="checkbox" id="pxsConfirmPermCheck" />
+            <span>作为不被清除的本地素材（清除进度也不会删除）</span>
+          </label>
           <div class="pxs-confirm-actions">
             <button type="button" class="pxs-btn sm" id="pxsConfirmCancelBtn">取消</button>
             <button type="button" class="pxs-btn sm primary" id="pxsConfirmOkBtn">确认保存</button>
@@ -22874,7 +24087,12 @@ ${sceneClosures}
     el = {
       backdrop: bd,
       modal: bd.querySelector('.pxs-modal'),
+      nameCombo: bd.querySelector('#pxsNameCombo'),
       nameInput: bd.querySelector('#pxsNameInput'),
+      permDropdownBtn: bd.querySelector('#pxsPermDropdownBtn'),
+      permDropdown: bd.querySelector('#pxsPermDropdown'),
+      permDropdownList: bd.querySelector('#pxsPermDropdownList'),
+      permDropdownCount: bd.querySelector('#pxsPermDropdownCount'),
       undoBtn: bd.querySelector('#pxsUndoBtn'),
       redoBtn: bd.querySelector('#pxsRedoBtn'),
       settingsBtn: bd.querySelector('#pxsSettingsBtn'),
@@ -22886,12 +24104,17 @@ ${sceneClosures}
       sizePreset: bd.querySelector('#pxsSizePreset'),
       wInput: bd.querySelector('#pxsWInput'),
       hInput: bd.querySelector('#pxsHInput'),
-      resizeMode: bd.querySelector('#pxsResizeMode'),
+      resizeMode: null,
       resizeBtn: bd.querySelector('#pxsResizeBtn'),
       sheetGuide: bd.querySelector('#pxsSheetGuide'),
+      customGuideBar: bd.querySelector('#pxsCustomGuideBar'),
+      guideHint: bd.querySelector('#pxsGuideHint'),
+      guideExtendCheck: bd.querySelector('#pxsGuideExtendCheck'),
+      guideModeBtn: bd.querySelector('#pxsGuideModeBtn'),
+      guideUndoBtn: bd.querySelector('#pxsGuideUndoBtn'),
+      guideClearBtn: bd.querySelector('#pxsGuideClearBtn'),
       shapeSelect: bd.querySelector('#pxsShapeSelect'),
-      syncSceneBtn: bd.querySelector('#pxsSyncSceneBtn'),
-      clipCheck: bd.querySelector('#pxsClipCheck'),
+      syncSceneBtn: null,
       exportPngBtn: bd.querySelector('#pxsExportPngBtn'),
       exportSheetBtn: bd.querySelector('#pxsExportSheetBtn'),
       exportGifBtn: bd.querySelector('#pxsExportGifBtn'),
@@ -22912,6 +24135,7 @@ ${sceneClosures}
       clearBtn: bd.querySelector('#pxsClearBtn'),
       viewport: bd.querySelector('#pxsViewport'),
       stageWrap: bd.querySelector('#pxsStageWrap'),
+      shapeClipBox: bd.querySelector('#pxsShapeClipBox'),
       checkerCanvas: bd.querySelector('#pxsCheckerCanvas'),
       refImg: bd.querySelector('#pxsRefImg'),
       onionCanvas: bd.querySelector('#pxsOnionCanvas'),
@@ -22941,6 +24165,8 @@ ${sceneClosures}
       confirmBackdrop: bd.querySelector('#pxsConfirmBackdrop'),
       confirmTitle: bd.querySelector('#pxsConfirmTitle'),
       confirmDesc: bd.querySelector('#pxsConfirmDesc'),
+      confirmPermWrap: bd.querySelector('#pxsConfirmPermWrap'),
+      confirmPermCheck: bd.querySelector('#pxsConfirmPermCheck'),
       confirmCancelBtn: bd.querySelector('#pxsConfirmCancelBtn'),
       confirmOkBtn: bd.querySelector('#pxsConfirmOkBtn'),
       globalBackdrop: bd.querySelector('#pxsGlobalBackdrop'),
@@ -22984,7 +24210,32 @@ ${sceneClosures}
     el.undoBtn.addEventListener('click', undo);
     el.redoBtn.addEventListener('click', redo);
     el.nameInput.addEventListener('input', () => { state.projectName = el.nameInput.value; });
+    el.permDropdownBtn?.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const willOpen = el.permDropdown?.classList.contains('hidden');
+      if (willOpen) {
+        await permDbGetAll(true);
+        renderPermDropdown();
+        el.permDropdown?.classList.remove('hidden');
+        el.permDropdownBtn?.setAttribute('aria-expanded', 'true');
+      } else {
+        closePermDropdown();
+      }
+    });
+    bd.addEventListener('pointerdown', (e) => {
+      if (el.permDropdown && !el.permDropdown.classList.contains('hidden') && !el.nameCombo?.contains(e.target)) {
+        closePermDropdown();
+      }
+    });
     el.canvas.addEventListener('pointerdown', onCanvasPointerDown);
+    el.stageWrap?.addEventListener('pointerdown', (e) => {
+      if (state.customGuideMode && e.target !== el.canvas) onCanvasPointerDown(e);
+    });
+    if (typeof ResizeObserver !== 'undefined' && el.viewport) {
+      new ResizeObserver(() => {
+        if (state.open) renderOverlaySvg();
+      }).observe(el.viewport);
+    }
     el.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     let canvasRaf = 0;
     const scheduleCanvasRender = () => {
@@ -23081,6 +24332,13 @@ ${sceneClosures}
       b.addEventListener('click', () => {
         if (b.dataset.pxsTool !== 'select') commitFloatingSel(true);
         state.tool = b.dataset.pxsTool;
+        if (state.customGuideMode) {
+          state.customGuideMode = false;
+          state.customGuidePendingPt = null;
+          state.customGuideHoverPt = null;
+          syncCustomGuideBar();
+          renderOverlaySvg();
+        }
         renderToolStates();
       });
     });
@@ -23160,7 +24418,7 @@ ${sceneClosures}
       toast(`已收藏颜色 ${hex.toUpperCase()}`);
     });
     el.extractPalBtn?.addEventListener('click', () => {
-      const comp = composeFrameRgba(state.activeFrameIdx, false);
+      const comp = composeFrameRgba(state.activeFrameIdx, state.shape !== 'rect');
       const found = [];
       const seen = new Set();
       for (let i = 0; i < comp.length && found.length < 48; i += 4) {
@@ -23187,20 +24445,60 @@ ${sceneClosures}
       applyRecommendedBrush(true);
     });
     el.sheetGuide?.addEventListener('change', () => {
-      const [c, r] = String(el.sheetGuide.value || '0x0').split('x').map(Number);
-      state.sheetCols = c || 0; state.sheetRows = r || 0;
+      const val = String(el.sheetGuide.value || 'none');
+      if (val === 'custom_line') {
+        state.customGuideMode = true;
+        state.customGuidePendingPt = null;
+        state.customGuideHoverPt = null;
+        el.sheetGuide.value = state.guideType || 'none';
+        syncCustomGuideBar();
+        renderOverlaySvg();
+        toast('点击画布任意两点即可画参考线（默认延长检查透视；Shift 锁水平/垂直）');
+        return;
+      }
+      state.guideType = val;
+      const m = val.match(/^(\d+)x(\d+)$/);
+      if (m) {
+        state.sheetCols = Number(m[1]) || 0;
+        state.sheetRows = Number(m[2]) || 0;
+      } else {
+        state.sheetCols = 0;
+        state.sheetRows = 0;
+      }
       renderCanvas(); renderMiniPreview();
     });
-    el.shapeSelect.addEventListener('change', () => { state.shape = el.shapeSelect.value; renderCanvas(); renderMiniPreview(); });
-    el.clipCheck.addEventListener('change', () => { state.clipShape = el.clipCheck.checked; renderCanvas(); });
-    el.syncSceneBtn.addEventListener('click', () => {
-      const info = window.StudioLauncher?.getActiveSceneShapeInfo?.();
-      if (!info) { toast('未检测到当前场景'); return; }
-      state.shape = info.roomShape || 'rect';
-      state.customPoly = info.roomPolygon || null;
-      resizeCanvasKeep(info.roomW || 320, info.roomH || 180);
-      toast(`已同步场景：${info.roomW}×${info.roomH} (${SHAPE_LABELS[state.shape] || state.shape})`);
+    el.guideExtendCheck?.addEventListener('change', () => {
+      state.customGuideExtend = Boolean(el.guideExtendCheck.checked);
+      (state.customGuides || []).forEach((ln) => { ln.extend = state.customGuideExtend; });
+      renderOverlaySvg();
     });
+    el.guideModeBtn?.addEventListener('click', () => {
+      state.customGuideMode = !state.customGuideMode;
+      state.customGuidePendingPt = null;
+      state.customGuideHoverPt = null;
+      syncCustomGuideBar();
+      renderOverlaySvg();
+    });
+    el.guideUndoBtn?.addEventListener('click', () => {
+      if (state.customGuidePendingPt) {
+        state.customGuidePendingPt = null;
+        state.customGuideHoverPt = null;
+      } else if (state.customGuides.length > 0) {
+        state.customGuides.pop();
+      }
+      syncCustomGuideBar();
+      renderOverlaySvg();
+    });
+    el.guideClearBtn?.addEventListener('click', () => {
+      state.customGuides = [];
+      state.customGuidePendingPt = null;
+      state.customGuideHoverPt = null;
+      state.customGuideMode = false;
+      syncCustomGuideBar();
+      renderOverlaySvg();
+      toast('已清空全部自定义参考线');
+    });
+    el.shapeSelect.addEventListener('change', () => { state.shape = el.shapeSelect.value; renderCanvas(); renderMiniPreview(); });
     el.zoomFitBtn.addEventListener('click', () => { fitZoom(); renderCanvas(); });
     el.addLayerBtn.addEventListener('click', () => {
       commitFloatingSel(false);
@@ -23412,22 +24710,38 @@ ${sceneClosures}
 
     el.saveLocalBtn.addEventListener('click', () => {
       showConfirm(
-        '确认保存到本地草稿库？',
-        `将把「${state.projectName || '像素素材'}」（${state.width}×${state.height} · ${state.frames.length} 帧）写入本地浏览器草稿库。`,
-        async () => {
+        '确认保存到本地素材库？',
+        `将把「${state.projectName || '像素素材'}」（${state.width}×${state.height} · ${state.frames.length} 帧）保存到本地。`,
+        async (res) => {
           const proj = serializeProject();
-          state.projectId = proj.id;
-          await dbPut(proj);
-          await renderSavedProjects();
-          toast(`已保存到本地草稿库：「${proj.name}」`);
-        }
+          if (res?.savePermanent) {
+            const { saved, createdNew, ok } = await savePermanentWithNameGuard(proj);
+            await renderSavedProjects();
+            if (ok) {
+              toast(createdNew
+                ? `已另存为新永久素材：「${saved.name}」`
+                : `已保存为不被清除的永久素材：「${saved.name}」`);
+            }
+          } else {
+            const inPerm = permAssetsCache.some((x) => x.id === proj.id);
+            const draftProj = inPerm ? { ...proj, id: uid('pxp'), isPermanent: false } : { ...proj, isPermanent: false };
+            state.projectId = draftProj.id;
+            state.isPermanent = false;
+            await dbPut(draftProj);
+            await renderSavedProjects();
+            toast(`已保存到本地草稿库：「${draftProj.name}」`);
+          }
+        },
+        { showPermOption: true, defaultPerm: Boolean(state.isPermanent), okLabel: '确认保存' }
       );
     });
     el.confirmCancelBtn.addEventListener('click', () => { confirmPendingAction = null; el.confirmBackdrop.classList.add('hidden'); });
     el.confirmOkBtn.addEventListener('click', async () => {
-      const fn = confirmPendingAction; confirmPendingAction = null;
+      const fn = confirmPendingAction;
+      const savePermanent = Boolean(el.confirmPermCheck?.checked);
+      confirmPendingAction = null;
       el.confirmBackdrop.classList.add('hidden');
-      if (fn) await fn();
+      if (fn) await fn({ savePermanent });
     });
     el.openGlobalBtn.addEventListener('click', openGlobalPreview);
     el.globalCloseBtn.addEventListener('click', () => { el.globalBackdrop.classList.add('hidden'); globalDragState = null; renderSceneMiniPreview(); });
@@ -23498,7 +24812,14 @@ ${sceneClosures}
       showConfirm(
         '确认写入并覆盖当前素材？',
         `将把「${state.projectName || '像素素材'}」（${state.width}×${state.height} · ${state.frames.length} 帧）写入「${state.targetLabel || '当前场景物体'}」。`,
-        () => applyToTarget()
+        async (res) => {
+          if (res?.savePermanent) {
+            const proj = serializeProject();
+            await savePermanentWithNameGuard(proj);
+          }
+          await applyToTarget();
+        },
+        { showPermOption: true, defaultPerm: Boolean(state.isPermanent), okLabel: '确认写入' }
       );
     });
 
@@ -23506,6 +24827,7 @@ ${sceneClosures}
     window.addEventListener('pointerup', onWindowPointerUp);
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('keyup', (e) => { if (e.code === 'Space') spaceHeld = false; });
+    window.addEventListener('blur', () => { spaceHeld = false; });
   }
 
   async function importFramesList(framesList, forceW = 0, forceH = 0) {
@@ -23557,9 +24879,16 @@ ${sceneClosures}
       el.playBtn.textContent = '⏸ 停止';
       const stepFrame = () => {
         if (!state.playing) return;
-        const fr = state.frames[animPreviewFrame % state.frames.length];
+        const idx = animPreviewFrame % Math.max(1, state.frames.length);
+        const fr = state.frames[idx];
         const delay = fr && fr.durationMs > 0 ? Math.max(40, fr.durationMs) : Math.max(40, Math.round(1000 / Math.max(1, state.fps)));
-        renderMiniPreview();
+        if (isPreviewThumbsVisible()) {
+          renderMiniPreview();
+        } else if (state.frames.length > 1) {
+          state.activeFrameIdx = idx;
+          renderCanvas();
+          el.framesStrip?.querySelectorAll('.pxs-frame-cell').forEach((c, i) => c.classList.toggle('active', i === idx));
+        }
         const total = (state.sheetCols > 1 && state.sheetRows > 1 && state.frames.length === 1) ? (state.sheetCols * state.sheetRows) : state.frames.length;
         state.playTimer = setTimeout(() => {
           animPreviewFrame = (animPreviewFrame + 1) % Math.max(1, total);
@@ -23569,7 +24898,8 @@ ${sceneClosures}
       stepFrame();
     } else {
       el.playBtn.textContent = '▶ 播放';
-      renderMiniPreview();
+      if (isPreviewThumbsVisible()) renderMiniPreview();
+      else renderCanvas();
     }
   }
 
@@ -23668,8 +24998,21 @@ ${sceneClosures}
     }
     if (e.code === 'Space') { spaceHeld = true; return; }
     if (e.key === 'Escape') {
+      if (el.settingsPopover && !el.settingsPopover.classList.contains('hidden')) { el.settingsPopover.classList.add('hidden'); return; }
       if (el.confirmBackdrop && !el.confirmBackdrop.classList.contains('hidden')) { confirmPendingAction = null; el.confirmBackdrop.classList.add('hidden'); return; }
       if (el.globalBackdrop && !el.globalBackdrop.classList.contains('hidden')) { el.globalBackdrop.classList.add('hidden'); globalDragState = null; renderSceneMiniPreview(); return; }
+      if (el.permDropdown && !el.permDropdown.classList.contains('hidden')) { closePermDropdown(); return; }
+      if (state.customGuideMode) {
+        if (state.customGuidePendingPt) {
+          state.customGuidePendingPt = null;
+          state.customGuideHoverPt = null;
+        } else {
+          state.customGuideMode = false;
+        }
+        syncCustomGuideBar();
+        renderOverlaySvg();
+        return;
+      }
       if (state.sel || state.floatingSel) { commitFloatingSel(true); state.sel = null; renderAll(); return; }
       close();
       return;
@@ -23691,7 +25034,18 @@ ${sceneClosures}
     }
     const k = e.key.toLowerCase();
     const map = { b: 'pencil', m: 'select', h: 'pan', e: 'eraser', g: 'fill', k: 'replace', i: 'picker', d: 'dither', l: 'line', r: 'rect', o: 'ellipse' };
-    if (map[k]) { if (map[k] !== 'select') commitFloatingSel(true); state.tool = map[k]; renderToolStates(); }
+    if (map[k]) {
+      if (map[k] !== 'select') commitFloatingSel(true);
+      state.tool = map[k];
+      if (state.customGuideMode) {
+        state.customGuideMode = false;
+        state.customGuidePendingPt = null;
+        state.customGuideHoverPt = null;
+        syncCustomGuideBar();
+        renderOverlaySvg();
+      }
+      renderToolStates();
+    }
     else if (k === 'p') { state.pixelPerfect = !state.pixelPerfect; renderToolStates(); }
     else if (k === 't') { state.tileMode = !state.tileMode; renderToolStates(); renderCanvas(); }
     else if (k === 'x') { state.mirrorX = !state.mirrorX; renderToolStates(); renderCanvas(); }
@@ -23744,7 +25098,7 @@ ${sceneClosures}
       switch (cmd.op) {
         case 'resize': resizeCanvasKeep(cmd.w, cmd.h); break;
         case 'shape': state.shape = cmd.type || 'rect'; state.customPoly = cmd.polygon || null; break;
-        case 'clip': state.clipShape = cmd.value !== false; break;
+        case 'clip': state.clipShape = cmd.value !== false; state._forceNoClip = cmd.value === false; break;
         case 'color': setColor(cmd.hex || '#a855f7'); break;
         case 'brush': state.brushSize = Math.max(1, Math.min(8, Number(cmd.size) || 1)); break;
         case 'mirror': state.mirrorX = Boolean(cmd.x); state.mirrorY = Boolean(cmd.y); break;
@@ -23786,6 +25140,9 @@ ${sceneClosures}
 
   function open(opts = {}) {
     ensureMounted();
+    togglePlay(false);
+    const myOpenSeq = ++openSessionSeq;
+    state._forceNoClip = false;
     state.onApply = typeof opts.onApply === 'function' ? opts.onApply : null;
     state.onMoveTarget = typeof opts.onMoveTarget === 'function' ? opts.onMoveTarget : null;
     state.targetLabel = opts.targetLabel || '';
@@ -23794,9 +25151,10 @@ ${sceneClosures}
     state.previewMode = opts.previewMode || 'prop';
     state.sheetCols = Number(opts.sheetCols) || 0;
     state.sheetRows = Number(opts.sheetRows) || 0;
+    const gv = (state.sheetCols > 1 || state.sheetRows > 1) ? `${state.sheetCols}x${state.sheetRows}` : 'none';
+    state.guideType = gv;
     if (el.sheetGuide) {
-      const gv = `${state.sheetCols}x${state.sheetRows}`;
-      el.sheetGuide.value = [...el.sheetGuide.options].some((o) => o.value === gv) ? gv : '0x0';
+      el.sheetGuide.value = [...el.sheetGuide.options].some((o) => o.value === gv) ? gv : 'none';
     }
     brushStampMap.clear();
     strokeEraserMode = false;
@@ -23805,6 +25163,13 @@ ${sceneClosures}
     if (el.refMoveBtn) el.refMoveBtn.classList.remove('active');
     if (el.refVisibleCheck) el.refVisibleCheck.checked = false;
     el.settingsPopover?.classList.add('hidden');
+    closePermDropdown();
+    state.customGuides = [];
+    state.customGuideMode = false;
+    state.customGuidePendingPt = null;
+    state.customGuideHoverPt = null;
+    state.customGuideExtend = true;
+    syncCustomGuideBar();
     resetProject(opts.width || 32, opts.height || 32, opts.title || '未命名像素素材', opts.shape || 'rect', opts.customPoly || null);
     state.fps = Math.max(1, Math.min(24, Math.round(Number(opts.fps) || 6)));
     if (el.fpsInput) el.fpsInput.value = String(state.fps);
@@ -23830,18 +25195,29 @@ ${sceneClosures}
     el.backdrop.classList.remove('hidden');
     if (Array.isArray(opts.frames) && opts.frames.length > 0) {
       importFramesList(opts.frames, opts.autoFitImageSize ? 0 : (opts.width || 0), opts.autoFitImageSize ? 0 : (opts.height || 0)).then(() => {
+        if (!state.open || myOpenSeq !== openSessionSeq) return;
         fitZoom(); renderAll(); renderSavedProjects(); renderSceneMiniPreview();
       });
     } else if (opts.imageUrl) {
-      importImageToActiveLayer(opts.imageUrl, Boolean(opts.autoFitImageSize)).then(() => { fitZoom(); renderAll(); renderSavedProjects(); renderSceneMiniPreview(); });
+      importImageToActiveLayer(opts.imageUrl, Boolean(opts.autoFitImageSize), myOpenSeq).then(() => {
+        if (!state.open || myOpenSeq !== openSessionSeq) return;
+        fitZoom(); renderAll(); renderSavedProjects(); renderSceneMiniPreview();
+      });
     } else {
-      requestAnimationFrame(() => { fitZoom(); renderAll(); renderSavedProjects(); renderSceneMiniPreview(); });
+      requestAnimationFrame(() => {
+        if (!state.open || myOpenSeq !== openSessionSeq) return;
+        fitZoom(); renderAll(); renderSavedProjects(); renderSceneMiniPreview();
+      });
     }
   }
 
   function close() {
     if (!el.backdrop) return;
     el.settingsPopover?.classList.add('hidden');
+    closePermDropdown();
+    state.customGuideMode = false;
+    state.customGuidePendingPt = null;
+    state.customGuideHoverPt = null;
     strokeEraserMode = false;
     togglePlay(false);
     state.open = false;
@@ -24021,7 +25397,26 @@ ${sceneClosures}
     SHAPE_LABELS,
     SIZE_PRESETS,
     encodeGif89a,
+    listPermanentAssets: (forceRefresh = false) => permDbGetAll(forceRefresh),
+    getPermanentAsset: async (id) => {
+      const all = await permDbGetAll(false);
+      return all.find((x) => x.id === id) || null;
+    },
+    savePermanentAsset: async (proj) => permDbPut(proj),
+    deletePermanentAsset: async (id) => permDbDelete(id),
+    exportPermanentAssetImage: async (id) => {
+      const all = await permDbGetAll(false);
+      const found = all.find((x) => x.id === id);
+      return found ? renderProjectToCompositeImage(found) : null;
+    },
   };
+
+  // Preload permanent assets quietly so Game Maker dropdowns (e.g. hero preset) list them immediately
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => { permDbGetAll(true).then(() => notifyPermAssetsChanged()); }, { once: true });
+  } else {
+    setTimeout(() => { permDbGetAll(true).then(() => notifyPermAssetsChanged()); }, 0);
+  }
 })();
 
 </script>
@@ -24916,7 +26311,7 @@ ${sceneClosures}
     }
   }
 
-  function switchCreationLayer(targetIdOrIndex) {
+  function switchCreationLayer(targetIdOrIndex, opts = {}) {
     let target = storyLayers.find((l) => l.id === targetIdOrIndex);
     if (!target && typeof targetIdOrIndex === 'number') {
       target = storyLayers.find((l) => l.index === targetIdOrIndex) || storyLayers[targetIdOrIndex - 1];
@@ -24953,7 +26348,7 @@ ${sceneClosures}
       pushHistory();
     }
     renderCreationLayerUi();
-    renderAll();
+    renderAll(opts.skipNotify ? { skipNotify: true } : undefined);
     const savedView = layerViews.get(activeLayerId);
     if (savedView) {
       view = { ...savedView };
@@ -24963,7 +26358,7 @@ ${sceneClosures}
     }
     updateUndoRedoButtons();
     setSaveBadge(target.dirty ? 'saving' : 'saved', target.dirty ? '未单独保存' : '已保存');
-    scheduleSave();
+    if (!opts.skipSave) scheduleSave();
     return true;
   }
 
@@ -25030,6 +26425,9 @@ ${sceneClosures}
       historyIndex = savedHist ? savedHist.historyIndex : -1;
       if (history.length === 0) pushHistory();
     }
+    const deletedCharIds = new Set((removed.nodes || []).filter((n) => n && n.kind === 'character').map((n) => n.id));
+    if (deletedCharIds.size > 0) clearDanglingSpeakerRefs(deletedCharIds);
+    if ((removed.nodes || []).some((n) => n && n.id === cardAudioPlayingNodeId)) stopCardAudioPreview();
     (removed.nodes || []).forEach((n) => window.StudioLayers?.onNodeDeleted?.(n));
     renderCreationLayerUi();
     renderAll();
@@ -26889,7 +28287,7 @@ ${sceneClosures}
     ta.style.height = `${Math.max(minHeight, ta.scrollHeight)}px`;
   }
 
-  function renderAll() {
+  function renderAll(opts = {}) {
     if (document.activeElement !== storyTitleInput) {
       storyTitleInput.value = story.title || '';
     }
@@ -26897,7 +28295,7 @@ ${sceneClosures}
     renderCreationLayerUi();
     renderNodes();
     renderEdges();
-    window.StudioLayers?.onCreationChanged?.();
+    if (!opts.skipNotify) window.StudioLayers?.onCreationChanged?.();
   }
 
   function renderNodes() {
@@ -28062,27 +29460,31 @@ ${sceneClosures}
     return node;
   }
 
-  function deleteNode(nodeId) {
-    const removed = story.nodes.find((n) => n.id === nodeId) || null;
-    story.nodes = story.nodes.filter((n) => n.id !== nodeId);
-    story.edges = story.edges.filter((e) => e.from !== nodeId && e.to !== nodeId);
+  function clearDanglingSpeakerRefs(deletedIdSet) {
+    if (!deletedIdSet || deletedIdSet.size === 0) return 0;
     let clearedRefs = 0;
-    if (removed && removed.kind === 'character') {
-      // Clean dangling speakerId references in current layer AND all other creation layers
-      for (const nd of story.nodes) {
-        if (nd && nd.speakerId === nodeId) { nd.speakerId = ''; clearedRefs++; }
-      }
-      if (Array.isArray(storyLayers)) {
-        for (const lyr of storyLayers) {
-          if (!lyr || !Array.isArray(lyr.nodes)) continue;
-          let touched = false;
-          for (const nd of lyr.nodes) {
-            if (nd && nd.speakerId === nodeId) { nd.speakerId = ''; clearedRefs++; touched = true; }
-          }
-          if (touched) lyr.dirty = true;
+    for (const nd of story.nodes) {
+      if (nd && nd.speakerId && deletedIdSet.has(nd.speakerId)) { nd.speakerId = ''; clearedRefs++; }
+    }
+    if (Array.isArray(storyLayers)) {
+      for (const lyr of storyLayers) {
+        if (!lyr || !Array.isArray(lyr.nodes)) continue;
+        let touched = false;
+        for (const nd of lyr.nodes) {
+          if (nd && nd.speakerId && deletedIdSet.has(nd.speakerId)) { nd.speakerId = ''; clearedRefs++; touched = true; }
         }
+        if (touched) lyr.dirty = true;
       }
     }
+    return clearedRefs;
+  }
+
+  function deleteNode(nodeId) {
+    const removed = story.nodes.find((n) => n.id === nodeId) || null;
+    if (cardAudioPlayingNodeId === nodeId) stopCardAudioPreview();
+    story.nodes = story.nodes.filter((n) => n.id !== nodeId);
+    story.edges = story.edges.filter((e) => e.from !== nodeId && e.to !== nodeId);
+    const clearedRefs = (removed && removed.kind === 'character') ? clearDanglingSpeakerRefs(new Set([nodeId])) : 0;
     if (selectedNodeId === nodeId) selectedNodeId = null;
     if (connectSourceId === nodeId) connectSourceId = null;
     if (removed) window.StudioLayers?.onNodeDeleted?.(removed);
@@ -28950,7 +30352,7 @@ ${sceneClosures}
       selectedEdgeId = null;
       pushHistory();
       renderCreationLayerUi();
-      renderAll();
+      renderAll(opts.skipNotify ? { skipNotify: true } : undefined);
       fitView(true);
     } else {
       targetLayer = normalizeLayerEntry({
@@ -28964,7 +30366,7 @@ ${sceneClosures}
       }, storyLayers.length + 1);
       storyLayers.push(targetLayer);
       reindexCreationLayers();
-      switchCreationLayer(targetLayer.id);
+      switchCreationLayer(targetLayer.id, { skipSave: Boolean(opts.skipScheduleSave), skipNotify: Boolean(opts.skipNotify) });
     }
 
     if (!opts.skipScheduleSave) {
@@ -28999,7 +30401,7 @@ ${sceneClosures}
       selectedEdgeId = null;
       pushHistory();
       renderCreationLayerUi();
-      renderAll();
+      renderAll(opts.skipNotify ? { skipNotify: true } : undefined);
       fitView(true);
       if (!opts.skipScheduleSave) await persistAll(true);
       if (!opts.skipNotify) window.StudioLayers?.onCreationChanged?.();
@@ -29020,7 +30422,7 @@ ${sceneClosures}
     selectedEdgeId = null;
     pushHistory();
     renderCreationLayerUi();
-    renderAll();
+    renderAll(opts.skipNotify ? { skipNotify: true } : undefined);
     fitView(true);
     if (!opts.skipScheduleSave) {
       await persistAll(true);
@@ -29273,8 +30675,10 @@ ${sceneClosures}
       if (hit.layer.id === activeLayerId) {
         deleteNode(nodeId);
       } else {
+        if (cardAudioPlayingNodeId === nodeId) stopCardAudioPreview();
         hit.layer.nodes = hit.layer.nodes.filter((n) => n.id !== nodeId);
         hit.layer.edges = hit.layer.edges.filter((e) => e.from !== nodeId && e.to !== nodeId);
+        if (hit.node?.kind === 'character') clearDanglingSpeakerRefs(new Set([nodeId]));
         hit.layer.updatedAt = Date.now();
         hit.layer.dirty = true;
         window.StudioLayers?.onNodeDeleted?.(hit.node);
@@ -29397,6 +30801,10 @@ ${sceneClosures}
    * - v38+++（固定 320×180 + 640×360 像素风 UI / 删除地图大小 / 缩放防闪烁）：画面与全部房间像素定死 320×180（UI 定死 640×360 像素风，默认 retro-pixel + pixelUi:true），仅保留房间形状调整；按用户要求删除「当前房间地图大小 (px)」与宽/高输入框（#cfgRoomSize/#cfgRoomCustomW/#cfgRoomCustomH/#stitchRoomW/#stitchRoomH/#ssRoomSize），画质其余项隐藏保留 ID；滚轮缩放/平移与拖空白平移改走 rAF 合帧（scheduleStageCameraTransform）并加 .is-zooming 抑制过渡与 dpr<=2，彻底消除快速缩放闪烁。
    * - v38+++++（全站二次体检收尾）：switchLayer / setLauncherMode / selectActiveScene 补齐关闭 .ui-dlg-settings-pop 与缝隙弹窗、取消挂起 stageCamRaf/stageGridRaf 并清 stageDialogDismissedKey，防浮层跨视图残留；fitStageAllStitched 改用无边框内层 clientWidth/clientHeight；清理已删 #cfgRoomSize 遗留的死变量 swNow/shNow。
    * - v38++++++：修复画墙重复点击变深问题——pointerup 落墙前检查已有墙体（完全被覆盖则不重复堆叠直接选中原墙，完全包住旧小墙则合并吸收）；drawStagePixelGrid 改用单一合并路径绘制未选中墙体（含邻图）半透明底色，重叠处不再叠加变暗；悬停已有墙体格时仅显示高亮边框不再叠色。
+   * - v38+++++++（场景顺号侧面标注与防幽灵 / 存取区一键清除）：(1) getSceneDisplayParts()/getSceneDisplayLabel() 改为 100% 按实时真实场景列表顺排「场景 1..N」，自定义名绝不覆盖编号而是作为可选侧面标注（.scene-chip-custom，无自定义名不标注）；新增 pruneOrphanSceneData() 并在 restoreLauncherHistoryAt/selectActiveScene/deleteSceneById/onNodeDeleted/syncAfterCreationUndoRedo 清理失效场景引用与浮层，删除场景后就近切到有效邻场景且撤销制作层不再复活幽灵场景；(2) 存取页新增「清除该区域全部进度」（#clearRegionProgressBtn，确认 1 次）及其下方「一键清除制作层全部进度」（#clearAllLauncherProgressBtn，连续确认 2 次且第二遍询问真的确认吗），均只清空制作层与场景脚本为纯空 320×180 房间（不塞默认木椅）并保留创作层。
+   * - v38++++++++（永久保留本地素材直导主角行走图）：#cfgHeroPreset 自动同步 Pixel Studio 永久素材分组（optgroup），选中 perm:<id> 即直接导入该素材图片；清除制作层进度不会删除永久素材。
+   * - v39 全站体检修复：修复预览对话框与 #pdLivePreview 的 textVAlign 非法 CSS top/bottom 映射；cfgHeroPreset 加并发序列号，切回内置预设/重绘/上传/重置/描边主角均清空 permAssetId/permAssetName 与旧图，单帧永久素材不误判 3×4/4×4 行走图，并提示原永久素材已移除；tickDynPreview 支持单行横条/任意多列行走图切帧，prop 预览缩至 0.50 防摆动裁边且 leaf_cycle 用 source-atop 遮罩着色；clearRegionProgressById 空区域早退并禁用空区域按钮、清理当前房弹窗与音视频预览；clearAllLauncherProgress 补关过场/描边弹窗、停音视频并复位镜头/剪贴板/草稿与计时器；pruneOrphanSceneData 支持 0 真实场景清理；场景自定义名拒绝「场景 N」占位；缝隙弹窗统一 getSceneDisplayLabel；drawStagePixelGrid 挖空左上头像圆点与右上操作按钮；防空守卫 launcherPopoutBtn。
+   * - v39+（摆放节点连通线优化，拼接地图不动）：按用户要求移除摆放节点（edit 模式）中遮挡邻图标签的 .stage-seam-badge 文字标签，仅保留蓝色（定制金/封墙红虚线）连通线；连通线改由 #sceneStageGridCanvas 在公共边界处按物理像素对称完整绘制（不再被主舞台 z-index 遮掉一半），点击命中盒置于顶层 #sceneStageSeamLayer；拼接地图（stitch 模式）与 .stitch-seam-pill 保持完全不变。
    * - 协作约定：每次按用户明确要求删改或调整具体功能时，都在对应代码处留一两句简短注释说明改动意图与防回退点（避免反复加回，也不要完全写死）。
    * - 极简红线：不加回终期打包/导出HTML/导出AI轻量包按钮与标题旁 ▾；保留实体手动「保存」按钮与 ⌘S/Ctrl+S。
    */
@@ -29708,6 +31116,7 @@ ${sceneClosures}
   const sceneStageOuter = document.getElementById('sceneStageOuter');
   const sceneStageCamera = document.getElementById('sceneStageCamera');
   const sceneNeighborsLayer = document.getElementById('sceneNeighborsLayer');
+  const sceneStageSeamLayer = document.getElementById('sceneStageSeamLayer');
   const sceneEditorStage = document.getElementById('sceneEditorStage');
   const sceneStageNodes = document.getElementById('sceneStageNodes');
   const sceneStageUiPreview = document.getElementById('sceneStageUiPreview');
@@ -29948,6 +31357,7 @@ ${sceneClosures}
   let stageViewPanX = 0;
   let stageViewPanY = 0;
   let stageBgPan = null;
+  let activeStageSeams = [];
   const STITCH_PX_SCALE = 0.46; // 320px room -> 147px wide tile (proportional to real pixel size!)
   const STITCH_ORIGIN_X = 460;
   const STITCH_ORIGIN_Y = 320;
@@ -30214,8 +31624,14 @@ ${sceneClosures}
     isApplyingLauncherHistory = true;
     try {
       launcherState = normalizeLauncher(JSON.parse(launcherHistory[idx]));
+      // 撤销/重做制作层快照后同步清理已从创作层删除的幽灵场景残留，避免跳到不存在的场景
+      pruneOrphanSceneData();
       launcherHistoryIdx = idx;
       selectedStageNode = null;
+      stageDialogDismissedKey = '';
+      lastStagePreviewTargetKey = '';
+      closeDialogSettingsPopover();
+      closeStitchSeamPopover();
       syncLauncherFormFromState();
       renderRegionBar();
       renderSceneStrip();
@@ -30390,23 +31806,42 @@ ${sceneClosures}
     return !t || DEFAULT_SCENE_TITLE_RE.test(t);
   }
 
+  function getSceneCustomName(sc) {
+    if (!sc || sc.id === '__default_scene__') return '';
+    const t = String(sc.title || '').trim();
+    return (!t || DEFAULT_SCENE_TITLE_RE.test(t)) ? '' : t;
+  }
+
   function getSceneGlobalIndex(sceneId) {
     const all = getCreationScenes();
     const idx = all.findIndex((s) => s && s.id === sceneId);
     return idx >= 0 ? idx : 0;
   }
 
-  function getSceneDisplayLabel(sc, fallbackIdx = null) {
-    if (!sc) return '场景 1';
-    const t = String(sc.title || '').trim();
-    if (t) return t;
-    if (sc.id === '__default_scene__') return '默认像素舞台';
-    const idx = fallbackIdx !== null ? fallbackIdx : getSceneGlobalIndex(sc.id);
-    return `场景 ${idx + 1}`;
+  // 按用户要求：场景编号永远按实时存在的真实场景顺序从 1 递增生成（绝不会只有 2 个场景却显示场景 3）；
+  // 自定义名称不覆盖「场景 N」编号，仅作为侧面可选标注，未命名则不标注。
+  function getSceneDisplayParts(sc, fallbackIdx = null) {
+    if (!sc || sc.id === '__default_scene__') {
+      return { num: 1, numLabel: '默认像素舞台', customName: '' };
+    }
+    const all = getCreationScenes();
+    const realIdx = all.findIndex((s) => s && s.id === sc.id);
+    const idx = realIdx >= 0 ? realIdx : (fallbackIdx !== null ? fallbackIdx : 0);
+    const num = idx + 1;
+    return {
+      num,
+      numLabel: `场景 ${num}`,
+      customName: getSceneCustomName(sc),
+    };
   }
 
-  // 按用户要求：添加/删除场景时自动按全局顺序重新编号未自定义命名的场景，避免出现两个「场景 2」或编号错乱；
-  // 已自定义命名的场景保持原名（不显示编号），但仍按顺序占用对应编号位置。
+  function getSceneDisplayLabel(sc, fallbackIdx = null) {
+    const { numLabel, customName } = getSceneDisplayParts(sc, fallbackIdx);
+    return customName ? `${numLabel} · ${customName}` : numLabel;
+  }
+
+  // 按用户要求：添加/删除场景时自动按全局顺序同步存储层未自定义命名的「场景 N」编号，避免重复「场景 2」或跳号；
+  // 已自定义命名的场景保留原自定义名（由 getSceneDisplayParts 在界面侧面标注，不覆盖「场景 N」）。
   function renumberDefaultScenes() {
     const api = window.StudioCreation;
     const scenes = (api?.getStory?.()?.nodes || []).filter((n) => n && n.kind === 'scene');
@@ -30421,6 +31856,113 @@ ${sceneClosures}
     });
     if (changed) api?.refreshUi?.();
     return changed;
+  }
+
+  // 清除已删除场景的残留布局/坐标/缝隙/脚本与失效选中态，避免删除后仍跳到不存在的场景或出现幽灵场景
+  function pruneOrphanSceneData() {
+    const api = window.StudioCreation;
+    const realScenes = (api?.getStory?.()?.nodes || []).filter((n) => n && n.kind === 'scene');
+    const validIds = new Set(realScenes.map((s) => s.id));
+    if (realScenes.length === 0) validIds.add('__default_scene__');
+    let changedLauncher = false;
+    let changedEngine = false;
+    for (const sid of Object.keys(launcherState.sceneLayouts || {})) {
+      if (!validIds.has(sid)) { delete launcherState.sceneLayouts[sid]; changedLauncher = true; }
+    }
+    for (const sid of Object.keys(launcherState.worldMap?.positions || {})) {
+      if (!validIds.has(sid)) { delete launcherState.worldMap.positions[sid]; changedLauncher = true; }
+    }
+    if (Array.isArray(launcherState.worldMap?.blockedSeams)) {
+      const prevLen = launcherState.worldMap.blockedSeams.length;
+      launcherState.worldMap.blockedSeams = launcherState.worldMap.blockedSeams.filter((k) => {
+        const parts = String(k).split(/::|\|/);
+        return parts.length === 2 && validIds.has(parts[0]) && validIds.has(parts[1]);
+      });
+      if (launcherState.worldMap.blockedSeams.length !== prevLen) changedLauncher = true;
+    }
+    if (launcherState.worldMap?.seamConfigs && typeof launcherState.worldMap.seamConfigs === 'object') {
+      for (const k of Object.keys(launcherState.worldMap.seamConfigs)) {
+        const parts = String(k).split(/::|\|/);
+        if (parts.length !== 2 || !validIds.has(parts[0]) || !validIds.has(parts[1])) {
+          delete launcherState.worldMap.seamConfigs[k];
+          changedLauncher = true;
+        }
+      }
+    }
+    for (const sid of Object.keys(engineState.sceneScripts || {})) {
+      if (!validIds.has(sid)) { delete engineState.sceneScripts[sid]; changedEngine = true; }
+    }
+    if (realScenes.length === 0) {
+      if (launcherState.startSceneId) {
+        launcherState.startSceneId = '';
+        changedLauncher = true;
+      }
+      if (activeSceneId !== '__default_scene__') activeSceneId = '__default_scene__';
+    } else {
+      if (launcherState.startSceneId && !validIds.has(launcherState.startSceneId)) {
+        launcherState.startSceneId = realScenes[0].id;
+        changedLauncher = true;
+      }
+      if (activeSceneId && !validIds.has(activeSceneId)) {
+        activeSceneId = realScenes[0].id;
+      }
+    }
+    return { changedLauncher, changedEngine };
+  }
+
+  function createEmptySceneLayout(regionId) {
+    const regs = launcherState.regions || [{ id: 'reg-default', name: '初始区域', color: '#a855f7', bgmId: '' }];
+    const targetReg = (regionId && regs.some((r) => r.id === regionId)) ? regionId : regs[0].id;
+    return {
+      spawn: { x: 160, y: 130 },
+      charPositions: {},
+      charMeta: {},
+      props: [],
+      walls: [],
+      polygons: [],
+      triggers: [],
+      cutscenes: [],
+      tilemap: { tileSize: 16, layers: { ground: {}, decor: {}, foreground: {} }, collision: {} },
+      roomCols: 1,
+      roomRows: 1,
+      roomW: 320,
+      roomH: 180,
+      roomShape: 'rect',
+      roomPolygon: null,
+      regionId: targetReg,
+      bgmId: '',
+      bgmLoop: true,
+    };
+  }
+
+  function promptRenameScene(targetSceneId = null) {
+    promoteDefaultSceneIfNeeded();
+    const scenes = getCreationScenes();
+    const sc = scenes.find((s) => s.id === (targetSceneId || getActiveSceneId())) || scenes[0];
+    if (!sc) return false;
+    const parts = getSceneDisplayParts(sc);
+    const next = prompt(
+      `为「${parts.numLabel}」设置侧面自定义名称（编号不会改变；留空则移除侧面名称）：`,
+      parts.customName
+    );
+    if (next === null) return false;
+    const trimmed = next.trim();
+    if (/^场景\s+\d+$/.test(trimmed)) {
+      toast('自定义名称请勿使用「场景 N」格式（留空即可恢复纯编号）');
+      return false;
+    }
+    const storedTitle = trimmed || parts.numLabel;
+    window.StudioCreation?.updateSceneNode?.(sc.id, { title: storedTitle });
+    renumberDefaultScenes();
+    syncLauncherFormFromState();
+    renderSceneStrip();
+    if (launcherMode === 'edit') renderSceneEditor();
+    else if (launcherMode === 'stitch') renderWorldStitchMap();
+    if (sceneStyleModalBackdrop && !sceneStyleModalBackdrop.classList.contains('hidden')) {
+      syncSceneStyleModal();
+    }
+    toast(trimmed ? `已标注「${parts.numLabel} · ${trimmed}」` : `已清除侧面名称，恢复为「${parts.numLabel}」`);
+    return true;
   }
 
   function getCreationScenes() {
@@ -30449,7 +31991,7 @@ ${sceneClosures}
     const found = getCreationScenes().find((s) => s.id === id);
     return {
       id,
-      title: found?.title || (id === '__default_scene__' ? '默认像素舞台' : id),
+      title: found ? getSceneDisplayLabel(found) : (id === '__default_scene__' ? '默认像素舞台' : id),
       path: TPL.getSceneScriptPath(id),
     };
   }
@@ -31199,6 +32741,25 @@ ${sceneClosures}
 
     if (deleteRegionBtn) deleteRegionBtn.disabled = regs.length <= 1 || activeReg === 'all';
     if (renameRegionBtn) renameRegionBtn.disabled = activeReg === 'all';
+    if (clearRegionSelect) {
+      const prevSel = clearRegionSelect.value;
+      clearRegionSelect.innerHTML = '';
+      for (const reg of regs) {
+        const cnt = allScenes.filter((sc) => ensureSceneLayout(sc.id).regionId === reg.id).length;
+        const opt = document.createElement('option');
+        opt.value = reg.id;
+        opt.textContent = `${reg.name}（${cnt} 房）`;
+        clearRegionSelect.appendChild(opt);
+      }
+      if (prevSel && regs.some((r) => r.id === prevSel)) clearRegionSelect.value = prevSel;
+      else if (activeReg !== 'all' && regs.some((r) => r.id === activeReg)) clearRegionSelect.value = activeReg;
+      else if (regs[0]) clearRegionSelect.value = regs[0].id;
+    }
+    if (clearRegionProgressBtn) {
+      const selRegId = clearRegionSelect?.value || '';
+      const selCnt = selRegId ? allScenes.filter((sc) => ensureSceneLayout(sc.id).regionId === selRegId).length : 0;
+      clearRegionProgressBtn.disabled = regs.length === 0 || selCnt === 0;
+    }
   }
 
   if (addRegionBtn) {
@@ -31314,8 +32875,8 @@ ${sceneClosures}
     const [firstId, secondId] = [sceneA.id, sceneB.id].sort();
     const firstScene = sceneA.id === firstId ? sceneA : sceneB;
     const secondScene = sceneA.id === secondId ? sceneA : sceneB;
-    const firstTitle = firstScene.title || '场景 A';
-    const secondTitle = secondScene.title || '场景 B';
+    const firstTitle = getSceneDisplayLabel(firstScene);
+    const secondTitle = getSceneDisplayLabel(secondScene);
     const blockedArr = launcherState.worldMap.blockedSeams || (launcherState.worldMap.blockedSeams = []);
     const seamMap = launcherState.worldMap.seamConfigs || (launcherState.worldMap.seamConfigs = {});
 
@@ -31677,14 +33238,17 @@ ${sceneClosures}
 
   function selectActiveScene(sceneId, focusChip = false, opts = null) {
     if (!sceneId) return;
+    const validScenes = getCreationScenes();
+    // 严格校验目标场景是否仍存在，绝不跳转到已删除的场景 ID
+    const targetId = validScenes.some((s) => s.id === sceneId) ? sceneId : (validScenes[0]?.id || '__default_scene__');
     const prevId = getActiveSceneId();
-    const keepCam = Boolean(opts?.keepCamera && prevId && prevId !== sceneId && launcherMode === 'edit');
+    const keepCam = Boolean(opts?.keepCamera && prevId && prevId !== targetId && launcherMode === 'edit');
     let panDeltaX = 0;
     let panDeltaY = 0;
     if (keepCam) {
       ensureWorldMapPositions();
       const prevRect = getSceneWorldRect(prevId);
-      const nextRect = getSceneWorldRect(sceneId);
+      const nextRect = getSceneWorldRect(targetId);
       const prevInnerBox = getStageInnerRect();
       const scaledPxPerWorldX = prevInnerBox.width > 0
         ? (prevInnerBox.width / Math.max(1, prevRect.w))
@@ -31700,9 +33264,10 @@ ${sceneClosures}
       panDeltaX = (nextCenterX - prevCenterX) * scaledPxPerWorldX;
       panDeltaY = (nextCenterY - prevCenterY) * scaledPxPerWorldY;
     }
-    activeSceneId = sceneId;
+    activeSceneId = targetId;
     selectedStageNode = null;
     stageDialogDismissedKey = '';
+    lastStagePreviewTargetKey = '';
     closeDialogSettingsPopover();
     closeStitchSeamPopover();
     ensurePerSceneScripts();
@@ -31753,11 +33318,24 @@ ${sceneClosures}
         btn.tabIndex = isAct ? 0 : -1;
         btn.dataset.sceneId = sc.id;
         btn.className = `scene-chip${isAct ? ' active' : ''}`;
-        const label = getSceneDisplayLabel(sc);
+        const parts = getSceneDisplayParts(sc, idx);
         const hasBgm = getSceneHasBgm(sc);
-        btn.innerHTML = `<span class="scene-chip-dot" style="background:${reg.color}"></span><span class="scene-chip-label"></span>${hasBgm ? '<span class="scene-chip-bgm" title="已配单曲循环 BGM">♪</span>' : ''}`;
-        btn.querySelector('.scene-chip-label').textContent = label;
+        btn.title = `${getSceneDisplayLabel(sc, idx)}（双击可设置或清除侧面自定义名）`;
+        btn.innerHTML = `<span class="scene-chip-dot" style="background:${reg.color}"></span><span class="scene-chip-label"><span class="scene-chip-num"></span></span>${hasBgm ? '<span class="scene-chip-bgm" title="已配单曲循环 BGM">♪</span>' : ''}`;
+        const labelWrap = btn.querySelector('.scene-chip-label');
+        btn.querySelector('.scene-chip-num').textContent = parts.numLabel;
+        // 仅在有自定义名时渲染侧面标注，未命名绝不显示多余标注；自定义名不覆盖「场景 N」
+        if (parts.customName) {
+          const customSpan = document.createElement('span');
+          customSpan.className = 'scene-chip-custom';
+          customSpan.textContent = parts.customName;
+          labelWrap.appendChild(customSpan);
+        }
         btn.addEventListener('click', () => selectActiveScene(sc.id, false));
+        btn.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          promptRenameScene(sc.id);
+        });
         sceneStripTabs.appendChild(btn);
       });
     }
@@ -31903,18 +33481,7 @@ ${sceneClosures}
 
   if (renameSceneBtn) {
     renameSceneBtn.addEventListener('click', () => {
-      promoteDefaultSceneIfNeeded();
-      const info = getActiveSceneInfo();
-      const next = prompt('输入新的场景名称：', info.title);
-      if (next === null) return;
-      const trimmed = next.trim();
-      if (!trimmed) return;
-      window.StudioCreation?.updateSceneNode?.(info.id, { title: trimmed });
-      syncLauncherFormFromState();
-      renderSceneStrip();
-      if (launcherMode === 'edit') renderSceneEditor();
-      else if (launcherMode === 'stitch') renderWorldStitchMap();
-      toast(`场景已重命名为「${trimmed}」`);
+      promptRenameScene(getActiveSceneId());
     });
   }
 
@@ -31951,21 +33518,32 @@ ${sceneClosures}
       return false;
     }
     const scId = targetSceneId || getActiveSceneId();
+    const oldIdx = Math.max(0, realScenes.findIndex((s) => s.id === scId));
     window.StudioCreation?.deleteSceneNode?.(scId);
     renumberDefaultScenes();
     delete launcherState.sceneLayouts?.[scId];
     delete launcherState.worldMap?.positions?.[scId];
     if (launcherState.worldMap?.seamConfigs) {
       Object.keys(launcherState.worldMap.seamConfigs).forEach((k) => {
-        if (k.split('::').includes(scId)) delete launcherState.worldMap.seamConfigs[k];
+        if (k.split(/::|\|/).includes(scId)) delete launcherState.worldMap.seamConfigs[k];
       });
     }
     delete engineState.sceneScripts?.[scId];
     cleanupDanglingRefsForScene(scId);
+    pruneOrphanSceneData();
     const remain = getCreationScenes();
-    if (activeSceneId === scId) activeSceneId = remain[0]?.id || '';
-    if (launcherState.startSceneId === scId) launcherState.startSceneId = remain[0]?.id || '';
+    const fallbackScene = remain[Math.min(oldIdx, remain.length - 1)] || remain[0];
+    if (!activeSceneId || activeSceneId === scId || !remain.some((s) => s.id === activeSceneId)) {
+      activeSceneId = fallbackScene?.id || '';
+    }
+    if (!launcherState.startSceneId || launcherState.startSceneId === scId || !remain.some((s) => s.id === launcherState.startSceneId)) {
+      launcherState.startSceneId = fallbackScene?.id || '';
+    }
     selectedStageNode = null;
+    stageDialogDismissedKey = '';
+    lastStagePreviewTargetKey = '';
+    closeDialogSettingsPopover();
+    closeStitchSeamPopover();
     pushLauncherHistory();
     syncLauncherFormFromState();
     renderRegionBar();
@@ -31974,7 +33552,7 @@ ${sceneClosures}
     else if (launcherMode === 'stitch') renderWorldStitchMap();
     scheduleLauncherSave();
     scheduleEngineSave();
-    toast('已删除该场景');
+    toast('已删除该场景并重新排列编号');
     return true;
   }
 
@@ -32058,7 +33636,7 @@ ${sceneClosures}
       const topPx = STITCH_ORIGIN_Y + r.y * STITCH_PX_SCALE;
       const wPx = Math.max(64, Math.round(r.w * STITCH_PX_SCALE));
       const hPx = Math.max(44, Math.round(r.h * STITCH_PX_SCALE));
-      const label = sc.title || (sc.id === '__default_scene__' ? '默认像素舞台' : `场景 ${idx + 1}`);
+      const label = getSceneDisplayLabel(sc, idx);
       const shapePoly = getShapePolygon(layout.roomShape || 'rect', layout.roomPolygon);
       const isNonRect = Boolean(layout.roomShape && layout.roomShape !== 'rect');
       const strokeColor = sc.id === activeId ? '#c084fc' : reg.color;
@@ -33658,7 +35236,123 @@ ${sceneClosures}
   }
   if (cfgTitleBgClearBtn) cfgTitleBgClearBtn.addEventListener('click', () => { launcherState.titleScreen.bgImage = ''; scheduleLauncherSave(); toast('已清除封面底图'); });
 
-  if (cfgHeroPreset) cfgHeroPreset.addEventListener('change', () => { launcherState.playerSprite.preset = cfgHeroPreset.value; scheduleLauncherSave(); });
+  // 将 Pixel Studio 永久保留的本地素材同步进「主角 4 方向像素行走图」下拉列表，选中即可直接导入
+  let heroPermSyncSeq = 0;
+  let heroPresetChangeSeq = 0;
+  function syncHeroColsSelectSafe(cols, rows) {
+    if (!cfgHeroCols) return;
+    if (rows !== 4 || (cols !== 3 && cols !== 4)) return;
+    cfgHeroCols.value = String(cols);
+  }
+  function formatHeroSheetStatus(hs, permList = null) {
+    if (!hs?.sheetUrl) {
+      return '当前使用内置 4 方向像素主角（支持导入 3×4 / 4×4 行走图）';
+    }
+    if (hs.permAssetId) {
+      const exists = Array.isArray(permList) ? permList.some((p) => p && p.id === hs.permAssetId) : true;
+      const base = `已导入永久素材：${hs.permAssetName || '未命名素材'}`;
+      return exists ? base : `${base}（原永久素材已移除，当前仍保留已导入图像）`;
+    }
+    return hs.singleFrame
+      ? `已启用自定义勾勒主角 (${hs.pixelW || 24}×${hs.pixelH || 24} px)`
+      : '已启用自定义 4 方向行走图';
+  }
+  async function syncHeroPresetPermanentOptions() {
+    if (!cfgHeroPreset) return;
+    const seq = ++heroPermSyncSeq;
+    const list = window.PixelStudio?.listPermanentAssets ? await window.PixelStudio.listPermanentAssets(false) : [];
+    if (seq !== heroPermSyncSeq || !cfgHeroPreset) return;
+    const oldGroup = cfgHeroPreset.querySelector('optgroup[data-perm-group="1"]');
+    if (oldGroup) oldGroup.remove();
+    if (Array.isArray(list) && list.length > 0) {
+      const grp = document.createElement('optgroup');
+      grp.label = '永久保留的本地素材';
+      grp.dataset.permGroup = '1';
+      list.forEach((p) => {
+        if (!p || !p.id) return;
+        const opt = document.createElement('option');
+        opt.value = `perm:${p.id}`;
+        opt.textContent = `${p.name || '未命名素材'} (${p.width}×${p.height})`;
+        grp.appendChild(opt);
+      });
+      cfgHeroPreset.appendChild(grp);
+    }
+    const hs = launcherState.playerSprite || {};
+    const targetVal = hs.permAssetId && hs.sheetUrl ? `perm:${hs.permAssetId}` : (hs.preset || 'violet-traveler');
+    cfgHeroPreset.value = [...cfgHeroPreset.options].some((o) => o.value === targetVal)
+      ? targetVal
+      : (hs.preset || 'violet-traveler');
+    if (heroSheetStatusText) {
+      heroSheetStatusText.textContent = formatHeroSheetStatus(hs, list);
+    }
+  }
+  window.addEventListener('rpgpx:permanent-assets-changed', () => { syncHeroPresetPermanentOptions(); });
+
+  if (cfgHeroPreset) {
+    cfgHeroPreset.addEventListener('change', async () => {
+      const seq = ++heroPresetChangeSeq;
+      const val = cfgHeroPreset.value || 'violet-traveler';
+      if (val.startsWith('perm:')) {
+        const permId = val.slice(5);
+        const rendered = await window.PixelStudio?.exportPermanentAssetImage?.(permId);
+        if (seq !== heroPresetChangeSeq) return;
+        if (!rendered || !rendered.dataUrl) {
+          toast('未能读取该永久素材');
+          syncHeroPresetPermanentOptions();
+          return;
+        }
+        const stored = await persistDrawnMedia(rendered.dataUrl);
+        if (seq !== heroPresetChangeSeq) return;
+        const frCount = Math.max(1, Number(rendered.frameCount) || 1);
+        const totalW = rendered.width * frCount;
+        // 单帧仅在明显符合 3×4 或 4×4 行走图尺寸比例时才切格，避免普通单帧方形立绘被误切
+        const isSingleFrameSheet3x4 = frCount === 1 && rendered.height >= 48 && rendered.width >= 36 && rendered.width % 3 === 0 && rendered.height % 4 === 0 && Math.abs(rendered.width / rendered.height - 0.75) < 0.04;
+        const isSingleFrameSheet4x4 = frCount === 1 && rendered.height >= 64 && rendered.width >= 64 && rendered.width % 4 === 0 && rendered.height % 4 === 0 && Math.abs(rendered.width / rendered.height - 1) < 0.02;
+        const looksLikeSheet = frCount > 1 || isSingleFrameSheet3x4 || isSingleFrameSheet4x4;
+        launcherState.playerSprite.sheetUrl = stored;
+        launcherState.playerSprite.permAssetId = permId;
+        launcherState.playerSprite.permAssetName = rendered.name || '';
+        launcherState.playerSprite.shapeType = 'rect';
+        launcherState.playerSprite.shapePoints = null;
+        launcherState.playerSprite.singleFrame = !looksLikeSheet;
+        if (looksLikeSheet) {
+          const nextCols = frCount > 1 ? frCount : (isSingleFrameSheet4x4 ? 4 : 3);
+          const nextRows = frCount > 1 ? 1 : 4;
+          launcherState.playerSprite.cols = nextCols;
+          launcherState.playerSprite.rows = nextRows;
+          launcherState.playerSprite.pixelW = 0;
+          launcherState.playerSprite.pixelH = 0;
+          syncHeroColsSelectSafe(nextCols, nextRows);
+        } else {
+          launcherState.playerSprite.cols = 3;
+          launcherState.playerSprite.rows = 4;
+          launcherState.playerSprite.pixelW = totalW;
+          launcherState.playerSprite.pixelH = rendered.height;
+        }
+        if (heroSheetStatusText) {
+          heroSheetStatusText.textContent = `已导入永久素材：${rendered.name} (${rendered.width}×${rendered.height})`;
+        }
+        pushLauncherHistory();
+        scheduleLauncherSave();
+        toast(`已直接导入永久素材「${rendered.name}」`);
+        return;
+      }
+      launcherState.playerSprite.preset = val;
+      launcherState.playerSprite.sheetUrl = '';
+      launcherState.playerSprite.permAssetId = '';
+      launcherState.playerSprite.permAssetName = '';
+      launcherState.playerSprite.singleFrame = false;
+      launcherState.playerSprite.pixelW = 0;
+      launcherState.playerSprite.pixelH = 0;
+      launcherState.playerSprite.shapeType = 'rect';
+      launcherState.playerSprite.shapePoints = null;
+      if (heroSheetStatusText) {
+        heroSheetStatusText.textContent = formatHeroSheetStatus(launcherState.playerSprite);
+      }
+      pushLauncherHistory();
+      scheduleLauncherSave();
+    });
+  }
   if (cfgHeroCols) cfgHeroCols.addEventListener('change', () => { launcherState.playerSprite.cols = Number(cfgHeroCols.value) || 3; scheduleLauncherSave(); });
   if (cfgHeroSheetBtn && heroSheetInput) {
     cfgHeroSheetBtn.addEventListener('click', () => { heroSheetInput.value = ''; heroSheetInput.click(); });
@@ -33667,12 +35361,16 @@ ${sceneClosures}
       if (!f || !f.type.startsWith('image/')) return;
       const d = await fileToDataUrlLocal(f);
       launcherState.playerSprite.sheetUrl = window.StudioCreation?.storeMediaDataUrl ? await window.StudioCreation.storeMediaDataUrl(d) : d;
+      launcherState.playerSprite.permAssetId = '';
+      launcherState.playerSprite.permAssetName = '';
       launcherState.playerSprite.singleFrame = false;
+      launcherState.playerSprite.rows = 4;
       launcherState.playerSprite.pixelW = 0;
       launcherState.playerSprite.pixelH = 0;
       launcherState.playerSprite.shapeType = 'rect';
       launcherState.playerSprite.shapePoints = null;
       if (heroSheetStatusText) heroSheetStatusText.textContent = `已导入自定义行走图：${f.name}`;
+      pushLauncherHistory();
       scheduleLauncherSave();
       toast('已导入主角 4 方向像素行走图');
     });
@@ -33680,12 +35378,16 @@ ${sceneClosures}
   if (cfgHeroSheetClearBtn) {
     cfgHeroSheetClearBtn.addEventListener('click', () => {
       launcherState.playerSprite.sheetUrl = '';
+      launcherState.playerSprite.permAssetId = '';
+      launcherState.playerSprite.permAssetName = '';
       launcherState.playerSprite.singleFrame = false;
       launcherState.playerSprite.pixelW = 0;
       launcherState.playerSprite.pixelH = 0;
       launcherState.playerSprite.shapeType = 'rect';
       launcherState.playerSprite.shapePoints = null;
+      if (cfgHeroPreset) cfgHeroPreset.value = launcherState.playerSprite.preset || 'violet-traveler';
       if (heroSheetStatusText) heroSheetStatusText.textContent = '当前使用内置 4 方向像素主角（支持导入 3×4 / 4×4 行走图）';
+      pushLauncherHistory();
       scheduleLauncherSave();
       toast('已还原内置像素主角');
     });
@@ -34666,7 +36368,7 @@ ${sceneClosures}
     const dlgPadKey = dlgPadMap[ui.dialogPadding] ? ui.dialogPadding : 'normal';
     const dlgTextAlign = ['left', 'center', 'right'].includes(ui.textAlign) ? ui.textAlign : 'left';
     const dlgVAlignMap = { top: 'flex-start', center: 'center', bottom: 'flex-end' };
-    const dlgVAlign = dlgVAlignMap[ui.textVAlign] ? ui.textVAlign : 'top';
+    const dlgVAlign = dlgVAlignMap[ui.textVAlign] || 'flex-start';
 
     const dlg = document.createElement('div');
     dlg.className = `ui-prev-dialog${isRetro ? ' is-pixel-ui' : ''}`;
@@ -34675,7 +36377,7 @@ ${sceneClosures}
     dlg.style.borderRadius = isRetro ? '0' : '7px';
     dlg.style.padding = dlgPadMap[dlgPadKey];
     dlg.style.minHeight = dlgMinHMap[dlgPadKey];
-    dlg.style.alignItems = dlgVAlign === 'flex-start' ? 'flex-start' : dlgVAlign;
+    dlg.style.alignItems = dlgVAlign;
     dlg.style.boxShadow = isRetro
       ? `inset 0 0 0 2px ${bgHex}, inset 0 0 0 3px ${borderCol}, 3px 3px 0 rgba(0,0,0,0.8)`
       : '0 8px 20px rgba(0,0,0,0.5)';
@@ -35352,8 +37054,63 @@ ${sceneClosures}
       ctx.restore();
     }
 
-    // 3. Punch out open scene banner / preview dialog so grid lines & walls never cross over UI overlay text
-    sceneStageUiPreview?.querySelectorAll('.ui-prev-dialog, .ui-prev-banner').forEach((el) => {
+    // 2.5. Draw symmetric, unclipped stage-edit seam lines right along shared room borders
+    // (avoids .scene-stage-canvas z-index covering half of the line; stitch map stays untouched).
+    if (activeStageSeams.length > 0 && sceneStageCamera && (!editorShowNeighbors || editorShowNeighbors.checked)) {
+      const camRect = sceneStageCamera.getBoundingClientRect();
+      if (camRect.width > 0 && camRect.height > 0) {
+        const halfPx = Math.max(2, Math.round(1.5 * dpr));
+        const seamPx = halfPx * 2;
+        ctx.save();
+        for (const s of activeStageSeams) {
+          const strokeCol = s.isBlocked ? '#fb7185' : (s.isCustom ? '#fbbf24' : '#22d3ee');
+          const glowCol = s.isBlocked ? 'rgba(251, 113, 133, 0.35)' : (s.isCustom ? 'rgba(251, 191, 36, 0.55)' : 'rgba(34, 211, 238, 0.65)');
+          if (s.orientation === 'v') {
+            const cx = Math.round(((camRect.left - outerRect.left) + (s.localFixed / roomW) * camRect.width) * dpr);
+            const y0 = Math.round(((camRect.top - outerRect.top) + (s.localStart / roomH) * camRect.height) * dpr);
+            const y1 = Math.round(((camRect.top - outerRect.top) + (s.localEnd / roomH) * camRect.height) * dpr);
+            if (y1 <= y0) continue;
+            if (s.isBlocked) {
+              ctx.fillStyle = strokeCol;
+              const dash = Math.max(4, Math.round(5 * dpr));
+              const gap = Math.max(3, Math.round(4 * dpr));
+              for (let yy = y0; yy < y1; yy += dash + gap) {
+                ctx.fillRect(cx - halfPx, yy, seamPx, Math.min(dash, y1 - yy));
+              }
+            } else {
+              ctx.shadowColor = glowCol;
+              ctx.shadowBlur = Math.round(4 * dpr);
+              ctx.fillStyle = strokeCol;
+              ctx.fillRect(cx - halfPx, y0, seamPx, y1 - y0);
+              ctx.shadowBlur = 0;
+            }
+          } else {
+            const cy = Math.round(((camRect.top - outerRect.top) + (s.localFixed / roomH) * camRect.height) * dpr);
+            const x0 = Math.round(((camRect.left - outerRect.left) + (s.localStart / roomW) * camRect.width) * dpr);
+            const x1 = Math.round(((camRect.left - outerRect.left) + (s.localEnd / roomW) * camRect.width) * dpr);
+            if (x1 <= x0) continue;
+            if (s.isBlocked) {
+              ctx.fillStyle = strokeCol;
+              const dash = Math.max(4, Math.round(5 * dpr));
+              const gap = Math.max(3, Math.round(4 * dpr));
+              for (let xx = x0; xx < x1; xx += dash + gap) {
+                ctx.fillRect(xx, cy - halfPx, Math.min(dash, x1 - xx), seamPx);
+              }
+            } else {
+              ctx.shadowColor = glowCol;
+              ctx.shadowBlur = Math.round(4 * dpr);
+              ctx.fillStyle = strokeCol;
+              ctx.fillRect(x0, cy - halfPx, x1 - x0, seamPx);
+              ctx.shadowBlur = 0;
+            }
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // 3. Punch out open scene banner / preview dialog / corner avatar dot & top actions so grid lines & walls never cross over UI overlays
+    sceneStageUiPreview?.querySelectorAll('.ui-prev-dialog, .ui-prev-banner, .ui-prev-avatar-btn, .ui-prev-top-actions').forEach((el) => {
       const r = el.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return;
       ctx.clearRect(
@@ -36448,6 +38205,11 @@ ${sceneClosures}
     const showN = !editorShowNeighbors || editorShowNeighbors.checked;
     sceneNeighborsLayer.classList.toggle('hidden', !showN);
     sceneNeighborsLayer.innerHTML = '';
+    activeStageSeams = [];
+    if (sceneStageSeamLayer) {
+      sceneStageSeamLayer.classList.toggle('hidden', !showN);
+      sceneStageSeamLayer.innerHTML = '';
+    }
     if (!showN) return;
 
     ensureWorldMapPositions();
@@ -36664,7 +38426,8 @@ ${sceneClosures}
       });
       sceneNeighborsLayer.appendChild(ghost);
 
-      // Show exact touching overlap doorway span & clickable badge right on the shared border!
+      // Show exact touching overlap seam line ONLY (no overlapping text pill in stage edit mode; stitch map keeps its pills unchanged).
+      // Visible symmetric line is painted on #sceneStageGridCanvas so .scene-stage-canvas never covers half of it.
       const geo = computeStitchSeamGeo(aR, r, tol);
       if (geo) {
         const key = makeSeamKey(activeId, sc.id);
@@ -36674,39 +38437,41 @@ ${sceneClosures}
         const isCustom = rng.isCustom;
         const localStart = (geo.orientation === 'v' ? (geo.oMin + rng.start - aR.y) : (geo.oMin + rng.start - aR.x));
         const localEnd = (geo.orientation === 'v' ? (geo.oMin + rng.end - aR.y) : (geo.oMin + rng.end - aR.x));
-        const localMid = (localStart + localEnd) * 0.5;
         const localFixed = (geo.orientation === 'v' ? (geo.x - aR.x) : (geo.y - aR.y));
 
+        activeStageSeams.push({
+          key,
+          orientation: geo.orientation,
+          localFixed,
+          localStart,
+          localEnd,
+          isBlocked,
+          isCustom,
+        });
+
         const span = document.createElement('div');
-        span.className = `stage-seam-span${isBlocked ? ' blocked' : (isCustom ? ' custom' : '')}`;
+        span.className = `stage-seam-span ${geo.orientation === 'v' ? 'is-vertical' : 'is-horizontal'}${isBlocked ? ' blocked' : (isCustom ? ' custom' : '')}`;
         if (geo.orientation === 'v') {
-          span.style.left = `calc(${(localFixed / roomW) * 100}% - 2px)`;
+          span.style.left = `${(localFixed / roomW) * 100}%`;
           span.style.top = `${(localStart / roomH) * 100}%`;
-          span.style.width = '4px';
           span.style.height = `${((localEnd - localStart) / roomH) * 100}%`;
         } else {
           span.style.left = `${(localStart / roomW) * 100}%`;
-          span.style.top = `calc(${(localFixed / roomH) * 100}% - 2px)`;
+          span.style.top = `${(localFixed / roomH) * 100}%`;
           span.style.width = `${((localEnd - localStart) / roomW) * 100}%`;
-          span.style.height = '4px';
         }
-        sceneNeighborsLayer.appendChild(span);
-
-        const badge = document.createElement('div');
-        badge.className = `stage-seam-badge${isBlocked ? ' blocked' : ''}`;
-        badge.style.left = `${((geo.orientation === 'v' ? localFixed : localMid) / roomW) * 100}%`;
-        badge.style.top = `${((geo.orientation === 'v' ? localMid : localFixed) / roomH) * 100}%`;
-        badge.title = '点击自定义两房连通位置 / 宽度 / 落点 / 封墙';
-        badge.textContent = isBlocked ? '✕ 墙' : (isCustom ? `${geo.icon} ${sc.title || '邻图'}(定制)` : `${geo.icon} ${sc.title || '邻图'}`);
-        badge.addEventListener('pointerdown', (e) => e.stopPropagation());
-        badge.addEventListener('click', (e) => {
+        const scLbl = getSceneDisplayLabel(sc);
+        span.title = `${isBlocked ? '已封墙' : (isCustom ? '自定义连通' : '已连通')}：${scLbl}（点击配置）`;
+        span.addEventListener('pointerdown', (e) => e.stopPropagation());
+        span.addEventListener('click', (e) => {
           e.stopPropagation();
           const curScene = getCreationScenes().find((x) => x.id === activeId) || { id: activeId, title: '当前场景' };
-          openStitchSeamPopover(badge, curScene, sc, geo, key);
+          openStitchSeamPopover(span, curScene, sc, geo, key);
         });
-        sceneNeighborsLayer.appendChild(badge);
+        (sceneStageSeamLayer || sceneNeighborsLayer).appendChild(span);
       }
     });
+    scheduleDrawStagePixelGrid();
   }
 
   if (editorShowNeighbors) {
@@ -37495,12 +39260,10 @@ ${sceneClosures}
     if (cfgTitleSubtitle) cfgTitleSubtitle.value = ts.subtitle || '';
     if (cfgEnableSaveMenu) cfgEnableSaveMenu.checked = launcherState.enableSaveMenu !== false;
     const hs = launcherState.playerSprite || {};
-    if (cfgHeroPreset) cfgHeroPreset.value = hs.preset || 'violet-traveler';
-    if (cfgHeroCols) cfgHeroCols.value = String(hs.cols || 3);
+    if (cfgHeroPreset) syncHeroPresetPermanentOptions();
+    if (cfgHeroCols) syncHeroColsSelectSafe(Number(hs.cols) || 3, Number(hs.rows) || 4);
     if (heroSheetStatusText) {
-      heroSheetStatusText.textContent = hs.sheetUrl
-        ? (hs.singleFrame ? `已启用自定义勾勒主角 (${hs.pixelW || 24}×${hs.pixelH || 24} px)` : '已启用自定义 4 方向行走图')
-        : '当前使用内置 4 方向像素主角（支持导入 3×4 / 4×4 行走图）';
+      heroSheetStatusText.textContent = formatHeroSheetStatus(hs);
     }
 
     updatePixelCompatDisplay();
@@ -38619,13 +40382,15 @@ ${sceneClosures}
   }
   launcherStopBtn.addEventListener('click', stopLivePreview);
 
-  launcherPopoutBtn.addEventListener('click', async () => {
-    const html = await buildCurrentPlayableHtml(lastPlaytestOpts);
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    window.open(url, '_blank', 'noopener');
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  });
+  if (launcherPopoutBtn) {
+    launcherPopoutBtn.addEventListener('click', async () => {
+      const html = await buildCurrentPlayableHtml(lastPlaytestOpts);
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank', 'noopener');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
+  }
 
   const pendingPreviewCmds = new Map();
   function sendPreviewCmd(cmd, args = {}, timeoutMs = 4000) {
@@ -38818,6 +40583,9 @@ ${sceneClosures}
   const importGameContentBtn = document.getElementById('importGameContentBtn');
   const rollbackImportBtn = document.getElementById('rollbackImportBtn');
   const importGameContentInput = document.getElementById('importGameContentInput');
+  const clearRegionSelect = document.getElementById('clearRegionSelect');
+  const clearRegionProgressBtn = document.getElementById('clearRegionProgressBtn');
+  const clearAllLauncherProgressBtn = document.getElementById('clearAllLauncherProgressBtn');
   if (saveGameContentBtn) {
     saveGameContentBtn.addEventListener('click', () => { saveAllGameContentNow(); });
   }
@@ -39749,6 +41517,177 @@ ${sceneClosures}
   if (rollbackImportBtn) {
     rollbackImportBtn.addEventListener('click', () => { rollbackLastImport(); });
   }
+
+  // 按用户要求：清除某一区域全部进度（只确认 1 次；位于清除全部上方；不影响创作层）
+  async function clearRegionProgressById(targetRegId) {
+    const regs = getRegions();
+    const reg = regs.find((r) => r.id === targetRegId);
+    if (!reg) {
+      toast('未找到所选区域');
+      return false;
+    }
+    const allScenes = getCreationScenes();
+    const targetScenes = allScenes.filter((sc) => ensureSceneLayout(sc.id).regionId === reg.id);
+    if (targetScenes.length === 0) {
+      toast(`区域「${reg.name}」下暂无房间可清除`);
+      return false;
+    }
+    if (!window.confirm(`确定要清除区域「${reg.name}」的全部进度吗？\n\n将清空该区域内 ${targetScenes.length} 个房间的摆放、墙体、触发区、过场与场景脚本（保留创作层卡片）。`)) {
+      return false;
+    }
+    const targetIds = new Set(targetScenes.map((s) => s.id));
+    for (const sc of targetScenes) {
+      launcherState.sceneLayouts[sc.id] = createEmptySceneLayout(reg.id);
+      if (engineState.sceneScripts && sc.id in engineState.sceneScripts) {
+        engineState.sceneScripts[sc.id] = TPL.createSceneScriptTemplate(sc.id, getSceneDisplayLabel(sc));
+      }
+    }
+    if (Array.isArray(launcherState.worldMap?.blockedSeams)) {
+      launcherState.worldMap.blockedSeams = launcherState.worldMap.blockedSeams.filter((k) => {
+        const parts = String(k).split(/::|\|/);
+        return !parts.some((id) => targetIds.has(id));
+      });
+    }
+    if (launcherState.worldMap?.seamConfigs && typeof launcherState.worldMap.seamConfigs === 'object') {
+      for (const k of Object.keys(launcherState.worldMap.seamConfigs)) {
+        if (String(k).split(/::|\|/).some((id) => targetIds.has(id))) {
+          delete launcherState.worldMap.seamConfigs[k];
+        }
+      }
+    }
+    if (targetIds.has(getActiveSceneId())) {
+      selectedStageNode = null;
+      stageDialogDismissedKey = '';
+      lastStagePreviewTargetKey = '';
+      activeCutsceneId = null;
+      stopStudioAudioPreview();
+      stopLivePreview();
+      closeSceneStyleModal();
+      closePropDialogueModal();
+      closePropColliderModal();
+      closeCutsceneModal();
+      closePixelShapeTracer();
+    }
+    closeDialogSettingsPopover();
+    closeStitchSeamPopover();
+    hideStageContextMenu();
+    ensurePerSceneScripts();
+    clearTimeout(launcherSaveTimer);
+    clearTimeout(engineSaveTimer);
+    const okL = await persistLayer('launcher', LAUNCHER_LS_KEY, launcherState, launcherSaveStatus, true);
+    const okE = await persistLayer('engine', ENGINE_LS_KEY, engineState, engineSaveStatus, true);
+    pushLauncherHistory();
+    syncLauncherFormFromState();
+    renderRegionBar();
+    renderSceneStrip();
+    renderInspector();
+    renderEngineFileList();
+    renderActiveEngineFile();
+    updateSummaries();
+    if (launcherMode === 'edit') renderSceneEditor();
+    else if (launcherMode === 'stitch') renderWorldStitchMap();
+    toast(okL && okE
+      ? `已清除区域「${reg.name}」的 ${targetScenes.length} 个房间全部进度（创作层未改动）`
+      : `已清除内存中的区域「${reg.name}」，但本地保存失败，请检查服务状态`);
+    return true;
+  }
+
+  // 按用户要求：一键清除制作层全部进度（必须连续确认 2 次，第二次询问「真的确认吗？」；不影响创作层）
+  async function clearAllLauncherProgress() {
+    if (!window.confirm('确定要一键清除「游戏制作层」的全部进度吗？\n\n将清空全部房间的摆放、墙体、触发区、过场、音频、角色覆盖、UI 样式与场景脚本（不会删除创作层卡片与剧情）。\n建议先点「导出当前进度」备份。')) {
+      return false;
+    }
+    if (!window.confirm('真的确认吗？\n\n这是最后一次确认：点击「确定」后将彻底清除游戏制作层全部进度并立即写入本地保存！')) {
+      return false;
+    }
+    const scenes = getCreationScenes();
+    launcherState = normalizeLauncher(TPL.createDefaultLauncherState());
+    launcherState.activeRegionId = 'all';
+    launcherState.sceneLayouts = {};
+    launcherState.worldMap = { seamlessEdgeWalk: true, positions: {}, blockedSeams: [], seamConfigs: {} };
+    engineState = TPL.createDefaultEngineState();
+    engineState.sceneScripts = {};
+    for (const sc of scenes) {
+      launcherState.sceneLayouts[sc.id] = createEmptySceneLayout('reg-default');
+      engineState.sceneScripts[sc.id] = TPL.createSceneScriptTemplate(sc.id, getSceneDisplayLabel(sc));
+    }
+    launcherState.startSceneId = scenes[0]?.id || '';
+    activeSceneId = scenes[0]?.id || '__default_scene__';
+    ensureWorldMapPositions();
+    ensurePerSceneScripts();
+    selectedStageNode = null;
+    stageDialogDismissedKey = '';
+    lastStagePreviewTargetKey = '';
+    activeCutsceneId = null;
+    stageViewScale = 1;
+    stageViewPanX = 0;
+    stageViewPanY = 0;
+    stageClipboard = null;
+    polyDraftPts = [];
+    npcPathCharId = null;
+    customTilesetImg = null;
+    customTilesetImgSrc = '';
+    activeEngineFilePath = getActiveSceneInfo().path;
+    launcherHistory.length = 0;
+    launcherHistoryIdx = -1;
+    stopStudioAudioPreview();
+    stopLivePreview();
+    closeDialogSettingsPopover();
+    closeStitchSeamPopover();
+    hideStageContextMenu();
+    closeSceneStyleModal();
+    closePropDialogueModal();
+    closePropColliderModal();
+    closeCutsceneModal();
+    closePixelShapeTracer();
+    clearTimeout(launcherSaveTimer);
+    clearTimeout(engineSaveTimer);
+    clearTimeout(launcherTextHistoryTimer);
+    launcherTextHistoryTimer = null;
+    importRollbackSnapshot = null;
+    await idbPut(IMPORT_ROLLBACK_IDB_KEY, null);
+    syncRollbackImportBtn();
+    const okL = await persistLayer('launcher', LAUNCHER_LS_KEY, launcherState, launcherSaveStatus, true);
+    const okE = await persistLayer('engine', ENGINE_LS_KEY, engineState, engineSaveStatus, true);
+    syncLauncherFormFromState();
+    renderRegionBar();
+    renderSceneStrip();
+    renderInspector();
+    renderControlsBinder();
+    syncDynamicPanel();
+    renderPropLibraryBar();
+    renderEngineFileList();
+    renderActiveEngineFile();
+    updateSummaries();
+    if (launcherMode === 'edit') renderSceneEditor();
+    else if (launcherMode === 'stitch') renderWorldStitchMap();
+    pushLauncherHistory();
+    toast(okL && okE
+      ? '已彻底清除游戏制作层全部进度（创作层未改动）'
+      : '已重置内存中的制作层，但本地保存失败，请检查服务状态');
+    return true;
+  }
+
+  if (clearRegionSelect) {
+    clearRegionSelect.addEventListener('change', () => {
+      if (!clearRegionProgressBtn) return;
+      const regs = getRegions();
+      const selRegId = clearRegionSelect.value || '';
+      const selCnt = selRegId ? getCreationScenes().filter((sc) => ensureSceneLayout(sc.id).regionId === selRegId).length : 0;
+      clearRegionProgressBtn.disabled = regs.length === 0 || selCnt === 0;
+    });
+  }
+  if (clearRegionProgressBtn) {
+    clearRegionProgressBtn.addEventListener('click', () => {
+      const regId = clearRegionSelect?.value || getRegions()[0]?.id || 'reg-default';
+      clearRegionProgressById(regId);
+    });
+  }
+  if (clearAllLauncherProgressBtn) {
+    clearAllLauncherProgressBtn.addEventListener('click', () => {
+      clearAllLauncherProgress();
+    });
+  }
   if (importGameContentBtn && importGameContentInput) {
     importGameContentBtn.addEventListener('click', () => {
       importGameContentInput.value = '';
@@ -40389,8 +42328,9 @@ ${sceneClosures}
     const scId = getActiveSceneId();
     const scNode = getCreationScenes().find((s) => s.id === scId);
     const ly = ensureSceneLayout(scId);
-    if (sceneStyleModalTitle) sceneStyleModalTitle.textContent = `场景样式与设置 · ${scNode?.title || '当前场景'}`;
-    if (ssNameInput) ssNameInput.value = scNode?.title || '';
+    const parts = getSceneDisplayParts(scNode);
+    if (sceneStyleModalTitle) sceneStyleModalTitle.textContent = `场景样式与设置 · ${getSceneDisplayLabel(scNode)}`;
+    if (ssNameInput) ssNameInput.value = parts.customName;
     if (ssRegionSelect) {
       ssRegionSelect.innerHTML = '';
       getRegions().forEach((r) => {
@@ -40436,16 +42376,25 @@ ${sceneClosures}
   if (ssNameInput) {
     ssNameInput.addEventListener('change', () => {
       const next = ssNameInput.value.trim();
-      if (!next) return;
+      if (/^场景\s+\d+$/.test(next)) {
+        toast('自定义名称请勿使用「场景 N」格式（留空即可恢复纯编号）');
+        syncSceneStyleModal();
+        return;
+      }
       promoteDefaultSceneIfNeeded();
       const scId = getActiveSceneId();
-      window.StudioCreation?.updateSceneNode?.(scId, { title: next });
+      const scNode = getCreationScenes().find((s) => s.id === scId);
+      const parts = getSceneDisplayParts(scNode);
+      // 留空可清除侧面自定义名称并恢复纯「场景 N」；填写自定义名称也不覆盖「场景 N」编号
+      const storedTitle = next || parts.numLabel;
+      window.StudioCreation?.updateSceneNode?.(scId, { title: storedTitle });
+      renumberDefaultScenes();
       syncLauncherFormFromState();
       renderSceneStrip();
       renderSceneEditor();
       if (launcherMode === 'stitch') renderWorldStitchMap();
       syncSceneStyleModal();
-      toast(`场景已重命名为「${next}」`);
+      toast(next ? `已标注「${parts.numLabel} · ${next}」` : `已清除侧面名称，恢复为「${parts.numLabel}」`);
     });
   }
   if (ssRegionSelect) {
@@ -40748,7 +42697,7 @@ ${sceneClosures}
       }
 
       const scNode = getCreationScenes().find((s) => s.id === getActiveSceneId());
-      showStageContextMenu(e.clientX, e.clientY, scNode?.title || '当前场景', [
+      showStageContextMenu(e.clientX, e.clientY, scNode ? getSceneDisplayLabel(scNode) : '当前场景', [
         { label: '场景样式与形状…', action: openSceneStyleModal },
         { label: '绘制场景底图 (Pixel Studio)', action: () => document.getElementById('drawSceneBgBtn')?.click() },
         { label: '导入底图', action: () => quickSceneBgBtn?.click() },
@@ -40836,7 +42785,7 @@ ${sceneClosures}
     const dlgPadKey = dlgPadMap[ui.dialogPadding] ? ui.dialogPadding : 'normal';
     const dlgTextAlign = ['left', 'center', 'right'].includes(ui.textAlign) ? ui.textAlign : 'left';
     const dlgVAlignMap = { top: 'flex-start', center: 'center', bottom: 'flex-end' };
-    const dlgVAlign = dlgVAlignMap[ui.textVAlign] ? ui.textVAlign : 'top';
+    const dlgVAlign = dlgVAlignMap[ui.textVAlign] || 'flex-start';
 
     pdLivePreview.innerHTML = '';
     pdLivePreview.className = `prop-dlg-live-box${isRetro ? ' is-pixel-ui' : ''}`;
@@ -42065,6 +44014,8 @@ ${sceneClosures}
         launcherState.playerSprite = {
           ...(launcherState.playerSprite || {}),
           sheetUrl: storedUrl,
+          permAssetId: '',
+          permAssetName: '',
           singleFrame: true,
           pixelW: outW,
           pixelH: outH,
@@ -42107,6 +44058,8 @@ ${sceneClosures}
     getLauncherState: () => launcherState,
     getSceneShapeInfo,
     onCreationChanged: () => {
+      renumberDefaultScenes();
+      pruneOrphanSceneData();
       ensurePerSceneScripts();
       ensureWorldMapPositions();
       updateSummaries();
@@ -42139,19 +44092,47 @@ ${sceneClosures}
           launcherState.worldMap.blockedSeams = launcherState.worldMap.blockedSeams.filter((k) => !String(k).split(/::|\|/).includes(nid));
           if (launcherState.worldMap.blockedSeams.length !== prevLen) changedLauncher = true;
         }
-        if (activeSceneId === nid) activeSceneId = '';
-        if (launcherState.startSceneId === nid) {
-          const remain = getCreationScenes();
-          launcherState.startSceneId = remain[0]?.id || '';
-          changedLauncher = true;
+        if (launcherState.worldMap?.seamConfigs && typeof launcherState.worldMap.seamConfigs === 'object') {
+          for (const k of Object.keys(launcherState.worldMap.seamConfigs)) {
+            if (String(k).split(/::|\|/).includes(nid)) {
+              delete launcherState.worldMap.seamConfigs[k];
+              changedLauncher = true;
+            }
+          }
         }
         if (engineState.sceneScripts && nid in engineState.sceneScripts) {
           delete engineState.sceneScripts[nid];
           changedEngine = true;
         }
         cleanupDanglingRefsForScene(nid);
-        // 在创作层直接删除场景后，同样按全局顺序重排剩余默认「场景 N」编号
+        // 在创作层直接删除场景后，立刻清理孤儿引用并按实时顺序重排剩余「场景 1..N」，防止跳到不存在的幽灵场景
         renumberDefaultScenes();
+        const pruned = pruneOrphanSceneData();
+        changedLauncher = changedLauncher || pruned.changedLauncher;
+        changedEngine = changedEngine || pruned.changedEngine;
+        const remain = getCreationScenes();
+        if (!activeSceneId || activeSceneId === nid || !remain.some((s) => s.id === activeSceneId)) {
+          activeSceneId = remain[0]?.id || '__default_scene__';
+        }
+        if (!launcherState.startSceneId || launcherState.startSceneId === nid || !remain.some((s) => s.id === launcherState.startSceneId)) {
+          launcherState.startSceneId = remain[0]?.id || '';
+          changedLauncher = true;
+        }
+        selectedStageNode = null;
+        stageDialogDismissedKey = '';
+        lastStagePreviewTargetKey = '';
+        closeDialogSettingsPopover();
+        closeStitchSeamPopover();
+        if (activeLayer === 'launcher') {
+          syncLauncherFormFromState();
+          renderRegionBar();
+          renderSceneStrip();
+          if (launcherMode === 'edit') renderSceneEditor();
+          else if (launcherMode === 'stitch') renderWorldStitchMap();
+        } else if (activeLayer === 'engine') {
+          renderEngineFileList();
+        }
+        updateSummaries();
         if (changedLauncher) scheduleLauncherSave();
         if (changedEngine) scheduleEngineSave();
       } else if (removedNode.kind === 'character') {
@@ -42173,6 +44154,8 @@ ${sceneClosures}
       }
     },
     syncAfterCreationUndoRedo: () => {
+      renumberDefaultScenes();
+      pruneOrphanSceneData();
       ensurePerSceneScripts();
       ensureWorldMapPositions();
       updateSummaries();
@@ -42566,9 +44549,11 @@ ${sceneClosures}
 
     if (isDynVisible && dynState.mode === 'char' && dynCharPreviewCanvas) {
       if (dynState.previewActionTimer > 0) dynState.previewActionTimer = Math.max(0, dynState.previewActionTimer - dt);
+      const cw = dynCharPreviewCanvas.width || 192;
+      const ch = dynCharPreviewCanvas.height || 192;
       const ctx = dynCharPreviewCanvas.getContext('2d');
       ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, 96, 96);
+      ctx.clearRect(0, 0, cw, ch);
 
       const ca = getDynActiveCharAnim();
       const dirKey = dynState.previewDir || 'down';
@@ -42579,8 +44564,9 @@ ${sceneClosures}
       const actProg = act ? clamp(1 - dynState.previewActionTimer / Math.max(0.05, dynState.previewActionDur), 0, 1) : 0;
 
       ctx.save();
-      ctx.translate(48, 56);
-      ctx.scale(2.5, 2.5);
+      // 按用户要求扩大 1:1 预览逻辑画布（192×192），居中且留足四向突刺/挥砍/特效空间，避免动作出框
+      ctx.translate(cw * 0.5, ch * 0.53);
+      ctx.scale(cw / 84, ch / 84);
       // Draw sprite frame if uploaded, otherwise crisp built-in pixel preview
       let frameIm = null;
       let flipX = false;
@@ -42629,12 +44615,15 @@ ${sceneClosures}
         if (target === '__hero__' && launcherState.playerSprite?.sheetUrl) {
           const sim = dynGetCachedImg(launcherState.playerSprite.sheetUrl);
           if (sim && sim.complete && sim.naturalWidth > 0) {
-            if (!launcherState.playerSprite.singleFrame && sim.naturalHeight >= sim.naturalWidth * 1.15 && sim.naturalHeight % 4 === 0) {
-              const cols = Number(launcherState.playerSprite.cols) || 3;
+            const ps = launcherState.playerSprite;
+            const cols = Math.max(1, Number(ps.cols) || 3);
+            const rows = Math.max(1, Number(ps.rows) || 4);
+            if (!ps.singleFrame && (cols > 1 || rows > 1)) {
               const fw = sim.naturalWidth / cols;
-              const fh = sim.naturalHeight / 4;
-              const col = moving ? (Math.floor(sec * 7) % cols) : 1;
-              ctx.drawImage(sim, col * fw, dirNum * fh, fw, fh, -10, -14, 20, 22);
+              const fh = sim.naturalHeight / rows;
+              const row = dirNum % rows;
+              const col = moving ? (Math.floor(sec * 7) % cols) : (cols === 3 ? 1 : 0);
+              ctx.drawImage(sim, col * fw, row * fh, fw, fh, -10, -14, 20, 22);
               frameIm = { __alreadyDrawn: true };
             } else {
               frameIm = sim;
@@ -42753,9 +44742,11 @@ ${sceneClosures}
     }
 
     if (isDynVisible && dynState.mode === 'prop' && dynPropPreviewCanvas) {
+      const pw = dynPropPreviewCanvas.width || 192;
+      const ph = dynPropPreviewCanvas.height || 192;
       const ctx = dynPropPreviewCanvas.getContext('2d');
       ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, 96, 96);
+      ctx.clearRect(0, 0, pw, ph);
       const prop = getDynActiveProp();
       if (prop) {
         const dyn = ensurePropDyn(prop);
@@ -42767,24 +44758,34 @@ ${sceneClosures}
         const amp = Number(dyn.amp) || 1;
         const m = dyn.motion || 'none';
         let by = 0, sk = 0, sc = 1, al = 1;
-        if (m === 'float') by = Math.sin(sec * 2.8 * spd) * 6 * amp;
+        if (m === 'float') by = Math.sin(sec * 2.8 * spd) * 12 * amp;
         else if (m === 'pulse') sc = 1 + Math.sin(sec * 3.4 * spd) * 0.1 * amp;
         else if (m === 'flicker') al = 0.72 + 0.28 * Math.abs(Math.sin(sec * 11 * spd));
         else if (m === 'sway' || m === 'leaf_cycle') sk = Math.sin(sec * 2.2 * spd) * 0.15 * amp;
 
         ctx.save();
         ctx.globalAlpha = al;
-        ctx.translate(48, 76 + by);
+        ctx.translate(pw * 0.5, ph * 0.78 + by);
         if (sk) ctx.transform(1, 0, sk, 1, 0, 0);
         ctx.scale(sc, sc);
         if (im && im.complete && im.naturalWidth > 0) {
-          const s = Math.min(56 / im.naturalWidth, 56 / im.naturalHeight);
-          const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
-          ctx.drawImage(im, -dw / 2, -dh, dw, dh);
+          const maxFit = Math.round(pw * 0.50);
+          const s = Math.min(maxFit / im.naturalWidth, maxFit / im.naturalHeight);
+          const dw = Math.max(1, Math.round(im.naturalWidth * s));
+          const dh = Math.max(1, Math.round(im.naturalHeight * s));
           if (m === 'leaf_cycle' && dyn.leafColors !== false) {
             const cy = 0.5 + 0.5 * Math.sin(sec * 0.8 * spd);
-            ctx.fillStyle = cy > 0.5 ? `rgba(251,191,36,${((cy - 0.5) * 0.36).toFixed(2)})` : `rgba(52,211,153,${((0.5 - cy) * 0.28).toFixed(2)})`;
-            ctx.fillRect(-dw / 2, -dh, dw, dh * 0.62);
+            const off = document.createElement('canvas');
+            off.width = dw; off.height = dh;
+            const octx = off.getContext('2d');
+            octx.imageSmoothingEnabled = false;
+            octx.drawImage(im, 0, 0, dw, dh);
+            octx.globalCompositeOperation = 'source-atop';
+            octx.fillStyle = cy > 0.5 ? `rgba(251,191,36,${((cy - 0.5) * 0.36).toFixed(2)})` : `rgba(52,211,153,${((0.5 - cy) * 0.28).toFixed(2)})`;
+            octx.fillRect(0, 0, dw, Math.round(dh * 0.62));
+            ctx.drawImage(off, -dw / 2, -dh, dw, dh);
+          } else {
+            ctx.drawImage(im, -dw / 2, -dh, dw, dh);
           }
         }
         ctx.restore();
@@ -43412,6 +45413,9 @@ ${sceneClosures}
           imgProbe.onload = () => {
             const isSheet = imgProbe.naturalHeight >= imgProbe.naturalWidth * 1.15 && imgProbe.naturalHeight % 4 === 0 && imgProbe.naturalWidth > 64;
             launcherState.playerSprite.sheetUrl = url;
+            launcherState.playerSprite.permAssetId = '';
+            launcherState.playerSprite.permAssetName = '';
+            launcherState.playerSprite.rows = 4;
             launcherState.playerSprite.singleFrame = !isSheet;
             if (isSheet) launcherState.playerSprite.cols = (imgProbe.naturalWidth % 4 === 0 && imgProbe.naturalWidth % 3 !== 0) ? 4 : 3;
             ['down', 'left', 'right', 'up'].forEach((d) => { ca.dirs[d] = { idle: [], walk: [], run: [] }; });
@@ -43421,6 +45425,8 @@ ${sceneClosures}
           };
           imgProbe.onerror = () => {
             launcherState.playerSprite.sheetUrl = url;
+            launcherState.playerSprite.permAssetId = '';
+            launcherState.playerSprite.permAssetName = '';
             launcherState.playerSprite.singleFrame = true;
             ['down', 'left', 'right', 'up'].forEach((d) => { ca.dirs[d] = { idle: [], walk: [], run: [] }; });
             pushLauncherHistory(); syncDynamicPanel(); renderSceneEditor(); scheduleLauncherSave();
@@ -43471,7 +45477,13 @@ ${sceneClosures}
       ['down', 'left', 'right', 'up'].forEach((d) => { ca.dirs[d] = { idle: [], walk: [], run: [] }; });
       if (target === '__hero__') {
         launcherState.playerSprite.sheetUrl = '';
+        launcherState.playerSprite.permAssetId = '';
+        launcherState.playerSprite.permAssetName = '';
         launcherState.playerSprite.singleFrame = false;
+        launcherState.playerSprite.pixelW = 0;
+        launcherState.playerSprite.pixelH = 0;
+        launcherState.playerSprite.shapeType = 'rect';
+        launcherState.playerSprite.shapePoints = null;
       } else {
         const layout = ensureSceneLayout(getActiveSceneId());
         if (layout.charMeta?.[target]) delete layout.charMeta[target].customImage;
@@ -45336,9 +47348,13 @@ ${sceneClosures}
       launcherState.playerSprite = {
         ...(launcherState.playerSprite || {}),
         sheetUrl: stored,
+        permAssetId: '',
+        permAssetName: '',
         cols: Number(op.sheetCols) || 3,
-        rows: 4,
+        rows: Number(op.sheetRows) || 4,
         singleFrame: Boolean(op.singleFrame),
+        shapeType: 'rect',
+        shapePoints: null,
       };
     } else if (target === 'character') {
       const cid = op.id || op.charId;
@@ -46481,9 +48497,13 @@ ${sceneClosures}
       title: `主角${cols}×4行走图`, imageUrl: launcherState.playerSprite?.sheetUrl || '', targetLabel: '主角行走图',
       onApply: async (payload) => {
         launcherState.playerSprite.sheetUrl = await persistDrawnMedia(payload.dataUrl);
+        launcherState.playerSprite.permAssetId = '';
+        launcherState.playerSprite.permAssetName = '';
         launcherState.playerSprite.cols = Number(payload.sheetCols) || cols;
         launcherState.playerSprite.rows = 4;
         launcherState.playerSprite.singleFrame = false;
+        launcherState.playerSprite.shapeType = 'rect';
+        launcherState.playerSprite.shapePoints = null;
         pushLauncherHistory(); syncLauncherFormFromState(); scheduleLauncherSave();
       },
     };
